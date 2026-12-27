@@ -270,6 +270,33 @@
           "type": "integer",
           "minimum": 0
         },
+        "counters": {
+          "description": "The map scripts with the cups' lists, read away from a counter: every cup's, and [cup, script] for a cup with a counter of its own.",
+          "type": "object",
+          "required": [
+            "script",
+            "own"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "script": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "own": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
         "lines": {
           "description": "MAPHEAD lines of one section: the title, the question, the question for an overlevel partner and the choice.",
           "type": "object",

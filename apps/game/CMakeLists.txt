@@ -329,6 +329,7 @@ dwe_add_app_core(game_core
         src/play/RulesetSpecies.cpp
         src/play/session/PlayAmbience.cpp
         src/play/session/PlayChoices.cpp
+        src/play/session/DevMenuFeed.cpp
         src/play/session/PlayConsole.cpp
         src/play/session/PlayController.cpp
         src/play/session/PlayControls.cpp
@@ -470,6 +471,7 @@ dwe_add_app_core(game_core
         src/shop/shops/ShopFlow.cpp
         src/shop/shops/ShopPresenter.cpp
         src/shop/shops/ShopVisit.cpp
+        src/dev/tools/DevMenuFacts.cpp
         src/dev/tools/DevMenuScreen.cpp
         src/dev_tools.cpp
         src/sleep/sleep/SleepScreen.cpp

@@ -31,6 +31,9 @@ public:
   // Co-op: a world midnight at `clock`'s time that the partner was ahead of (a training course's
   // hour already lived it) still starts its day, without the hour's accounting.
   void startWorldDay(const ruleset::GameClock& clock);
+  // The clock was moved `days` midnights on to `clock`'s time without the partner living them: the
+  // new days start for the world, and its age, care and lifetime stay.
+  void crossDays(std::int64_t days, const ruleset::GameClock& clock);
 
 private:
   // The care accounting of time passed in one go: the hours awake while sleepy and with an injury

@@ -25,6 +25,9 @@ constexpr std::string_view CycleDaysKey = "cycle_days";
 constexpr std::string_view RecruitTriggerEndKey = "recruit_trigger_end";
 constexpr std::string_view GradeAWonTriggerKey = "grade_a_won_trigger";
 constexpr std::string_view LocalListSectionKey = "local_list_section";
+constexpr std::string_view CountersKey = "counters";
+constexpr std::string_view CounterScriptKey = "script";
+constexpr std::string_view OwnCounterScriptsKey = "own";
 constexpr std::string_view LinesKey = "lines";
 constexpr std::string_view ScheduleLinesSectionKey = "section";
 constexpr std::string_view TitleKey = "title";
@@ -64,6 +67,16 @@ std::int32_t countSet(std::span<const std::int32_t> species, std::int32_t base,
       std::ranges::count_if(species, [&](std::int32_t number) { return trigger(base + number); }));
 }
 
+void readCounters(YamlReader& reader, const YamlNode& schedule, ScheduleRules& rules) {
+  const YamlNode* counters = schedule.find(CountersKey);
+  if (counters == nullptr ||
+      !reader.expectKeys(*counters, CountersKey, {CounterScriptKey, OwnCounterScriptsKey})) {
+    return;
+  }
+  rules.counterScript = integer(reader, *counters, CounterScriptKey);
+  rules.ownCounterScripts = pairs(reader, *counters, OwnCounterScriptsKey);
+}
+
 } // namespace
 
 core::Result<ScheduleRules> parseScheduleRules(const ruleset::Section& section) {
@@ -74,7 +87,7 @@ core::Result<ScheduleRules> parseScheduleRules(const ruleset::Section& section) 
                         {DayVariableKey, SpeciesVariableKey, TomorrowFlagKey, RegisteredTriggersKey,
                          OverlevelTriggerKey, LastMinuteTodayKey, CycleDaysKey,
                          RecruitTriggerEndKey, GradeAWonTriggerKey, LocalListSectionKey, LinesKey,
-                         SoundsKey, NoticeKey})) {
+                         SoundsKey, NoticeKey, CountersKey})) {
     rules.dayVariable = integer(reader, schedule, DayVariableKey);
     rules.speciesVariable = integer(reader, schedule, SpeciesVariableKey);
     rules.tomorrowFlag = integer(reader, schedule, TomorrowFlagKey);
@@ -88,6 +101,7 @@ core::Result<ScheduleRules> parseScheduleRules(const ruleset::Section& section) 
     rules.recruitTriggerEnd = integer(reader, schedule, RecruitTriggerEndKey);
     rules.gradeAWonTrigger = integer(reader, schedule, GradeAWonTriggerKey);
     rules.localListSection = integer(reader, schedule, LocalListSectionKey);
+    readCounters(reader, schedule, rules);
     const YamlNode& lines = reader.field(schedule, LinesKey);
     if (reader.expectKeys(
             lines, LinesKey,

@@ -3,8 +3,10 @@
 #include <CoreYaml.hpp>
 #include <YamlReader.hpp>
 
+#include <cstddef>
 #include <cstdint>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace dwe::game::tournament {
@@ -30,6 +32,21 @@ inline std::vector<std::int32_t> readIntegers(assets::YamlReader& reader,
   std::vector<std::int32_t> values;
   for (const core::YamlNode& value : reader.sequence(node, what)) {
     values.push_back(reader.integer<std::int32_t>(value));
+  }
+  return values;
+}
+
+// The sequence of pairs of whole numbers under `key`.
+inline std::vector<std::pair<std::int32_t, std::int32_t>>
+pairs(assets::YamlReader& reader, const core::YamlNode& parent, std::string_view key) {
+  constexpr std::size_t PairSize = 2;
+  std::vector<std::pair<std::int32_t, std::int32_t>> values;
+  for (const core::YamlNode& pair : reader.sequence(reader.field(parent, key), key)) {
+    const auto both = reader.sequence(pair, key, PairSize);
+    if (both.size() == PairSize) {
+      values.emplace_back(reader.integer<std::int32_t>(both[0]),
+                          reader.integer<std::int32_t>(both[1]));
+    }
   }
   return values;
 }

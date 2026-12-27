@@ -60,3 +60,174 @@ entries:
     name: "dev_assets_banner"
     value: Boolean
     summary: "Whether the banner that says the game runs on stand-in assets shows."
+  - kind: Command
+    name: "dev_menu_filter"
+    value: Text
+    summary: "What the lists' filter does with the keyboard: open (it writes the filter), erase (its last letter, or stops with none left), close or clear."
+  - kind: Setting
+    name: "dev_menu.filter"
+    value: Text
+    summary: "What was written to filter the lists by."
+  - kind: Setting
+    name: "dev_menu.filtering"
+    value: Boolean
+    summary: "Whether the keyboard writes the filter now."
+  - kind: Setting
+    name: "dev_menu.revision"
+    value: Number
+    number: int
+    summary: "Counts up when one of the game's values the menu shows changed."
+  - kind: Setting
+    name: "dev_menu.answer"
+    value: Number
+    number: int
+    summary: "Counts up once the game ran the lines sent and every value below is the one they left."
+  - kind: Setting
+    name: "dev_menu.<id>.<n>.picture"
+    value: Text
+    text: asset
+    index: [dev_menu_list, any]
+    summary: "The entry's picture; empty for none."
+  - kind: Setting
+    name: "dev_menu.<id>.<n>.picture_rect"
+    value: Text
+    index: [dev_menu_list, any]
+    summary: "The part of the picture that is the entry's; empty for all of it."
+  - kind: Setting
+    name: "dev_menu.<id>.<n>.group"
+    value: Number
+    number: int
+    index: [dev_menu_list, any]
+    summary: "The group the page picks by: an item's category (0 to 5) or a species' level."
+  - kind: Setting
+    name: "dev_menu.day"
+    value: Number
+    number: int
+    summary: "The day of the year, from 1."
+  - kind: Setting
+    name: "dev_menu.year"
+    value: Number
+    number: int
+    summary: "The year, from 1."
+  - kind: Setting
+    name: "dev_menu.days_per_year"
+    value: Number
+    number: int
+    summary: "How many days a year has."
+  - kind: Setting
+    name: "dev_menu.hour"
+    value: Number
+    number: int
+    summary: "The hour of the day."
+  - kind: Setting
+    name: "dev_menu.minute"
+    value: Number
+    number: int
+    summary: "The minute of the hour."
+  - kind: Setting
+    name: "dev_menu.clock_speed"
+    value: Number
+    number: real
+    summary: "How many times faster than normal the clock runs."
+  - kind: Setting
+    name: "dev_menu.can_jump"
+    value: Boolean
+    summary: "Whether the date may be moved: not in a game whose clock other players share."
+  - kind: Setting
+    name: "dev_menu.money"
+    value: Number
+    number: int
+    summary: "The money the player has."
+  - kind: Setting
+    name: "dev_menu.map"
+    value: Text
+    summary: "The id of the map the player is on."
+  - kind: Setting
+    name: "dev_menu.next_cup"
+    value: Number
+    number: int
+    summary: "The day of the year of the next cup the player may enter; 0 for none."
+  - kind: Setting
+    name: "dev_menu.days.<n>.cup"
+    value: Text
+    text: key
+    index: [any]
+    summary: "The text key of the cup held that day of the year (from 1), one the player may enter before any other; empty for none."
+  - kind: Setting
+    name: "dev_menu.days.<n>.open"
+    value: Boolean
+    index: [any]
+    summary: "Whether the player may enter a cup that day."
+  - kind: Setting
+    name: "dev_menu.partner.name"
+    value: Text
+    summary: "The name the player gave the partner; empty for none."
+  - kind: Setting
+    name: "dev_menu.partner.species"
+    value: Text
+    summary: "The id of the partner's species."
+  - kind: Setting
+    name: "dev_menu.partner.level"
+    value: Number
+    number: int
+    summary: "Its level, from 1."
+  - kind: Setting
+    name: "dev_menu.partner.hp"
+    value: Number
+    number: int
+    summary: "Its maximum HP."
+  - kind: Setting
+    name: "dev_menu.partner.mp"
+    value: Number
+    number: int
+    summary: "Its maximum MP."
+  - kind: Setting
+    name: "dev_menu.partner.offense"
+    value: Number
+    number: int
+    summary: "Its offense."
+  - kind: Setting
+    name: "dev_menu.partner.defense"
+    value: Number
+    number: int
+    summary: "Its defense."
+  - kind: Setting
+    name: "dev_menu.partner.speed"
+    value: Number
+    number: int
+    summary: "Its speed."
+  - kind: Setting
+    name: "dev_menu.partner.brains"
+    value: Number
+    number: int
+    summary: "Its brains."
+  - kind: Setting
+    name: "dev_menu.partner.happiness"
+    value: Number
+    number: int
+    summary: "Its happiness."
+  - kind: Setting
+    name: "dev_menu.partner.discipline"
+    value: Number
+    number: int
+    summary: "Its discipline."
+  - kind: Setting
+    name: "dev_menu.partner.tiredness"
+    value: Number
+    number: int
+    summary: "Its tiredness."
+  - kind: Setting
+    name: "dev_menu.partner.weight"
+    value: Number
+    number: int
+    summary: "Its weight."
+  - kind: Setting
+    name: "dev_menu.partner.care"
+    value: Number
+    number: int
+    summary: "Its care mistakes."
+  - kind: Setting
+    name: "dev_menu.partner.lives"
+    value: Number
+    number: int
+    summary: "Its lives left."

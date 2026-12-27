@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0xDFBC8FEC;
+export type ContractHash = 0x2B4F954A;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -2647,6 +2647,74 @@ export interface Settings {
   "dev_menu.<id>.<n>.number": number;
   /** Whether the banner that says the game runs on stand-in assets shows. */
   "dev_assets_banner": boolean;
+  /** What was written to filter the lists by. */
+  "dev_menu.filter": string;
+  /** Whether the keyboard writes the filter now. */
+  "dev_menu.filtering": boolean;
+  /** Counts up when one of the game's values the menu shows changed. */
+  "dev_menu.revision": number;
+  /** Counts up once the game ran the lines sent and every value below is the one they left. */
+  "dev_menu.answer": number;
+  /** The entry's picture; empty for none. */
+  "dev_menu.<id>.<n>.picture": string;
+  /** The part of the picture that is the entry's; empty for all of it. */
+  "dev_menu.<id>.<n>.picture_rect": string;
+  /** The group the page picks by: an item's category (0 to 5) or a species' level. */
+  "dev_menu.<id>.<n>.group": number;
+  /** The day of the year, from 1. */
+  "dev_menu.day": number;
+  /** The year, from 1. */
+  "dev_menu.year": number;
+  /** How many days a year has. */
+  "dev_menu.days_per_year": number;
+  /** The hour of the day. */
+  "dev_menu.hour": number;
+  /** The minute of the hour. */
+  "dev_menu.minute": number;
+  /** How many times faster than normal the clock runs. */
+  "dev_menu.clock_speed": number;
+  /** Whether the date may be moved: not in a game whose clock other players share. */
+  "dev_menu.can_jump": boolean;
+  /** The money the player has. */
+  "dev_menu.money": number;
+  /** The id of the map the player is on. */
+  "dev_menu.map": string;
+  /** The day of the year of the next cup the player may enter; 0 for none. */
+  "dev_menu.next_cup": number;
+  /** The text key of the cup held that day of the year (from 1), one the player may enter before any other; empty for none. */
+  "dev_menu.days.<n>.cup": string;
+  /** Whether the player may enter a cup that day. */
+  "dev_menu.days.<n>.open": boolean;
+  /** The name the player gave the partner; empty for none. */
+  "dev_menu.partner.name": string;
+  /** The id of the partner's species. */
+  "dev_menu.partner.species": string;
+  /** Its level, from 1. */
+  "dev_menu.partner.level": number;
+  /** Its maximum HP. */
+  "dev_menu.partner.hp": number;
+  /** Its maximum MP. */
+  "dev_menu.partner.mp": number;
+  /** Its offense. */
+  "dev_menu.partner.offense": number;
+  /** Its defense. */
+  "dev_menu.partner.defense": number;
+  /** Its speed. */
+  "dev_menu.partner.speed": number;
+  /** Its brains. */
+  "dev_menu.partner.brains": number;
+  /** Its happiness. */
+  "dev_menu.partner.happiness": number;
+  /** Its discipline. */
+  "dev_menu.partner.discipline": number;
+  /** Its tiredness. */
+  "dev_menu.partner.tiredness": number;
+  /** Its weight. */
+  "dev_menu.partner.weight": number;
+  /** Its care mistakes. */
+  "dev_menu.partner.care": number;
+  /** Its lives left. */
+  "dev_menu.partner.lives": number;
   /** The id of the mode the game started in (--mode), whose entry screen this is. */
   "entry.mode": string;
   /** Whether the card pack is installed, so the duels and the deck can open. */
@@ -3511,6 +3579,8 @@ export interface Commands {
   "dev_menu_run": string;
   /** Closes the developer menu. */
   "dev_menu_close": boolean;
+  /** What the lists' filter does with the keyboard: open (it writes the filter), erase (its last letter, or stops with none left), close or clear. */
+  "dev_menu_filter": string;
   /** A button of the hub: duel (a quick duel against the computer), deck (the deck builder, or the starter deck card by card) or quit. */
   "card_duel_hub_action": string;
   /** What the player asks for: up, down, left, right, confirm, cancel, menu, view, next, charge, redraw, deck, yes, no, card:<slot>, attack:<slot>, entry:<n> or look:<zone>:<side>; the game moves the duel. */
@@ -6863,6 +6933,41 @@ export interface EntryIds {
   "controls/Command/controls_swap": 2230;
   "controls/Command/controls_reset": 2231;
   "controls/Command/controls_reset_all": 2232;
+  "dev_menu/Command/dev_menu_filter": 2233;
+  "dev_menu/Setting/dev_menu.filter": 2234;
+  "dev_menu/Setting/dev_menu.filtering": 2235;
+  "dev_menu/Setting/dev_menu.revision": 2236;
+  "dev_menu/Setting/dev_menu.answer": 2237;
+  "dev_menu/Setting/dev_menu.<id>.<n>.picture": 2238;
+  "dev_menu/Setting/dev_menu.<id>.<n>.picture_rect": 2239;
+  "dev_menu/Setting/dev_menu.<id>.<n>.group": 2240;
+  "dev_menu/Setting/dev_menu.day": 2241;
+  "dev_menu/Setting/dev_menu.year": 2242;
+  "dev_menu/Setting/dev_menu.days_per_year": 2243;
+  "dev_menu/Setting/dev_menu.hour": 2244;
+  "dev_menu/Setting/dev_menu.minute": 2245;
+  "dev_menu/Setting/dev_menu.clock_speed": 2246;
+  "dev_menu/Setting/dev_menu.can_jump": 2247;
+  "dev_menu/Setting/dev_menu.money": 2248;
+  "dev_menu/Setting/dev_menu.map": 2249;
+  "dev_menu/Setting/dev_menu.next_cup": 2250;
+  "dev_menu/Setting/dev_menu.days.<n>.cup": 2251;
+  "dev_menu/Setting/dev_menu.days.<n>.open": 2252;
+  "dev_menu/Setting/dev_menu.partner.name": 2253;
+  "dev_menu/Setting/dev_menu.partner.species": 2254;
+  "dev_menu/Setting/dev_menu.partner.level": 2255;
+  "dev_menu/Setting/dev_menu.partner.hp": 2256;
+  "dev_menu/Setting/dev_menu.partner.mp": 2257;
+  "dev_menu/Setting/dev_menu.partner.offense": 2258;
+  "dev_menu/Setting/dev_menu.partner.defense": 2259;
+  "dev_menu/Setting/dev_menu.partner.speed": 2260;
+  "dev_menu/Setting/dev_menu.partner.brains": 2261;
+  "dev_menu/Setting/dev_menu.partner.happiness": 2262;
+  "dev_menu/Setting/dev_menu.partner.discipline": 2263;
+  "dev_menu/Setting/dev_menu.partner.tiredness": 2264;
+  "dev_menu/Setting/dev_menu.partner.weight": 2265;
+  "dev_menu/Setting/dev_menu.partner.care": 2266;
+  "dev_menu/Setting/dev_menu.partner.lives": 2267;
 }
 
 /** The index of every screen (contract.ids), by which a backend is told what to show. */

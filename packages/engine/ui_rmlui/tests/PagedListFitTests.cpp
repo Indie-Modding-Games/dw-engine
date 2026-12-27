@@ -231,8 +231,7 @@ TEST_CASE("the shop with several pages stays inside the window in every language
 }
 
 TEST_CASE("the other lists with page buttons stay inside the window in every skin and window") {
-  for (const std::string_view document :
-       {"fishing_bait", "destination_choice", "save_slots", "dev_menu"}) {
+  for (const std::string_view document : {"fishing_bait", "destination_choice", "save_slots"}) {
     for (const std::string_view language : {"es", "vi", "ja"}) {
       checkPagedList(document, language);
     }

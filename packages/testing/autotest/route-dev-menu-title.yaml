@@ -16,6 +16,7 @@ steps:
   - screenshot: open
   - tap: {key: return}
   - wait: {seconds: 0.5}
+  - expect_text_fits: all
   - screenshot: settings
   - tap: {key: backspace}
   - wait: {seconds: 0.3}

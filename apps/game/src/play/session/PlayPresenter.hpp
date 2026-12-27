@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "minimap_setting.hpp"
+#include "play/session/DevMenuFeed.hpp"
 #include "play/session/PlayConsole.hpp"
 #include "play/session/SessionCommands.hpp"
 
@@ -19,7 +20,7 @@ struct PlayParts;
 // and publishes the HUD.
 class PlayPresenter {
 public:
-  explicit PlayPresenter(PlayParts& parts) : parts_(parts), console_(parts) {}
+  explicit PlayPresenter(PlayParts& parts) : parts_(parts), console_(parts), devMenu_(parts) {}
 
   // An autotest hears of map changes and failed saves.
   void update(SessionCommands& commands, Autotest* autotest, FrameStats& stats, double frameSeconds,
@@ -44,6 +45,7 @@ private:
 
   PlayParts& parts_;
   PlayConsole console_;
+  DevMenuFeed devMenu_;
 };
 
 } // namespace dwe::app

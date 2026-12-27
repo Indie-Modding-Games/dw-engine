@@ -213,6 +213,10 @@ struct ScheduleRules {
   std::int32_t recruitTriggerEnd = 0;
   std::int32_t gradeAWonTrigger = 0;
   std::int32_t localListSection = 0;
+  // The map scripts with the cups' lists, for who asks away from a counter: every cup's, and the
+  // cups with a counter of their own ([cup, script]). Empty when the ruleset does not say.
+  std::optional<std::int32_t> counterScript;
+  std::vector<std::pair<std::int32_t, std::int32_t>> ownCounterScripts;
   // The MAPHEAD lines the registration says (showMapHeadTextbox(n, ..., 0x4d8)): the schedule's
   // title, the question, the question for an overlevel partner and the choice.
   std::int32_t linesSection = 0;

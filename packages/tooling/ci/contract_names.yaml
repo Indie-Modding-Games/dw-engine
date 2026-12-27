@@ -14,5 +14,3 @@
   reason: BattleViewSettings.cpp writes it for the allies only
 - name: battle.fighter.*.throw_target
   reason: BattleViewSettings.cpp writes it for the allies only
-- name: dev_menu.main.*
-  reason: the developer menu's first page is no list, so its count reads as none

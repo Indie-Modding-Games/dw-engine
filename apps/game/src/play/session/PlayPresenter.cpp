@@ -137,6 +137,7 @@ void PlayPresenter::update(SessionCommands& commands, Autotest* autotest, FrameS
   // every frame.
   bool guardFactsChanged = std::exchange(parts_.flags.guardFactsChanged, false);
   guardFactsChanged = console_.apply(commands, autotest, species) || guardFactsChanged;
+  devMenu_.update();
   if (parts_.core.scene->queries().mapSerial() != parts_.flags.mapSerial) {
     enterMap(autotest, stats);
   }

@@ -42,6 +42,7 @@ dwe_add_module(session
         src/TournamentArenas.cpp
         src/TournamentLines.cpp
         src/TournamentLookups.cpp
+        src/TournamentOutlook.cpp
         src/TournamentRegistration.cpp
         src/TournamentRun.cpp
         src/TournamentTables.cpp
@@ -83,6 +84,7 @@ dwe_add_module(session
         src/SessionRuleBook.cpp
         src/LastSave.cpp
         src/SessionSaves.cpp
+        src/SessionDateJump.cpp
         src/SessionWorldClock.cpp
         src/GameSystems.cpp
         src/GymAdapter.cpp

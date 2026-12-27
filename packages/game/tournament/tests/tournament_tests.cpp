@@ -236,6 +236,8 @@ TEST_CASE("dget.c initTournamentSchedule: the registration's values read from th
   CHECK(rules.lastMinuteToday == 600);
   CHECK(rules.linesSection == 0x4D8);
   CHECK(rules.askOverlevelLine == 3);
+  CHECK(rules.counterScript == 213);
+  CHECK(rules.ownCounterScripts == std::vector<std::pair<std::int32_t, std::int32_t>>{{22, 102}});
   // pstat 2: today as is, tomorrow plus 0x80 (not wrapped at 30).
   CHECK(entryDay(rules, 12, 0) == 12);
   CHECK(entryDay(rules, 12, 1) == (13 | 0x80));

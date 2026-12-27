@@ -18,16 +18,13 @@ steps:
   - release: {key: left_shift}
   - release: {key: left_ctrl}
   - wait: {shown: dev_menu, seconds: 0.5, timeout: 5}
-  - click: {element: dev_menu#entry-1}
+  - click: {element: dev_menu#nav-settings}
+  - tap: {key: return}
   - wait: {seconds: 0.3}
-  - click: {element: dev_menu#entry-3}
-  - wait: {seconds: 0.3}
-  - tap: {key: right}
-  - tap: {key: right}
-  - wait: {seconds: 0.3}
-  - click: {element: dev_menu#entry-8}
+  # Up from the first row goes to the last one.
+  - repeat: {times: 4, steps: [{tap: {key: up}}]}
+  - tap: {key: return}
   - expect_setting: {shop_extras: "false"}
-  - tap: {key: backspace}
   - tap: {key: backspace}
   - tap: {key: backspace}
   - wait: {hidden: dev_menu, seconds: 0.3, timeout: 5}
@@ -81,16 +78,13 @@ steps:
   - release: {key: left_shift}
   - release: {key: left_ctrl}
   - wait: {shown: dev_menu, seconds: 0.5, timeout: 5}
-  - click: {element: dev_menu#entry-1}
+  - click: {element: dev_menu#nav-settings}
+  - tap: {key: return}
   - wait: {seconds: 0.3}
-  - click: {element: dev_menu#entry-3}
-  - wait: {seconds: 0.3}
-  - tap: {key: right}
-  - tap: {key: right}
-  - wait: {seconds: 0.3}
-  - click: {element: dev_menu#entry-8}
+  # Up from the first row goes to the last one.
+  - repeat: {times: 4, steps: [{tap: {key: up}}]}
+  - tap: {key: return}
   - expect_setting: {shop_extras: "true"}
-  - tap: {key: backspace}
   - tap: {key: backspace}
   - tap: {key: backspace}
   - wait: {hidden: dev_menu, seconds: 0.3, timeout: 5}

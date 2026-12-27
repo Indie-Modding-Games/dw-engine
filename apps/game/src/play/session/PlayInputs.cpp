@@ -1,15 +1,12 @@
 #include <BagView.hpp>
 #include <BattleAdapter.hpp>
 #include <BirdTransport.hpp>
-#include <CoreYaml.hpp>
 #include <DigimonTable.hpp>
-#include <EvolutionAdapter.hpp>
 #include <FieldFeature.hpp>
 #include <FieldNpcSpawns.hpp>
 #include <InventoryAdapter.hpp>
 #include <MapDocument.hpp>
 #include <MapVisits.hpp>
-#include <NameKeys.hpp>
 #include <RaiseTable.hpp>
 #include <ScriptVm.hpp>
 #include <SessionFieldFacts.hpp>
@@ -58,6 +55,7 @@
 #include "play/BattleStart.hpp"
 #include "play/PlayRoutes.hpp"
 #include "play/RulesetSpecies.hpp"
+#include "play/session/DevMenuFeed.hpp"
 #include "play/session/PlayChoices.hpp"
 #include "play/session/PlayHudMarks.hpp"
 #include "play/session/PlayInputApi.hpp"
@@ -77,26 +75,6 @@
 namespace dwe::app {
 
 namespace {
-
-// Whether the species' own model has a walk (anim_02): a map character's copy has one, a story
-// scene's has only the scene's clips.
-bool walksOnItsOwn(const assets::VirtualFileSystem& files, std::string_view species) {
-  const auto id = assets::AssetId::parse(assets::speciesContractId(species));
-  if (!id) {
-    return false;
-  }
-  const auto bytes = files.read(*id);
-  if (!bytes) {
-    return false;
-  }
-  const auto contract =
-      core::parseYaml({reinterpret_cast<const char*>(bytes->data()), bytes->size()});
-  const core::YamlNode* animations = contract ? contract->find("animations") : nullptr;
-  return animations != nullptr && animations->isSequence() &&
-         std::ranges::any_of(animations->items(), [](const core::YamlNode& node) {
-           return node.isScalar() && node.text() == "anim_02";
-         });
-}
 
 // Whether a field key's screen (the island map, the care menu) may open: the field runs free.
 bool fieldKeyOpens(const PlayParts& parts, bool canOpen) {
@@ -120,6 +98,10 @@ bool optionOn(const ui::Ui& ui, std::string_view option) {
 } // namespace
 
 void PlayInputs::type(std::string_view text, bool enter) {
+  if (parts_.menus.devMenu.takesText()) {
+    parts_.menus.devMenu.type(text, enter);
+    return;
+  }
   if (parts_.scenes.namingBox != nullptr) {
     parts_.scenes.namingBox->type(text, enter);
   }
@@ -161,35 +143,7 @@ void PlayInputs::toggleDevMenu() {
   if (parts_.core.ui.hasModal() || playing::screenStops(parts_)) {
     return;
   }
-  DevMenuLists lists;
-  const assets::ItemTable& items = parts_.core.game.systems.raising.inventory->items();
-  const screens::NameKeys names{parts_.core.species.table(), &items, nullptr};
-  for (const assets::ItemEntry& entry : items.entries()) {
-    lists.items.push_back({.id = entry.id, .nameKey = names.item(items.handleOf(entry))});
-  }
-  // Every species with a model: the forms the partner can evolve into (the virus, item and event
-  // forms and a ruleset's Mega step too) and the enemies' and characters', which borrow the rows
-  // they lack (StatReferences::cheatReference, the species table's borrowed care).
-  const std::vector<std::string> forms =
-      parts_.core.game.systems.raising.evolution->parts().catalog.cheatTargets();
-  const auto nameKey = [&](std::string_view form) { return names.species(form); };
-  if (parts_.core.species.table() != nullptr) {
-    lists.species =
-        devMenuSpecies(forms, *parts_.core.species.table(), nameKey, [&](std::string_view form) {
-          return walksOnItsOwn(parts_.core.files, form);
-        });
-  } else {
-    for (const std::string& form : forms) {
-      lists.species.push_back({.id = form, .nameKey = nameKey(form)});
-    }
-  }
-  if (const session::MapVisits* visits = parts_.core.game.systems.world.mapVisits;
-      visits != nullptr) {
-    for (const std::string& map : visits->maps()) {
-      lists.maps.push_back({.id = map, .nameKey = parts_.core.scene->queries().nameKeyOf(map)});
-    }
-  }
-  parts_.menus.devMenu.open(lists);
+  parts_.menus.devMenu.open(devMenuLists(parts_));
 }
 
 void PlayInputs::openWorldMap() {

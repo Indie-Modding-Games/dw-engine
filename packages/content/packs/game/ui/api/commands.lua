@@ -55,6 +55,7 @@ commands = {
   CoopTradeConfirm = "coop_trade_confirm",
   CoopTradeTake = "coop_trade_take",
   DevMenuClose = "dev_menu_close",
+  DevMenuFilter = "dev_menu_filter",
   DevMenuRun = "dev_menu_run",
   DialogAnswer = "dialog_answer",
   DiscardAction = "discard_action",

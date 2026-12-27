@@ -29,6 +29,9 @@ inline constexpr std::string_view ClockSpeedCommand =
     "clock_speed"; // clock_speed("<multiplier>"): setSpeed
 inline constexpr std::string_view CarerPointsCommand =
     "carer_points"; // carer_points("<points>"): the carer score, its levels and prizes
+inline constexpr std::string_view DateCommand =
+    "date"; // date("days <n>"): moves the calendar (SessionDateJump.hpp)
+inline constexpr std::string_view HealCommand = "heal"; // heal(""): full HP and MP
 
 // Queues the care commands the console and the scripts send, and runs them between frames, like the
 // menus' commands.
@@ -47,7 +50,16 @@ public:
   [[nodiscard]] bool pending() const { return !queued_.empty(); }
 
 private:
-  enum class Kind : std::uint8_t { Toilet, Sleep, Train, Scold, ClockSpeed, CarerPoints };
+  enum class Kind : std::uint8_t {
+    Toilet,
+    Sleep,
+    Train,
+    Scold,
+    ClockSpeed,
+    CarerPoints,
+    Date,
+    Heal
+  };
   struct Queued {
     Kind kind = Kind::Toilet;
     std::string argument;
@@ -60,6 +72,8 @@ private:
                                            std::string_view argument);
   static core::Result<void> train(session::GameSession& session, std::string_view argument);
   static core::Result<void> setClockSpeed(session::GameSession& session, std::string_view argument);
+  static core::Result<void> changeDate(session::GameSession& session, std::string_view argument);
+  static void heal(session::GameSession& session);
 
   std::vector<Queued> queued_;
 };

@@ -116,13 +116,11 @@ steps:
   - release: {key: left_shift}
   - release: {key: left_ctrl}
   - wait: {shown: dev_menu, seconds: 0.5, timeout: 5}
-  - click: {element: dev_menu#entry-1}
+  - click: {element: dev_menu#nav-settings}
+  - tap: {key: return}
   - wait: {seconds: 0.3}
-  - click: {element: dev_menu#entry-3}
-  - wait: {seconds: 0.3}
-  - click: {element: dev_menu#entry-8}
+  - click: {element: dev_menu#option-10}
   - expect_setting: {bulk_trades: "false"}
-  - tap: {key: backspace}
   - tap: {key: backspace}
   - tap: {key: backspace}
   - wait: {hidden: dev_menu, seconds: 0.3, timeout: 5}

@@ -108,6 +108,11 @@ void PartnerActivities::startWorldDay(const ruleset::GameClock& clock) {
   PartnerDays{*core_}.startDay(frameAt(clock.elapsedFrames(), core_->clockRules));
 }
 
+void PartnerActivities::crossDays(std::int64_t days, const ruleset::GameClock& clock) {
+  core_->useClock(clock);
+  PartnerDays{*core_}.addDays(days, false);
+}
+
 std::int32_t PartnerActivities::unhappyChecksWhileSkipping(std::int32_t hour,
                                                            std::int32_t hours) const {
   const std::int32_t every = core_->life().unhappyLifetime.everyHours;

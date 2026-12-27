@@ -1,12 +1,12 @@
 # The hidden developer menu (docs/modules/apps/game.md, «Developer tools»): only Ctrl+Shift+F9 opens it over the
-# field; F2 and F9 alone do nothing. Its first entry is the developer settings page, with
-# the options that the options page leaves out; money and items pages run their
-# console lines; cancel goes back a page and closes the menu from the first. Then the developer tools off from its
-# settings page: the console keys do nothing, and the menu still opens with the combo; the combo over the open menu
-# shuts it (Ctrl is cancel) and F9 leaves it shut. From a new game with the keyboard.
+# field; F2 and F9 alone do nothing. The date: a day on, a chosen day, the next year and an hour, with the partner as it
+# was, and then a day with the partner ageing too. Money, an item, the lists' filter, the partner's values and one of the
+# options that the options page leaves out. Then the developer tools off: the console keys do nothing, and the menu
+# still opens with the combo; the combo over the open menu shuts it (Ctrl is cancel) and F9 leaves it shut. From a new
+# game with the keyboard.
 name: dev-menu
 device: keyboard
-timeout: 200
+timeout: 240
 text_fit: true
 steps:
   - wait: {map: twna01, seconds: 1}
@@ -22,60 +22,80 @@ steps:
   - release: {key: left_shift}
   - release: {key: left_ctrl}
   - wait: {shown: dev_menu, seconds: 0.5, timeout: 5}
-  - screenshot: main
-  # Money: the third amount.
-  - tap: {key: down}
-  - tap: {key: down}
+  - expect_text_fits: all
+  - screenshot: quick
+  - expect_setting: {dev_menu.day: "1", dev_menu.year: "1", dev_menu.can_jump: "true"}
+  # A day on, twice: the second with the button that repeats.
+  - click: {element: dev_menu#quick-day-next}
+  - wait: {setting: {dev_menu.day: "2"}, timeout: 3}
+  - click: {element: dev_menu#quick-again}
+  - wait: {setting: {dev_menu.day: "3"}, timeout: 3}
+  - click: {element: dev_menu#quick-money-more-1000}
+  - wait: {setting: {dev_menu.money: "1000"}, timeout: 3}
+  - screenshot: quick-done
+  # The calendar: a chosen day, the day before and an hour. The partner is as old as it was.
+  - click: {element: dev_menu#nav-time}
+  - wait: {seconds: 0.3}
+  - click: {element: dev_menu#day-20}
+  - wait: {setting: {dev_menu.day: "20"}, timeout: 3}
+  - click: {element: dev_menu#time-day-back}
+  - wait: {setting: {dev_menu.day: "19"}, timeout: 3}
+  - click: {element: dev_menu#time-night}
+  - wait: {setting: {dev_menu.hour: "21"}, timeout: 3}
+  - expect_setting: {partner.age: "0"}
+  - expect_text_fits: all
+  - screenshot: calendar
+  # With the switch on, the partner lives the day.
+  - click: {element: dev_menu#time-ages}
+  - click: {element: dev_menu#time-day-next}
+  - wait: {setting: {dev_menu.day: "20", partner.age: "1"}, timeout: 3}
+  - click: {element: dev_menu#time-ages}
+  - screenshot: calendar-aged
+  # The items: the first one with the keyboard, then the filter.
+  - click: {element: dev_menu#nav-items}
   - tap: {key: return}
   - wait: {seconds: 0.3}
-  - screenshot: money
-  - tap: {key: down}
-  - tap: {key: down}
-  - tap: {key: return}
-  - wait: {seconds: 0.3}
-  - screenshot: money-set
-  - tap: {key: backspace}
-  - wait: {seconds: 0.3}
-  # Items: the first one of the list. Back puts the focus on the first entry.
-  - tap: {key: down}
-  - tap: {key: return}
-  - wait: {seconds: 0.3}
+  - expect_text_fits: all
   - screenshot: items
   - tap: {key: return}
   - wait: {seconds: 0.3}
-  - tap: {key: backspace}
+  - click: {element: dev_menu#search}
+  - wait: {setting: {dev_menu.filtering: "true"}, timeout: 3}
+  - tap: {key: m}
+  - tap: {key: e}
+  - wait: {setting: {dev_menu.filter: "me"}, timeout: 3}
   - wait: {seconds: 0.3}
-  # The options that the options page leaves out: the second one of the third page off, then every one back.
+  - screenshot: items-filtered
+  - tap: {key: down}
+  - wait: {setting: {dev_menu.filtering: "false"}, timeout: 3}
+  # The partner: a step of its HP and everything at its best.
+  - click: {element: dev_menu#nav-partner}
   - tap: {key: return}
-  - wait: {seconds: 0.3}
-  - click: {element: dev_menu#entry-3}
+  - tap: {key: return}
+  - wait: {setting: {dev_menu.partner.hp: "9999"}, timeout: 3}
+  - expect_text_fits: all
+  - screenshot: partner
+  # The options that the options page leaves out, from the end: back to their values, then continuous music off.
+  - click: {element: dev_menu#nav-settings}
+  - tap: {key: return}
   - wait: {seconds: 0.3}
   - expect_text_fits: all
   - screenshot: options
-  - tap: {key: right}
-  - tap: {key: right}
+  - tap: {key: up}
+  - repeat: {times: 9, steps: [{tap: {key: up}}]}
   - wait: {seconds: 0.3}
   - expect_text_fits: all
   - expect_setting: {continuous_music: "true"}
-  - tap: {key: down}
   - tap: {key: return}
   - wait: {seconds: 0.3}
   - expect_setting: {continuous_music: "false"}
   - screenshot: options-changed
-  - tap: {key: right}
-  - wait: {seconds: 0.3}
-  - click: {element: dev_menu#entry-3}
-  - wait: {seconds: 0.3}
-  - expect_setting: {continuous_music: "true"}
-  - screenshot: options-last
-  - tap: {key: backspace}
-  - wait: {seconds: 0.3}
-  - tap: {key: backspace}
-  - wait: {seconds: 0.3}
-  # The developer settings: the tools off.
+  - repeat: {times: 9, steps: [{tap: {key: down}}]}
   - tap: {key: return}
   - wait: {seconds: 0.3}
-  - screenshot: settings
+  - expect_setting: {continuous_music: "true"}
+  # The first row: the tools off.
+  - tap: {key: down}
   - tap: {key: return}
   - expect_setting: {dev_tools: "false"}
   - tap: {key: backspace}
@@ -90,7 +110,7 @@ steps:
   - tap: {key: f9}
   - release: {key: left_shift}
   - release: {key: left_ctrl}
-  - wait: {shown: dev_menu, seconds: 0.3, timeout: 5}
+  - wait: {shown: dev_menu, seconds: 0.5, timeout: 5}
   - press: {key: left_ctrl}
   - press: {key: left_shift}
   - tap: {key: f9}
