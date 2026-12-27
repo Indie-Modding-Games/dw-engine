@@ -56,7 +56,11 @@ void PartnerActivities::passTime(const PassedTime& passed) {
 
 void PartnerActivities::passBattleTime(ruleset::GameClock& clock,
                                        const BattleConsequences& battle) {
-  // tamer.c: advanceBattleTime.
+  // tamer.c: advanceBattleTime. A cup's fight takes no time: jumping to the minute already running
+  // would be a jump to tomorrow's.
+  if (battle.elapsedMinutes == 0) {
+    return;
+  }
   const ruleset::GameTime before = clock.time();
   const std::int32_t minutes =
       (before.hour * constants::MinutesPerHour) + before.minute + battle.elapsedMinutes;
