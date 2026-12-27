@@ -117,9 +117,10 @@ TEST_CASE("text splits into runs the bitmap font draws and runs that fall back")
 TEST_CASE("the ink atlas is white ink over transparency, each pixel repeated by the scale") {
   const BitmapFont font = fixtureFont();
   const assets::Image ink = font.inkAtlas(3);
-  CHECK(ink.width == fixture::CellWidth * fixture::Cells * 3);
+  const auto gaps = [](int cells) { return cells * InkGap; };
+  CHECK(ink.width == (fixture::CellWidth * fixture::Cells * 3) + gaps(fixture::Cells));
   // The thirty-one composed cells in rows of three under the font's own.
-  CHECK(ink.height == fixture::CellHeight * 12 * 3);
+  CHECK(ink.height == (fixture::CellHeight * 12 * 3) + gaps(12));
   REQUIRE(ink.pixels.size() == std::size_t{ink.width} * ink.height * 4);
   const auto pixel = [&](std::size_t x, std::size_t y) {
     return ink.pixels[(((y * ink.width) + x) * 4) + 3];
@@ -130,8 +131,23 @@ TEST_CASE("the ink atlas is white ink over transparency, each pixel repeated by 
   CHECK(pixel(2, 8) == std::byte{0xFF});
   CHECK(pixel(3, 8) == std::byte{0});
   CHECK(pixel(0, std::size_t{fixture::Baseline} * 3) == std::byte{0});
-  CHECK(font.inkAtlas(0).width == fixture::CellWidth * fixture::Cells);
-  CHECK(font.inkAtlas(0).height == fixture::CellHeight * 12);
+  CHECK(font.inkAtlas(0).width == (fixture::CellWidth * fixture::Cells) + gaps(fixture::Cells));
+  CHECK(font.inkAtlas(0).height == (fixture::CellHeight * 12) + gaps(12));
+}
+
+TEST_CASE("the ink atlas keeps clear pixels between a cell and the next") {
+  const BitmapFont font = fixtureFont();
+  for (const int scale : {1, 2, 3}) {
+    const assets::Image ink = font.inkAtlas(scale);
+    const int next = inkPlace(fixture::CellWidth, fixture::CellWidth, scale);
+    CHECK(next == (fixture::CellWidth * scale) + InkGap);
+    for (std::size_t y = 0; y < ink.height; ++y) {
+      for (int x = next - InkGap; x < next; ++x) {
+        const std::size_t at = ((y * ink.width) + static_cast<std::size_t>(x)) * 4;
+        REQUIRE(ink.pixels[at + 3] == std::byte{0});
+      }
+    }
+  }
 }
 
 TEST_CASE("a bitmap font that does not fit its atlas or its baseline is refused") {

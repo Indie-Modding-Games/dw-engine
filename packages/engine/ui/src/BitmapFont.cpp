@@ -302,16 +302,25 @@ void BitmapFont::trimBlankAfterInk() {
 }
 
 assets::Image BitmapFont::inkAtlas(int scale) const {
-  const auto factor = static_cast<std::size_t>(std::max(scale, 1));
-  assets::Image ink{.width = static_cast<std::uint32_t>(atlas_.width * factor),
-                    .height = static_cast<std::uint32_t>(atlas_.height * factor),
+  const int factor = std::max(scale, 1);
+  const auto width = static_cast<int>(atlas_.width);
+  const auto height = static_cast<int>(atlas_.height);
+  assets::Image ink{.width = static_cast<std::uint32_t>(inkPlace(width, cellWidth_, factor)),
+                    .height = static_cast<std::uint32_t>(inkPlace(height, cellHeight_, factor)),
                     .pixels = {}};
   ink.pixels.resize(std::size_t{ink.width} * ink.height * RgbaBytes);
-  for (std::size_t y = 0; y < ink.height; ++y) {
-    for (std::size_t x = 0; x < ink.width; ++x) {
-      if (isInk(atlas_, x / factor, y / factor)) {
-        const std::size_t at = ((y * ink.width) + x) * RgbaBytes;
-        std::fill_n(ink.pixels.begin() + static_cast<std::ptrdiff_t>(at), RgbaBytes, FontOpaque);
+  const auto block = static_cast<std::size_t>(factor);
+  for (int y = 0; y < height; ++y) {
+    for (int x = 0; x < width; ++x) {
+      if (!isInk(atlas_, static_cast<std::size_t>(x), static_cast<std::size_t>(y))) {
+        continue;
+      }
+      const auto left = static_cast<std::size_t>(inkPlace(x, cellWidth_, factor));
+      const auto top = static_cast<std::size_t>(inkPlace(y, cellHeight_, factor));
+      for (std::size_t row = top; row < top + block; ++row) {
+        const std::size_t at = ((row * ink.width) + left) * RgbaBytes;
+        std::fill_n(ink.pixels.begin() + static_cast<std::ptrdiff_t>(at), block * RgbaBytes,
+                    FontOpaque);
       }
     }
   }

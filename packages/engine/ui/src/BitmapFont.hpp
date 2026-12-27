@@ -52,6 +52,15 @@ struct BitmapExtras {
   [[nodiscard]] int kern(char32_t left, char32_t right) const;
 };
 
+// The clear pixels between two cells of BitmapFont::inkAtlas.
+inline constexpr int InkGap = 2;
+
+// Where a column or a row of a font's atlas starts in its ink atlas; `cell` is the cell's size that
+// way.
+[[nodiscard]] constexpr int inkPlace(int at, int cell, int scale) {
+  return (at * scale) + (at / cell * InkGap);
+}
+
 // A bitmap font as dwx extracts the original's (docs/formats/texts.md): an atlas of equal
 // cells, where ink is any pixel that is not transparent, and its glyphs by Unicode character.
 class BitmapFont {
@@ -81,7 +90,9 @@ public:
   [[nodiscard]] std::vector<TextRun> splitRuns(std::string_view text) const;
 
   // The atlas with its ink as opaque white and the rest transparent, each pixel repeated `scale`
-  // times in both directions so that it is drawn one texel per pixel (premultiplied RGBA).
+  // times in both directions so that it is drawn one texel per pixel (premultiplied RGBA). Its
+  // cells stand InkGap pixels apart, so that a line squeezed to fit its box shows nothing of the
+  // next cell.
   [[nodiscard]] assets::Image inkAtlas(int scale) const;
 
   // The first row of a glyph's cell with ink, or the cell height for a glyph without ink.
