@@ -52,8 +52,8 @@ public:
   // The player's page of the pause menu, published just before the menu shows (Tab, Esc, the
   // HUD's button), so it draws it once as it opens (#221).
   void preparePauseMenu() { parts_.hud.partnerMenu.publishPlayer(true); }
-  // The developer menu's keys (Ctrl+Shift+F9), with the developer tools on: opens it over the field,
-  // or closes it. Nothing while another menu or screen is up.
+  // The developer menu's keys (Ctrl+Shift+F9), with the developer tools on: opens it over the
+  // field, or closes it. Nothing while another menu or screen is up.
   void toggleDevMenu();
   // The developer menu handed a line to the console: its answer follows with the values it left.
   void devMenuLineSent() { parts_.menus.devMenu.lineSent(); }
