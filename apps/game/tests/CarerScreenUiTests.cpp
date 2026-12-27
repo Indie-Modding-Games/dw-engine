@@ -7,6 +7,7 @@
 #include <string_view>
 
 #include "GamePackUi.hpp"
+#include "core/skins/SkinTestContent.hpp"
 
 namespace dwe::app {
 namespace {
@@ -26,30 +27,32 @@ void click(ui::Ui& ui, std::string_view document, std::string_view element) {
   ui.update();
 }
 
+void offerCarer(ui::Ui& ui, bool kit) {
+  ui.setSetting("poop_care.on", true);
+  ui.setSetting("poop_care.kit", kit);
+  ui.setSetting("poop_care.score", 40.0);
+  ui.setSetting("poop_care.level", std::string{"poop_care.level.novice"});
+  ui.setSetting("poop_care.level_from", 0.0);
+  ui.setSetting("poop_care.level_next", 100.0);
+  ui.setSetting("poop_care.streak", 2.0);
+  ui.setSetting("poop_care.streak_next", 3.0);
+  ui.setSetting("poop_care.next_reward.level", std::string{"poop_care.level.apprentice"});
+  ui.setSetting("poop_care.next_reward.count", 1.0);
+  ui.setSetting("poop_care.next_reward.0.name", std::string{"poop_care.level.master"});
+  ui.setSetting("poop_care.next_reward.0.count", 2.0);
+  ui.setSetting("poop_care.next_reward.gifts", 1.0);
+  ui.setSetting("poop_care.next_reward.happiness", 5.0);
+  ui.setSetting("poop_care.next_reward.bag_size", 0.0);
+  ui.setSetting("poop_care.next_reward.title", false);
+}
+
 struct CarerUi : test::GamePackUi {
   CarerUi() : GamePackUi{"en"} {
     load(CarerMenu, "ui/pause_menu/document");
     load(CarerScreen, "ui/care_achievements/document");
   }
 
-  void carer(bool kit) const {
-    ui->setSetting("poop_care.on", true);
-    ui->setSetting("poop_care.kit", kit);
-    ui->setSetting("poop_care.score", 40.0);
-    ui->setSetting("poop_care.level", std::string{"poop_care.level.novice"});
-    ui->setSetting("poop_care.level_from", 0.0);
-    ui->setSetting("poop_care.level_next", 100.0);
-    ui->setSetting("poop_care.streak", 2.0);
-    ui->setSetting("poop_care.streak_next", 3.0);
-    ui->setSetting("poop_care.next_reward.level", std::string{"poop_care.level.apprentice"});
-    ui->setSetting("poop_care.next_reward.count", 1.0);
-    ui->setSetting("poop_care.next_reward.0.name", std::string{"poop_care.level.master"});
-    ui->setSetting("poop_care.next_reward.0.count", 2.0);
-    ui->setSetting("poop_care.next_reward.gifts", 1.0);
-    ui->setSetting("poop_care.next_reward.happiness", 5.0);
-    ui->setSetting("poop_care.next_reward.bag_size", 0.0);
-    ui->setSetting("poop_care.next_reward.title", false);
-  }
+  void carer(bool kit) const { offerCarer(*ui, kit); }
 };
 
 } // namespace
@@ -71,15 +74,17 @@ TEST_CASE("the pause menu's Carer entry shows only with the poop kit") {
 }
 
 TEST_CASE("the field menu's third row is Carer and Calendar, and Calendar first without the kit") {
-  CarerUi menu;
-  menu.load(CalendarScreen, "ui/calendar/document");
-  REQUIRE(menu.ui->setSkin("devvago").has_value());
+  // The skins lay the rows out, and they need the images of the disc.
+  const testing::Content menu{testing::DiscArt::Extracted};
+  menu.load(CarerMenu);
+  menu.load(CalendarScreen);
+  REQUIRE(menu.ui->setSkin("original").has_value());
   const auto place = [&menu](std::string_view entry) {
     const auto rect = menu.ui->elementRect(CarerMenu, entry);
     REQUIRE(rect.has_value());
     return *rect;
   };
-  menu.carer(true);
+  offerCarer(*menu.ui, true);
   menu.ui->show(CarerMenu, true);
   menu.ui->update();
   CHECK(place("open-carer").left == place("praise").left);
@@ -88,7 +93,7 @@ TEST_CASE("the field menu's third row is Carer and Calendar, and Calendar first 
   CHECK(place("open-calendar").top > place("sleep").bottom);
 
   menu.ui->hide(CarerMenu);
-  menu.carer(false);
+  offerCarer(*menu.ui, false);
   menu.ui->show(CarerMenu, true);
   menu.ui->update();
   CHECK(place("open-calendar").left == place("praise").left);
