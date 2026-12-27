@@ -15,8 +15,9 @@ core::Result<void> CardDuelScreen::startDuel(const game::card_duel::CardDuelData
   if (auto started = table_.start(data, setup, lesson); !started) {
     return started;
   }
-  look_ = std::move(look);
+  shown_.look = std::move(look);
   finished_.reset();
+  ++shown_.duels;
   if (lesson != nullptr) {
     guideShown();
   }
@@ -28,7 +29,7 @@ core::Result<void> CardDuelScreen::startDuel(const game::card_duel::CardDuelData
 void CardDuelScreen::showDeck(const game::card_duel::CardDuelData& data, const CardDuelCards& deck,
                               CardDuelLook look) {
   table_.showDeck(data, deck);
-  look_ = std::move(look);
+  shown_.look = std::move(look);
   finished_.reset();
   open();
 }
@@ -36,7 +37,7 @@ void CardDuelScreen::showDeck(const game::card_duel::CardDuelData& data, const C
 void CardDuelScreen::showGuide(const game::card_duel::CardDuelData& data, CardDuelLook look) {
   table_.showGuide(data);
   guideShown();
-  look_ = std::move(look);
+  shown_.look = std::move(look);
   finished_.reset();
   open();
 }
@@ -47,7 +48,7 @@ bool CardDuelScreen::guideDue() const {
 }
 
 void CardDuelScreen::offerGuide() {
-  if (look_.guide.empty() || table_.view() != CardDuelView::Duel) {
+  if (shown_.look.guide.empty() || table_.view() != CardDuelView::Duel) {
     return;
   }
   table_.guideReady(guideDue());
@@ -91,7 +92,7 @@ std::optional<game::card_duel::MatchResult> CardDuelScreen::takeFinished() {
 }
 
 void CardDuelScreen::publish() {
-  screens::publish(ui_, cardDuelSettings(table_, look_), CardDuelRevision);
+  screens::publish(ui_, cardDuelSettings(table_, shown_.look), CardDuelRevision);
 }
 
 } // namespace dwe::app

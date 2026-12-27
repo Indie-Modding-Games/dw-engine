@@ -401,7 +401,7 @@ dwe_add_app_core(game_core
         src/card_duel/CardDuelPresenter.cpp
         src/card_duel/CardDuelScreen.cpp
         src/card_duel/CardDuelHub.cpp
-        src/card_duel/CardDuelLesson.cpp
+        src/card_duel/CardTableMusic.cpp
         src/card_duel/StoryCardDuel.cpp
         src/card_deck/DeckCards.cpp
         src/card_deck/CardPicker.cpp

@@ -5,6 +5,7 @@
 
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -15,6 +16,7 @@
 #include <vector>
 
 #include "MixerRig.hpp"
+#include "clip_fixtures.hpp"
 #include "media_fixtures.hpp"
 #include "voices/ChipInterpolation.hpp"
 
@@ -131,4 +133,39 @@ TEST_CASE("the chip's filter weighs four samples and keeps the level") {
   CHECK(chipWeights(0.0F)[1] == doctest::Approx(0.70F).epsilon(0.01));
   CHECK(chipWeights(0.0F)[0] == doctest::Approx(chipWeights(0.0F)[2]));
   CHECK(chipInterpolate(1.0F, 1.0F, 1.0F, 1.0F, 0.99999999F) == doctest::Approx(1.0F));
+}
+
+TEST_CASE("a song that steps back leaves its bus's clips alone and waits where it was") {
+  using Event = dwe::assets::SongEvent;
+  const auto font = SoundFont::load(steadyFont(0, 0));
+  REQUIRE(font);
+  dwe::assets::Song song;
+  song.division = 96;
+  song.endTick = 96;
+  song.events = {{.tick = 0, .kind = Event::Kind::NoteOn, .key = 60, .value = 127},
+                 {.tick = 96, .kind = Event::Kind::NoteOff, .key = 60}};
+  const auto loudest = [](const std::vector<float>& out) {
+    return std::abs(std::ranges::max(out, {}, [](float sample) { return std::abs(sample); }));
+  };
+  constexpr std::size_t RampFrames = 480;
+  auto rig = std::make_unique<MixerRig>();
+  rig->send(ReverbOrder{.enabled = false});
+  rig->send(MusicOrder{.serial = 1, .synth = (*font)->synth(), .song = &song, .loops = false});
+  CHECK(loudest(rig->render(2048)) > 0.0F);
+
+  rig->send(VolumeOrder{.control = VolumeControl::Song, .volume = 0.0F});
+  rig->render(RampFrames);
+  CHECK(loudest(rig->render(MixSampleRate * 2)) == 0.0F);
+  const auto clip = steadyClip(16384, 4, ClipLoop{.start = 0, .length = 4});
+  rig->play({.slot = 0, .generation = 1}, *clip, Bus::Music);
+  CHECK(loudest(rig->render(4)) == doctest::Approx(SampleLevel * std::sqrt(0.5F)));
+  rig->send(StopOrder{.voice = {.slot = 0, .generation = 1}});
+  rig->render(MixSampleRate / 10);
+
+  // The note lasts half a second, and more than two have gone by.
+  rig->send(VolumeOrder{.control = VolumeControl::Song, .volume = 1.0F});
+  rig->render(RampFrames);
+  CHECK(loudest(rig->render(2048)) > 0.0F);
+  rig->send(MusicStopOrder{.serial = 2});
+  rig->render(1);
 }

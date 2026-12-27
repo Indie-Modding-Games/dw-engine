@@ -39,7 +39,11 @@ duel::CardDuelData lessonData() {
 }
 
 duel::CardLesson lessonOf(std::vector<duel::LessonStep> steps) {
-  duel::CardLesson lesson{.seed = 1, .skill = 2, .teacher = 1, .ending = "done"};
+  duel::CardLesson lesson{};
+  lesson.seed = 1;
+  lesson.skill = 2;
+  lesson.teacher = 1;
+  lesson.ending = "done";
   lesson.playerDeck.assign(duel::DeckSize, Creature);
   std::ranges::copy(std::vector<duel::CardId>{Creature, Charged, Evolution, Option},
                     lesson.playerDeck.begin());

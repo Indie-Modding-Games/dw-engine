@@ -8,6 +8,7 @@ dwe_add_module(card_duel
         src/Loader.cpp
         src/Seats.cpp
         src/Match.cpp
+        src/Music.cpp
         src/deck/AutoDeck.cpp
         src/deck/CardTraits.cpp
         src/deck/DeckPairs.cpp

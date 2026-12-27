@@ -6,6 +6,7 @@
 #include <CoreError.hpp>
 #include <Ui.hpp>
 
+#include <cstdint>
 #include <optional>
 #include <string_view>
 
@@ -20,6 +21,12 @@ struct UserConfig;
 inline constexpr std::string_view CardDuelDocument = "card_duel";
 // Sent by a UI that draws How to play as a duel shows.
 inline constexpr std::string_view GuideReadyAction = "guide_ready";
+
+struct CardDuelShown {
+  CardDuelLook look;
+  // The duels started so far.
+  std::uint32_t duels = 0;
+};
 
 // The card duel's screen for the whole run (Composition::cardDuel): the card mode's hub and the
 // card dispenser of the island both open it. It shows a duel against the computer, a deck or How to
@@ -48,6 +55,7 @@ public:
   // The result of the duel that closed since the last call (a deck shown gives none).
   [[nodiscard]] std::optional<game::card_duel::MatchResult> takeFinished();
   [[nodiscard]] const CardDuelTable& table() const { return table_; }
+  [[nodiscard]] const CardDuelShown& shown() const { return shown_; }
 
 private:
   void open();
@@ -58,7 +66,7 @@ private:
   ui::Ui& ui_;
   UserConfig* config_ = nullptr;
   CardDuelTable table_;
-  CardDuelLook look_;
+  CardDuelShown shown_;
   std::optional<game::card_duel::MatchResult> finished_;
 };
 

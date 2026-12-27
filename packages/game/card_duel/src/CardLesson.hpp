@@ -26,12 +26,12 @@ enum class LessonAct : std::uint8_t { Read, Place, Charge, Evolve, Attack, Suppo
 struct LessonStep {
   // The line (card_duel.lesson.<line>) and the part of the table it speaks of, empty for none.
   std::string line;
-  std::string zone;
+  std::string zone{};
   // The duel's turn the line is said in.
   std::uint16_t turn = 1;
   LessonAct act = LessonAct::Read;
   // The card of the move, for every act but Read and Attack.
-  std::optional<CardId> card;
+  std::optional<CardId> card = std::nullopt;
   std::uint8_t attack = 0;
 };
 

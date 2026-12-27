@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Card duel music",
+  "description": "duel/music.yaml of the card game's pack: the music of the duel's tables, as sounds of the pack (Ogg Opus or WAV, their loop in the tags LOOPSTART and LOOPLENGTH). `calm` always sounds; `tense`, of the same length and loop, is only what is added while somebody is one win away from the duel. `won` and `lost` play once at its end.",
+  "type": "object",
+  "required": [
+    "default",
+    "tracks"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "default": {
+      "description": "The name of the track of a table without one of its own.",
+      "$ref": "#/$defs/name"
+    },
+    "won": {
+      "$ref": "#/$defs/asset"
+    },
+    "lost": {
+      "$ref": "#/$defs/asset"
+    },
+    "tracks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "calm"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "$ref": "#/$defs/name"
+          },
+          "calm": {
+            "$ref": "#/$defs/asset"
+          },
+          "tense": {
+            "$ref": "#/$defs/asset"
+          },
+          "themes": {
+            "description": "The tables that play it (theme of duel/seats.yaml).",
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/name"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "asset": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+(/[a-z0-9_]+)+$"
+    }
+  }
+}

@@ -92,6 +92,23 @@ void addNote(ScreenSettings& out, const CardDuelPlay& play) {
   addSetting(out, "card_duel.note.value", note == nullptr ? 0 : note->value);
 }
 
+// The lesson's line; without one its step is 0, and without a lesson its steps are too.
+void addLesson(ScreenSettings& out, const CardDuelTable& table, const CardDuelLook& look) {
+  constexpr std::array<std::string_view, 6> Acts{"read",   "place",  "charge",
+                                                 "evolve", "attack", "support"};
+  const CardDuelLesson* lesson = table.lesson();
+  const duel::LessonStep* told =
+      lesson != nullptr && table.tableHasKeys() ? lesson->told() : nullptr;
+  addTextSetting(out, "card_duel.lesson.line", told == nullptr ? "" : told->line);
+  addTextSetting(out, "card_duel.lesson.zone", told == nullptr ? "" : told->zone);
+  addTextSetting(out, "card_duel.lesson.do", told == nullptr ? "" : nameIn(Acts, told->act));
+  addSetting(out, "card_duel.lesson.step",
+             told == nullptr ? 0 : static_cast<double>(std::min(lesson->step(), lesson->steps())));
+  addSetting(out, "card_duel.lesson.steps",
+             lesson == nullptr ? 0 : static_cast<double>(lesson->steps()));
+  addTextSetting(out, "card_duel.lesson.portrait", lesson == nullptr ? "" : look.seats[1].portrait);
+}
+
 void addDuel(ScreenSettings& out, const CardDuelTable& table, const CardDuelLook& look) {
   const CardDuelPlay& play = table.play();
   const duel::DuelState& board = *play.board();
@@ -115,23 +132,6 @@ void addDuel(ScreenSettings& out, const CardDuelTable& table, const CardDuelLook
   addChoices(out, play);
   addNote(out, play);
   addLesson(out, table, look);
-}
-
-// The lesson's line; without one its step is 0, and without a lesson its steps are too.
-void addLesson(ScreenSettings& out, const CardDuelTable& table, const CardDuelLook& look) {
-  constexpr std::array<std::string_view, 6> Acts{"read",   "place",  "charge",
-                                                 "evolve", "attack", "support"};
-  const CardDuelLesson* lesson = table.lesson();
-  const duel::LessonStep* told =
-      lesson != nullptr && table.tableHasKeys() ? lesson->told() : nullptr;
-  addTextSetting(out, "card_duel.lesson.line", told == nullptr ? "" : told->line);
-  addTextSetting(out, "card_duel.lesson.zone", told == nullptr ? "" : told->zone);
-  addTextSetting(out, "card_duel.lesson.do", told == nullptr ? "" : nameIn(Acts, told->act));
-  addSetting(out, "card_duel.lesson.step",
-             told == nullptr ? 0 : static_cast<double>(std::min(lesson->step(), lesson->steps())));
-  addSetting(out, "card_duel.lesson.steps",
-             lesson == nullptr ? 0 : static_cast<double>(lesson->steps()));
-  addTextSetting(out, "card_duel.lesson.portrait", lesson == nullptr ? "" : look.seats[1].portrait);
 }
 
 void addGuide(ScreenSettings& out, const CardDuelTable& table, const CardDuelLook& look) {

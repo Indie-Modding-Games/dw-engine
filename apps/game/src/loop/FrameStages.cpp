@@ -57,6 +57,8 @@ FrameUpdate::Deps updateDeps(AppCore& core, AppGame& game, const FrameLoop& loop
           .coop = *game.coop,
           .versus = *game.versus,
           .settings = *game.settings,
+          .cardDuel = *game.composition->gameplay().cardDuel(),
+          .tableMusic = *game.routes.tableMusic,
           .commands = game.input.commands(),
           .frameStats = loop.frameStats,
           .clock = game.clock,

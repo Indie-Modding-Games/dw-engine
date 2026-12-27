@@ -48,13 +48,15 @@ enum class Bus : std::uint8_t {
 };
 inline constexpr std::size_t BusCount = 3;
 
-// The volumes the player sets: the master one scales every bus.
+// The volumes the player sets, the master one over every bus, and the one of the songs (playMusic),
+// which steps them back while other music of the Music bus plays: at 0 the song waits where it is.
 enum class VolumeControl : std::uint8_t {
   Master,
   Music,
   Effects,
   Nature,
+  Song,
 };
-inline constexpr std::size_t VolumeControlCount = 4;
+inline constexpr std::size_t VolumeControlCount = 5;
 
 } // namespace dwe::audio
