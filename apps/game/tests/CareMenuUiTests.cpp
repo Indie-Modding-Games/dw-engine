@@ -1,3 +1,6 @@
+#include <InputKeys.hpp>
+#include <InputState.hpp>
+#include <PlatformEvents.hpp>
 #include <Ui.hpp>
 
 #include <doctest/doctest.h>
@@ -46,6 +49,21 @@ struct CareUi : test::GamePackUi {
     ui->setSetting("partner_menu.start_page", std::string{"items"});
   }
 
+  void confirm() const {
+    input::InputState input{input::defaultActionMap()};
+    input.handle(platform::GamepadConnected{
+        .id = 1, .family = platform::GamepadFamily::Xbox, .name = "pad"});
+    ui->tick(input, 1.0 / 60.0);
+    input.endTick();
+    for (const bool down : {true, false}) {
+      input.handle(platform::GamepadButtonChanged{
+          .id = 1, .button = platform::GamepadButton::South, .down = down});
+      ui->tick(input, 1.0 / 60.0);
+      input.endTick();
+      ui->update();
+    }
+  }
+
   [[nodiscard]] bool shown(std::string_view document, std::string_view element) const {
     return ui->elementShown(document, element);
   }
@@ -74,6 +92,20 @@ TEST_CASE("the care menu draws the game's rows, the most urgent first, or says n
   care.ui->update();
   CHECK_FALSE(care.shown(CareMenu, "row-0"));
   CHECK(care.shown(CareMenu, "empty"));
+}
+
+TEST_CASE("confirm on a scold closes the care menu and plays the field's scold") {
+  CareUi care;
+  care.ui->setSetting("hud.care.count", 1.0);
+  care.row(0, "scold", "", false);
+  care.ui->show(CareMenu, true);
+  care.ui->update();
+  (void)care.ui->takeCommands();
+  care.confirm();
+  CHECK_FALSE(care.ui->isVisible(CareMenu));
+  const auto commands = care.ui->takeCommands();
+  REQUIRE(commands.size() == 1);
+  CHECK(commands.front().name == "scold");
 }
 
 TEST_CASE("the battle's bag lists only what the battle can use, unless the option is off") {

@@ -118,6 +118,11 @@ core::Result<void> EvolutionCatalog::read(const ruleset::Ruleset& rules) {
   return {};
 }
 
+std::string EvolutionCatalog::evolutionMap(std::string_view map) const {
+  const assets::MapEntry* entry = maps_ ? maps_->find(map) : nullptr;
+  return entry != nullptr && !entry->evolvesAs.empty() ? entry->evolvesAs : std::string{map};
+}
+
 void EvolutionCatalog::bindRandomizer(const game::randomizer::Randomizer& randomizer) {
   randomizer_ = &randomizer;
   mapEvolutions();
