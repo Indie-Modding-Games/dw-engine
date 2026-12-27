@@ -1,6 +1,7 @@
 // The game pack's HUD in both looks: what it writes stays inside the boxes drawn round it
 // (Ui::overflowingTexts, docs/modules/engine/ui.md).
 
+#include <DpScale.hpp>
 #include <Ui.hpp>
 #include <UiMinimap.hpp>
 
@@ -139,7 +140,7 @@ TEST_CASE("the stacked need bubble keeps five needs apart inside the window at e
         }
         // The pill: five icons' room, 6 pixels between them and the ends; the
         // rings: three across.
-        const float dp = static_cast<float>(window.height) / 720.0F * window.scale;
+        const float dp = dpRatioFor(window.width, window.height, window.scale, menuFit());
         CHECK(bubble->right - bubble->left == doctest::Approx(look.width * dp).epsilon(0.01));
         // In the middle of the window it hangs over the partner's head, as the original's.
         if (x == 50.0) {

@@ -59,7 +59,7 @@ TEST_CASE(
   REQUIRE(added != nullptr);
   CHECK(watched.texts.text(added->nameKey) == "Contraste de prueba");
   CHECK(watched.texts.text(RmlUiBackend::of(ui->backend()).skins().find("modern")->nameKey) ==
-        "Moderno");
+        "Moderna");
 }
 
 TEST_CASE(
