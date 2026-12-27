@@ -38,14 +38,15 @@ bool isClass(const CupDefinition& cup) {
   return !cup.added && cup.grade.size() == 1 && ClassGrades.contains(cup.grade);
 }
 
-CupState stateOf(const CupDefinition& cup, const std::optional<CupProgress>& progress, bool won) {
+CupState stateOf(const CupDefinition& cup, const std::optional<CupProgress>& progress, bool won,
+                 bool entered) {
   if (won) {
     return CupState::Won;
   }
-  if (progress && progress->open()) {
-    return CupState::Open;
+  if (!cup.added && !isClass(cup) && !entered && !(progress && progress->rivals > 0)) {
+    return CupState::Unknown;
   }
-  return isClass(cup) || (progress && progress->rivals > 0) ? CupState::Closed : CupState::Unknown;
+  return progress && progress->open() ? CupState::Open : CupState::Closed;
 }
 
 } // namespace
@@ -125,6 +126,12 @@ bool TournamentOutlook::won(const CupDefinition& cup) const {
   return desc_.story->state().trigger(tables_->rules()->wonTriggerBase + cup.index).value_or(false);
 }
 
+bool TournamentOutlook::entered(const CupDefinition& cup) const {
+  const auto& story = desc_.story->state();
+  return !cup.added && story.trigger(tables_->rules()->registeredTrigger).value_or(false) &&
+         story.variable(tables_->rules()->cupVariable).value_or(-1) == cup.index;
+}
+
 bool TournamentOutlook::arenaOpen() const {
   const auto* schedule = tables_->scheduleRules();
   return schedule != nullptr && desc_.story != nullptr &&
@@ -146,7 +153,7 @@ std::vector<OutlookCup> TournamentOutlook::cups(GameSession& session) {
       continue;
     }
     const auto progress = progressOf(cup);
-    const CupState state = stateOf(cup, progress, won(cup));
+    const CupState state = stateOf(cup, progress, won(cup), entered(cup));
     if (!arena && (state == CupState::Unknown || !std::ranges::contains(counters, cup.index))) {
       continue;
     }

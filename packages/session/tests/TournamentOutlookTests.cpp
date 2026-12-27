@@ -60,7 +60,13 @@ TEST_CASE("the calendar's cups: one with a counter of its own, and a pack's") {
   const TestPacks packs = outlookPacks();
   const Outlook made = outlookOn(packs);
 
-  // The arena's lists of cup 22 would have it open to another species.
+  // It asks for nothing, so it is always open: a secret all the same until a rival is met or the
+  // partner is entered. The arena's lists would have it open to another species.
+  CHECK(made.cup(-1, 2).state == CupState::Unknown);
+  made.set(RegisteredTrigger);
+  REQUIRE(made.story->state().setVariable(CupVariable, 22).has_value());
+  CHECK(made.cup(22, 2).state == CupState::Open);
+  made.set(RegisteredTrigger, false);
   CHECK(made.cup(-1, 2).state == CupState::Unknown);
   made.set(RecruitTrigger + 0x1E);
   CHECK(made.cup(22, 2).state == CupState::Open);

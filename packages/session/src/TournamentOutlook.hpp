@@ -28,8 +28,9 @@ struct OutlookDay {
   friend bool operator==(const OutlookDay&, const OutlookDay&) = default;
 };
 
-// What the player knows of a cup. Unknown: closed and none of its rivals met yet; only its days are
-// told, so no screen can give it away. The classes (D to S) are never unknown.
+// What the player knows of a cup. Unknown: none of its rivals met yet, open or not, and the partner
+// not entered in it; only its days are told, so no screen can give it away. The classes (D to S)
+// are never unknown.
 enum class CupState : std::uint8_t { Unknown, Closed, Open, Won };
 
 // One cup of the cycle, away from the counters.
@@ -77,6 +78,7 @@ private:
   [[nodiscard]] std::optional<game::tournament::CupProgress>
   progressOf(const game::collections::CupDefinition& cup) const;
   [[nodiscard]] bool won(const game::collections::CupDefinition& cup) const;
+  [[nodiscard]] bool entered(const game::collections::CupDefinition& cup) const;
 
   TournamentAdapterDesc desc_;
   const TournamentTables* tables_;

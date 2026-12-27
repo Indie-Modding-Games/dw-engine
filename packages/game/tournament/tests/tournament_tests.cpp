@@ -307,6 +307,9 @@ TEST_CASE("dget.c isTournamentEnabled: residents, the Grade A cup and the map's 
         CupProgress{.rivals = 4, .rivalsNeeded = 1, .recruits = 2, .recruitsNeeded = 2});
   CHECK(cupProgress(rules, schedule, mapList, opening) ==
         CupProgress{.rivals = 1, .rivalsNeeded = 1, .recruitsNeeded = 2});
+  // A cup that asks for nothing counts its rivals all the same.
+  CHECK(cupProgress(rules, schedule, cupWith({0, 0, 0}, {0x10, 0x11}), opening) ==
+        CupProgress{.rivals = 1});
 }
 
 TEST_CASE("dget.c fillEnabledTournamentTable: five days, open cups packed, two days enterable") {

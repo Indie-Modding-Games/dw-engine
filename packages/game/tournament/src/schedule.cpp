@@ -183,9 +183,6 @@ core::Result<TournamentTable> parseTournamentTable(const YamlNode& document) {
 CupProgress cupProgress(const TournamentRules& rules, const ScheduleRules& schedule,
                         const CupData& data, const CupOpening& opening) {
   CupProgress progress{.rivalsNeeded = requirement(data, TriggersAt)};
-  if (progress.rivalsNeeded == 0) {
-    return progress;
-  }
   // The rivals' residents, or every resident trigger when the cup lists no rivals.
   if (!data.rivals.empty()) {
     progress.rivals = countSet(data.rivals, rules.recruitTriggerBase, opening.trigger);
@@ -194,6 +191,9 @@ CupProgress cupProgress(const TournamentRules& rules, const ScheduleRules& sched
          ++trigger) {
       progress.rivals += opening.trigger(trigger) ? 1 : 0;
     }
+  }
+  if (progress.rivalsNeeded == 0) {
+    return progress;
   }
   const std::int32_t type = requirement(data, TypeAt);
   switch (static_cast<Requirement>(type)) {

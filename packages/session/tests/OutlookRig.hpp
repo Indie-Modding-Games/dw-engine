@@ -30,6 +30,8 @@
 namespace dwe::session::testing::outlook_rig {
 
 inline constexpr std::int32_t WonTrigger = 15;
+inline constexpr std::int32_t RegisteredTrigger = 37;
+inline constexpr std::int32_t CupVariable = 3;
 inline constexpr std::int32_t RecruitTrigger = 200;
 inline constexpr std::int32_t ArenaTrigger = RecruitTrigger + 5;
 
@@ -99,7 +101,7 @@ inline const std::string ArenaCounter =
                    {.cup = 11, .lists = {"02 01 15 ff", "08 ff", "09 ff", "14 16 17 ff"}},
                    {.cup = 22, .lists = {"00 00 00 ff", "fe ff", "09 ff", "fe ff"}}});
 inline const std::string BeetleCounter =
-    counterScript({{.cup = 22, .lists = {"01 00 00 ff", "fe ff", "08 ff", "1e ff"}}});
+    counterScript({{.cup = 22, .lists = {"00 00 00 ff", "fe ff", "08 ff", "1e ff"}}});
 
 struct Outlook {
   std::unique_ptr<GameSession> game;
