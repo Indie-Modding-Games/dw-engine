@@ -10,6 +10,25 @@ namespace dwe::render {
 
 using assets::MapSpriteSheet;
 
+namespace {
+
+std::array<glm::vec4, 4> cornersOf(const DepthLayerQuad& quad, const MapCamera& camera) {
+  const glm::vec2 last = quad.position + quad.size;
+  if (quad.part == nullptr && !quad.lying) {
+    return backgroundCorners(camera, quad.position, last, quad.viewDepth);
+  }
+  const auto corner = [&](glm::vec2 pixel) {
+    const glm::vec2 now =
+        quad.part != nullptr ? movedWith(*quad.part, pixel, quad.part->middle) : pixel;
+    return camera.backgroundToClip(now, quad.lying ? floorDepth(camera, now, quad.viewDepth)
+                                                   : quad.viewDepth);
+  };
+  return {corner(quad.position), corner({last.x, quad.position.y}),
+          corner({quad.position.x, last.y}), corner(last)};
+}
+
+} // namespace
+
 void MapLayerDrawer::draw(DrawContext& context) {
   if (!content_->loaded()) {
     return;
@@ -77,10 +96,11 @@ void MapLayerDrawer::addLayerQuad(const DepthLayerQuad& quad,
           ? glm::uvec2{resolved.index, NoPalette}
           : glm::uvec2{texture.id.index,
                        texture.timeOfDayPalette ? colors_->texture().index : NoPalette};
-  kit_->quads.addBlended({.corners = backgroundCorners(camera, quad.position,
-                                                       quad.position + quad.size, quad.viewDepth),
-                          .uvMin = glm::vec2{placement.texel} / texture.size,
-                          .uvMax = glm::vec2{placement.texel + placement.size} / texture.size,
+  const glm::vec2 texel = glm::vec2{placement.texel} + quad.texel;
+  const glm::vec2 texels = quad.part != nullptr ? quad.size : glm::vec2{placement.size};
+  kit_->quads.addBlended({.corners = cornersOf(quad, camera),
+                          .uvMin = texel / texture.size,
+                          .uvMax = (texel + texels) / texture.size,
                           .textures = textures,
                           .color = glm::vec4{glm::vec3{colors_->shade()}, 1.0F},
                           .sampling = sampling},

@@ -58,7 +58,8 @@ void MotionSlots::tick(MoveTicker& ticker) {
                    messages::formatMessage(messages::SlotDone, it->first, it->second.character));
     const bool resting = it->first < FirstNonCharacterSlot &&
                          !std::holds_alternative<MoveTo>(it->second.move) &&
-                         !std::holds_alternative<MoveToAxis>(it->second.move);
+                         !std::holds_alternative<MoveToAxis>(it->second.move) &&
+                         !std::holds_alternative<Fall>(it->second.move);
     if (resting && characters_->slotOf(it->second.character)) {
       // The resting animation carries nobody: a walk a turn took the slot from stops here, as the
       // original's walk clip stops carrying the character when the turn ends.

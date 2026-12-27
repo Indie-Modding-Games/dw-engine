@@ -3,6 +3,7 @@
 #include <CoreLog.hpp>
 #include <MapDocument.hpp>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <numbers>
@@ -246,6 +247,18 @@ bool MoveTicker::tick(std::int64_t character, MoveToAxis& move) {
   characters_->drive(character, {}, Glide::Walk);
   slideStep_.reset();
   return true;
+}
+
+bool MoveTicker::tick(std::int64_t character, Fall& move) {
+  const float left = characters_->position(character).y - move.floor;
+  if (left <= 0.0F) {
+    characters_->drive(character, {}, Glide::Walk);
+    return true;
+  }
+  move.speed += move.pull * rules_.frameSeconds;
+  const float down = std::min(move.speed, left / rules_.frameSeconds);
+  characters_->drive(character, {0.0F, -down, 0.0F}, Glide::Walk);
+  return false;
 }
 
 bool MoveTicker::tick(CameraPan& move) {

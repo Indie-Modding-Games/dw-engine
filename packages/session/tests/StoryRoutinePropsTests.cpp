@@ -299,3 +299,26 @@ TEST_CASE("routines 30, 31 and 56 keep the shop's tally the story's pages show a
   CHECK(state.state().variable(243).value_or(-1) == 3);
   CHECK(state.state().variable(244).value_or(-1) == 72);
 }
+
+TEST_CASE("routine 270 asks for the moment of the ledge its operand names") {
+  using dwe::session::LedgeMoment;
+  using dwe::session::LedgeMoves;
+  StoryRoutineRig rig;
+  rig.scenes.rules.operandVariable = 254;
+  REQUIRE(dwe::session::registerLedgeFallRoutine(rig.scenes));
+  for (const std::int32_t moment : {1, 2, 3, 4, 0, 5}) {
+    REQUIRE(rig.state.state().setVariable(254, moment));
+    const auto called =
+        rig.scenes.routines.call(static_cast<std::int32_t>(dwe::session::LedgeFallRoutine));
+    REQUIRE(called);
+    CHECK(std::holds_alternative<dwe::game::story::RoutineGoesOn>(*called));
+  }
+  const auto taken = takeAll(rig.scenes);
+  REQUIRE(taken.size() == 4);
+  CHECK(std::get<LedgeMoves>(taken[0]).moment == LedgeMoment::Tremble);
+  CHECK(std::get<LedgeMoves>(taken[1]).moment == LedgeMoment::Break);
+  CHECK(std::get<LedgeMoves>(taken[1]).seconds == 0.0F);
+  CHECK(std::get<LedgeMoves>(taken[2]).moment == LedgeMoment::Land);
+  CHECK(std::get<LedgeMoves>(taken[2]).seconds > 0.0F);
+  CHECK(std::get<LedgeMoves>(taken[3]).moment == LedgeMoment::LandAlone);
+}

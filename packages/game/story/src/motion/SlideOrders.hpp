@@ -30,6 +30,11 @@ public:
   void moveToAxisWithCamera(std::int64_t character, std::int64_t position, std::int64_t axis,
                             std::int64_t frames);
 
+  // Two of the engine's own: the character drops `depth` world units, or comes from `height` above
+  // down to where it stands, `pull` units a second faster each second.
+  void fall(std::int64_t character, float depth, float pull);
+  void fallFrom(std::int64_t character, float height, float pull);
+
 private:
   void slide(std::string_view order, std::int64_t character, MoveTo move);
   void slideAlong(std::string_view order, std::int64_t character, std::int64_t position,

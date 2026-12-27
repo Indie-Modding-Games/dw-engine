@@ -725,6 +725,11 @@
         "before": {
           "$ref": "#/$defs/before"
         },
+        "part": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Which part of its object the piece is once the story breaks that object up: it falls and turns with it."
+        },
         "shy": {
           "type": "number",
           "minimum": 0,

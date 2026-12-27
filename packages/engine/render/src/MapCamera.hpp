@@ -23,6 +23,8 @@ inline constexpr float OrderingTableStep = 16.0F;
 struct PixelRect {
   glm::vec2 origin{0.0F};
   glm::vec2 size{0.0F};
+
+  bool operator==(const PixelRect&) const = default;
 };
 
 // The camera of a field map for a viewport of any size (ADR 0020). The view is fixed; the

@@ -524,6 +524,9 @@ dwe_add_app_core(game_core
         src/care/field/FieldPoop.cpp
         src/field_story_props.cpp
         src/story/props/StoryCharacters.cpp
+        src/story/props/LedgeFall.cpp
+        src/story/props/LedgeRubble.cpp
+        src/story/props/StoryLedgeFall.cpp
         src/story/props/StoryMapProps.cpp
         src/story/props/StoryMoodBubble.cpp
         src/boss_arrival_scene.cpp

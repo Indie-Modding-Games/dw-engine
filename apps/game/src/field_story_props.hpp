@@ -8,6 +8,7 @@
 #include <string>
 
 #include "screen_shake.hpp"
+#include "story/props/StoryLedgeFall.hpp"
 #include "story/props/StoryMapProps.hpp"
 #include "story/props/StoryMoodBubble.hpp"
 
@@ -33,9 +34,9 @@ class BossArrivalScene;
 // map sprite to a character's node (overworld.c: spawnSpriteAtEntity) and draws the Angemon
 // shrine's pedestal (renderAngemonPedestal) and Toy Town's gearbox and boxes, opening the selected
 // box's lid a step an original frame (renderGearbox, renderToyTownBoxes), and the ice sanctuary's
-// teleport crystals (renderWarpCrystals). Entering a map takes the
-// cart, the pile, the boulder, the pedestal, the gearbox and the boxes away (map_object.c:
-// unloadMapParts).
+// teleport crystals (renderWarpCrystals), and lets the Great Canyon's ledge fall. Entering a map
+// takes the cart, the pile, the boulder, the pedestal, the gearbox and the boxes away
+// (map_object.c: unloadMapParts).
 class FieldStoryProps {
 public:
   // The scene must outlive this object.
@@ -69,6 +70,7 @@ private:
   StoryMapProps mapProps_;
   StoryMoodBubble bubble_;
   ScreenShake shake_;
+  StoryLedgeFall ledge_;
   // The fade to white and the time toward its next frame.
   game::field::WhiteFade whiteFade_;
   double whiteSeconds_ = 0.0;

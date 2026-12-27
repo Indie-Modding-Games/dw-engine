@@ -172,3 +172,39 @@ TEST_CASE("a move to a point whose step rounds to zero on the way up still ends"
   runFrames(motion, floor, 10, alongAxis);
   REQUIRE(alongAxis());
 }
+
+TEST_CASE("a fall goes faster every frame and ends exactly on its floor") {
+  BossFloor boss{BossStart};
+  boss.motion.slides().fall(Boss, 1000.0F, 4000.0F);
+  const auto done = boss.done();
+  float height = BossStart.y;
+  float last = 0.0F;
+  int frame = 0;
+  for (; frame < 60 && !done(); ++frame) {
+    boss.motion.scriptFrame();
+    boss.floor.step();
+    const float now = boss.floor.actors[Boss].position.y;
+    CHECK(now <= height);
+    if (now > -1000.0F && now < height) {
+      CHECK(height - now > last);
+      last = height - now;
+    }
+    height = now;
+  }
+  REQUIRE(done());
+  // Seven tenths of a second, against the 0.71 of a fall without steps.
+  CHECK(frame <= 24);
+  CHECK(boss.floor.actors[Boss].position.y == doctest::Approx(-1000.0F));
+  CHECK(boss.floor.actors[Boss].velocity == glm::vec3{0.0F});
+}
+
+TEST_CASE("a fall from above ends where the character stood") {
+  BossFloor boss{BossStart};
+  boss.motion.slides().fallFrom(Boss, 800.0F, 4000.0F);
+  CHECK(boss.floor.actors[Boss].position.y == doctest::Approx(800.0F));
+  const auto done = boss.done();
+  runFrames(boss.motion, boss.floor, 60, done);
+  REQUIRE(done());
+  CHECK(boss.floor.actors[Boss].position.x == doctest::Approx(BossStart.x));
+  CHECK(boss.floor.actors[Boss].position.y == doctest::Approx(BossStart.y));
+}

@@ -20,6 +20,7 @@ dwe_add_module(render
         src/MapCamera.cpp
         src/MapViewpoint.cpp
         src/MapLayerInstances.cpp
+        src/MapLayerPart.cpp
         src/RenderMapLayers.cpp
         src/RenderMapScene.cpp
         src/MapCutouts.cpp

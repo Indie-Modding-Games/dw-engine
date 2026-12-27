@@ -277,6 +277,22 @@ TEST_CASE("a piece shows once a trigger of the story is set, or until one is") {
   }
 }
 
+TEST_CASE("a piece can be one part of a sprite that breaks up") {
+  const auto piece = [](const std::string& keys) {
+    return parseMapLayers(std::string{OnlyDay} +
+                          "pieces: [{picture: day, box: [0, 0, 4, 4], depth: 9, " + keys + "}]\n");
+  };
+  const auto parsed = piece("object: 2, part: 3");
+  REQUIRE(parsed.has_value());
+  CHECK(parsed->pieces[0].part == 3);
+  CHECK(piece("object: 2")->pieces[0].part == 0);
+  for (const std::string_view wrong : {"part: 1", "object: 2, part: 0"}) {
+    const auto failed = piece(std::string{wrong});
+    REQUIRE_FALSE(failed.has_value());
+    CHECK(failed.error().message.contains("a part is 1 or more"));
+  }
+}
+
 TEST_CASE("a jet out of the map is told") {
   LayeredMap map{std::string{OnlyDay} + "pieces: [{picture: day, box: [0, 0, 4, 4], depth: 9, "
                                         "jets: [{from: [2, 87], top: 69, lands: [5, 2]}]}]\n"};

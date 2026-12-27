@@ -52,6 +52,10 @@ private:
     bool shown = true;
     // How far its sprite has moved.
     glm::vec2 carried{0.0F};
+    // Where its part of that sprite has gone, once the story broke it up; and whether it lies on
+    // the floor.
+    MapLayerPart gone{};
+    bool lying = false;
     MapPieceState state{};
   };
 

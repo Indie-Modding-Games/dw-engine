@@ -16,6 +16,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <filesystem>
+#include <numbers>
 #include <optional>
 #include <set>
 #include <string>
@@ -148,6 +149,44 @@ TEST_CASE("the sprites a new picture leaves out are not drawn, and keep their pl
   layers.setOrderValue(0, 0x30);
   CHECK(layers.quads().size() == 1);
   CHECK(layers.position(0) == glm::vec2{1.0F, 0.0F});
+}
+
+TEST_CASE("a broken sprite is drawn by the rows of its parts, each where it has gone") {
+  const MapCamera camera{dwe::render::mapCameraDesc(roomCamera)};
+  MapDepthLayers layers{twoInstances(0), camera};
+  layers.breakUp(0,
+                 {{.rows = {{.origin = {2, 0}, .size = {6, 1}}, {.origin = {3, 1}, .size = {4, 1}}},
+                   .middle = {6, 1}},
+                  {.rows = {{.origin = {2, 5}, .size = {6, 1}}}, .middle = {6, 6}}});
+  layers.movePart(0, 2, {-3, 40}, 0.5F);
+  layers.movePart(0, 3, {9, 9}, 1.0F);
+  const auto& quads = layers.quads();
+  REQUIRE(quads.size() == 4);
+  std::vector<const DepthLayerQuad*> broken;
+  for (const DepthLayerQuad& quad : quads) {
+    if (quad.instance == 0) {
+      broken.push_back(&quad);
+    }
+  }
+  REQUIRE(broken.size() == 3);
+  CHECK(broken[1]->texel == glm::vec2{3.0F, 1.0F});
+  CHECK(broken[1]->position == glm::vec2{4.0F, 1.0F});
+  CHECK(broken[1]->size == glm::vec2{4.0F, 1.0F});
+  REQUIRE(broken[2]->part != nullptr);
+  CHECK(broken[2]->part->offset == glm::vec2{-3.0F, 40.0F});
+  CHECK(layers.part(0, 1)->offset == glm::vec2{0.0F});
+  CHECK(layers.part(0, 3) == nullptr);
+  CHECK(layers.part(1, 1) == nullptr);
+  // No parts mends it.
+  layers.breakUp(0, {});
+  CHECK(layers.quads().size() == 2);
+}
+
+TEST_CASE("what goes with a part turns about its own middle and then moves") {
+  const dwe::render::MapLayerPart part{.offset = {10, 20}, .turn = std::numbers::pi_v<float> / 2};
+  const glm::vec2 now = dwe::render::movedWith(part, {5, 0}, {0, 0});
+  CHECK(now.x == doctest::Approx(10.0F));
+  CHECK(now.y == doctest::Approx(25.0F));
 }
 
 TEST_CASE("a map of one light follows the clock while its layers bring other hours") {

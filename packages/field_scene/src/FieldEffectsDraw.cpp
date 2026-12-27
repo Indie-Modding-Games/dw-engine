@@ -206,14 +206,16 @@ void drawCloud(std::vector<Sorted>& sorted, const FieldEffectView& view, const F
     const auto last = static_cast<float>(table.at(state - 1));
     return now + ((last - now) * std::min(cloud.behind, 1.0F));
   };
-  const glm::vec3 world{static_cast<float>(cloud.x), -look(game::battle::CloudFxY),
+  const glm::vec3 world{static_cast<float>(cloud.x),
+                        -look(game::battle::CloudFxY) * cloud.size -
+                            static_cast<float>(cloud.ground),
                         -static_cast<float>(cloud.z)};
   const float depth = view.frame.depth(world);
   if (depth <= 0.0F || depth >= SpriteFarDepth) {
     return;
   }
-  const float side =
-      FieldCloudSide * look(game::battle::CloudFxScale) / ScaleOne * view.focalLength / depth;
+  const float side = FieldCloudSide * cloud.size * look(game::battle::CloudFxScale) / ScaleOne *
+                     view.focalLength / depth;
   const auto u = static_cast<float>(game::battle::CloudFxU.at(state));
   sorted.push_back(
       {.depth = depth,

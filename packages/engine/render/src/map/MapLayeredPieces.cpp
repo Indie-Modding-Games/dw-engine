@@ -83,6 +83,12 @@ void MapLayeredPieces::follow(const MapLayerInstances& objects, const MapSwitche
     const glm::vec2 carried = object ? objects.moved(*object) : glm::vec2{0.0F};
     moved_ = moved_ || carried != piece.carried;
     piece.carried = carried;
+    // One that names no part goes with the first.
+    const MapLayerPart* part =
+        object ? objects.part(*object, std::max(piece.piece.part, 1)) : nullptr;
+    piece.lying = object && objects.lying(*object);
+    piece.gone =
+        part != nullptr ? MapLayerPart{.offset = part->offset, .turn = part->turn} : MapLayerPart{};
   }
 }
 
@@ -120,7 +126,9 @@ void MapLayeredPieces::addFrame(const Piece& piece, const MapCamera& camera, boo
                               ? movedPixel(piece.piece, rest - piece.carried, piece.state.seconds) +
                                     piece.carried + gone
                               : rest;
-    return LayeredVertex{.position = camera.backgroundToClip(now, piece.depth),
+    const glm::vec2 seen = movedWith(piece.gone, now, first + (size * 0.5F));
+    const float depth = piece.lying ? floorDepth(camera, seen, piece.depth) : piece.depth;
+    return LayeredVertex{.position = camera.backgroundToClip(seen, depth),
                          .uv = uvFirst + (at * size * piece.uvScale),
                          .place = rest / mapSize_,
                          .pictures = piece.pictures,
@@ -180,8 +188,10 @@ void MapLayeredPieces::draw(DrawContext& context, const MapCamera& camera,
   const glm::vec2 seenTo = seenFrom + camera.visibleSize();
   for (const Piece& piece : pieces_) {
     const glm::vec2 corner = piece.piece.position + piece.carried;
-    const glm::vec2 first = corner - piece.reach;
-    const glm::vec2 last = corner + piece.piece.size + piece.reach;
+    const float reach =
+        piece.reach + (piece.gone.turn == 0.0F ? 0.0F : glm::length(piece.piece.size));
+    const glm::vec2 first = corner + piece.gone.offset - reach;
+    const glm::vec2 last = corner + piece.gone.offset + piece.piece.size + reach;
     const float present = presenceOf(piece.piece, push.weight, piece.state.seconds, living);
     if (piece.shown && present > 0.0F && last.x > seenFrom.x && last.y > seenFrom.y &&
         first.x < seenTo.x && first.y < seenTo.y) {

@@ -30,6 +30,7 @@ constexpr std::string_view RestKey = "rest";
 constexpr std::string_view RoamKey = "roam";
 constexpr std::string_view GlowKey = "glow";
 constexpr std::string_view ShyKey = "shy";
+constexpr std::string_view PartKey = "part";
 constexpr std::string_view FactorKey = "factor";
 constexpr std::string_view ScaleKey = "scale";
 constexpr std::string_view OffsetKey = "offset";
@@ -185,13 +186,24 @@ void readVisits(YamlReader& reader, const YamlNode& node, MapPiece& piece) {
   }
 }
 
+void readPart(YamlReader& reader, const YamlNode& node, MapPiece& piece) {
+  const YamlNode* part = optionalField(node, PartKey);
+  if (part == nullptr) {
+    return;
+  }
+  piece.part = reader.integer<std::int32_t>(*part);
+  if (reader.ok() && (piece.part < 1 || !piece.tie.object)) {
+    reader.fail(*part, "a part is 1 or more, of the object the piece goes with");
+  }
+}
+
 MapPiece readPiece(YamlReader& reader, const YamlNode& node) {
   MapPiece piece;
   if (!reader.expectKeys(node, "a piece", {PictureKey, "box"},
                          {FromKey,   DepthKey,  FootKey,   MoveKey,    PivotKey, PieceAmountKey,
                           SpeedKey,  PhaseKey,  FramesKey, ColumnsKey, FacesKey, TriggerKey,
                           ObjectKey, UnlessKey, AfterKey,  BeforeKey,  ShyKey,   JetsKey,
-                          ScaleKey,  RestKey,   RoamKey,   HoursKey,   GlowKey})) {
+                          ScaleKey,  RestKey,   RoamKey,   HoursKey,   GlowKey,   PartKey})) {
     return piece;
   }
   piece.picture = hourNames(reader, node);
@@ -214,6 +226,7 @@ MapPiece readPiece(YamlReader& reader, const YamlNode& node) {
   readVisits(reader, node, piece);
   piece.trigger = triggerOf(reader, node);
   piece.tie = tieOf(reader, node, "a piece");
+  readPart(reader, node, piece);
   piece.shy = numberIn(reader, node, ShyKey, 0.0F, {0.0F, 200.0F});
   piece.scale = readScale(reader, node);
   if (const YamlNode* glow = optionalField(node, GlowKey)) {

@@ -87,6 +87,9 @@ inline constexpr std::int64_t CardMarketRoutine = 267;
 // answers 1, or 0 when it took nothing.
 inline constexpr std::int64_t CollectorOfferRoutine = 268;
 inline constexpr std::int64_t CollectorTradeRoutine = 269;
+// The ledge of the Great Canyon that gives way (story/patches/ledge_fall_043.lua and _042.lua): the
+// operand variable names the moment (LedgeMoment).
+inline constexpr std::int64_t LedgeFallRoutine = 270;
 // The shop of a script that names none: the app opens the one on the map, or the first.
 inline constexpr std::int64_t UnnamedCardMarket = -1;
 // Where the menu opens.

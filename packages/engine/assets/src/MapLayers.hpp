@@ -102,6 +102,8 @@ struct MapPiece {
   std::optional<std::int32_t> trigger{};
   // It moves with the sprite it stands for.
   MapTie tie{};
+  // Which part of that sprite it is once the story breaks it up, from 1; 0, none.
+  std::int32_t part = 0;
   // Background pixels: how near the player may come before it goes, and how far it goes. 0, never.
   float shy = 0.0F;
   // Water that rises from it, right in front of its picture.

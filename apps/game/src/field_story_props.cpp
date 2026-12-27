@@ -119,7 +119,7 @@ void showShakeSquare(FieldFeature& scene, const ScreenShake& shake) {
 } // namespace
 
 FieldStoryProps::FieldStoryProps(FieldFeature& scene)
-    : scene_{&scene}, mapProps_{scene}, bubble_{scene} {}
+    : scene_{&scene}, mapProps_{scene}, bubble_{scene}, ledge_{scene} {}
 
 void FieldStoryProps::update(session::StoryScenes& scenes) {
   const std::string& mapId = scene_->field().terrain().mapId();
@@ -127,6 +127,7 @@ void FieldStoryProps::update(session::StoryScenes& scenes) {
     mapId_ = mapId;
     mapProps_.clear();
     bubble_.clear();
+    ledge_.clear();
   }
   // A map change's fadeToBlack removes the fade to white (fade.c: removeObject(4005)) and fades out
   // from the shade it left.
@@ -166,6 +167,8 @@ void FieldStoryProps::take(const session::StoryPropRequest& request) {
     core::logDebug("[port:story] createMeramonShake (map.c:5472): the screen shakes {} frames",
                    ScreenShake::Frames);
     shake_.start();
+  } else if (const auto* ledge = std::get_if<session::LedgeMoves>(&request)) {
+    ledge_.take(*ledge);
   } else if (const auto* sprite = std::get_if<session::SpriteAtCharacter>(&request)) {
     placeSprite(*scene_, *sprite);
   } else if (const auto* fade = std::get_if<session::WhiteFadeStarted>(&request)) {
@@ -197,6 +200,7 @@ void FieldStoryProps::advance(double seconds, features::field::FieldClock clock)
   }
   mapProps_.advance(seconds);
   bubble_.advance(seconds);
+  ledge_.advance(seconds);
   if (whiteFade_.active()) {
     whiteSeconds_ += seconds;
     while (whiteFade_.active() && whiteSeconds_ >= OriginalFrameSeconds) {
@@ -209,7 +213,9 @@ void FieldStoryProps::advance(double seconds, features::field::FieldClock clock)
 
 void FieldStoryProps::show() {
   mapProps_.show();
-  scene_->parts().overlays.fx.setScreenShake({static_cast<float>(shake_.offset()), 0.0F});
+  ledge_.show();
+  scene_->parts().overlays.fx.setScreenShake(ledge_.shake() +
+                                             glm::vec2{static_cast<float>(shake_.offset()), 0.0F});
   showShakeSquare(*scene_, shake_);
   bubble_.show();
 }

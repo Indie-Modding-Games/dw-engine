@@ -45,6 +45,9 @@ struct FieldCloud {
   // The state it was first drawn at: smooth motion draws the field's own one between its frames
   // from the next.
   std::int32_t born = 0;
+  // How high its ground is, in the original's axes (y down), and how many times its size it is.
+  std::int32_t ground = 0;
+  float size = 1.0F;
 };
 
 // A spark of light that bursts into particles (efe.c: PARTICLE_FX_DATA).
@@ -171,6 +174,8 @@ public:
   // createCloudFX: at most 60 at once; the cloud's height is its own.
   void addCloud(std::int32_t x, std::int32_t z,
                 FieldEffectBirth birth = FieldEffectBirth::OutsideObjects);
+  // The same cloud off the ground, `at` its foot, `size` times as large.
+  void addDust(OriginalPoint at, float size);
   // removeAllCloudFX.
   void removeClouds() { shown_.clouds.clear(); }
   // createParticleFX(kind, count, position, NULL, lifetime): at most 4 at once; an unknown kind or
