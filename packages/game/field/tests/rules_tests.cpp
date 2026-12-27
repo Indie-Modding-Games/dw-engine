@@ -320,10 +320,12 @@ TEST_CASE("the toilet booth of the green gym is the smallest its partner fits in
     const auto points = fitted.points();
     CHECK(fitted.covers(points.secondPoint(0.0F), 1.0F));
     CHECK_FALSE(fitted.covers(points.firstPoint(0.0F), 0.0F));
-    // The back corner stays where it was, whatever the size.
-    const glm::vec3 back = fitted.worldPosition() - dwe::assets::forwardOfYaw(fitted.yaw()) * half;
-    CHECK(back.x == doctest::Approx(-849.0F).epsilon(0.005));
-    CHECK(back.z == doctest::Approx(3351.0F).epsilon(0.005));
+    // Whatever the size, it reaches as far to the bush and to the fence: it grows away from both.
+    const glm::vec3 ahead = dwe::assets::forwardOfYaw(fitted.yaw()) * half;
+    const glm::vec3 across{ahead.z, 0.0F, -ahead.x};
+    const glm::vec3 back = fitted.worldPosition() - ahead;
+    CHECK((back - across).x == doctest::Approx(-941.0F).epsilon(0.001));
+    CHECK((back + across).z == doctest::Approx(3259.0F).epsilon(0.001));
   }
   // The room of two partners holds both.
   const auto both = partners.front().room.with(partners.back().room);

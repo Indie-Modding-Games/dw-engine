@@ -17,6 +17,6 @@ larger:
   - {model: props/toilet_booth_big, size: 385, clear: 420}
   - {model: props/toilet_booth_giant, size: 450, clear: 495}
 toilets:
-  # The green gym: the grass next to the fence, to the left of the sign, open toward the camera and the path. It grows
-  # from its back corner toward the free grass.
+  # The green gym: the grass next to the fence, to the left of the sign, open toward the camera and the path. The
+  # corners by the bush and by the fence keep their lines at every size: it grows toward the free grass.
   - {map: trai00, position: [-757, -3443], largest: [-623, -3577], facing: 3584}
