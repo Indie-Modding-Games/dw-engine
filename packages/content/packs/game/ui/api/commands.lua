@@ -187,6 +187,7 @@ option_ids = {
   BulkTrades = "bulk_trades",
   CameraDepth = "camera_depth",
   CanonicalStages = "canonical_stages",
+  CardMotion = "card_motion",
   CardShop = "card_shop",
   CareBubbles = "care_bubbles",
   CareMenu = "care_menu",

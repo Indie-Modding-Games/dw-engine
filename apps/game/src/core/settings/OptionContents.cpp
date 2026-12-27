@@ -9,6 +9,7 @@
 #include <array>
 #include <string>
 
+#include "core/settings/CardMotionOptions.hpp"
 #include "core/settings/StyleOptions.hpp"
 #include "play/session/PlaySettings.hpp"
 
@@ -21,7 +22,8 @@ struct OptionContent {
   std::string_view sign;
 };
 constexpr std::array Contents{
-    OptionContent{.option = CardShopSetting, .sign = game::card_duel::CardsAssetId}};
+    OptionContent{.option = CardShopSetting, .sign = game::card_duel::CardsAssetId},
+    OptionContent{.option = CardMotionSetting, .sign = game::card_duel::CardsAssetId}};
 
 } // namespace
 

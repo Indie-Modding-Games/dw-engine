@@ -6,6 +6,7 @@
 #include <array>
 #include <set>
 #include <string>
+#include <vector>
 
 namespace dwe::assets {
 class VirtualFileSystem;
@@ -28,6 +29,8 @@ struct CardDuelLook {
   std::set<game::card_duel::CardId> illustrated;
   std::string table;
   std::array<CardDuelSeatLook, 2> seats;
+  // The cards How to play shows (CardDuelRules::guide).
+  std::vector<game::card_duel::CardId> guide;
 
   // A card's picture, the illustration before the small one; empty for none.
   [[nodiscard]] std::string pictureOf(game::card_duel::CardId card) const;

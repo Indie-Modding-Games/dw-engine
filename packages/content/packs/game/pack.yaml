@@ -154,6 +154,8 @@ schemas:
     - rules/*/card_deck
   ruleset_card_duel:
     - rules/*/card_duel
+  ruleset_card_lesson:
+    - rules/*/card_lesson
   ruleset_card_market:
     - rules/*/card_market
   ruleset_poop_care:

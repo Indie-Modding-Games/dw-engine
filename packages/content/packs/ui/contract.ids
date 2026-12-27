@@ -2131,6 +2131,20 @@
 2293	calendar	Setting	calendar.sign_up_until
 2294	calendar	Setting	calendar.enter_until
 2295	calendar	Option	graphics_preset
+2296	pause_menu	Option	card_motion
+2297	card_duel	Setting	card_duel.guide
+2298	card_duel	Setting	card_duel.guide.<n>.<id>
+2299	card_duel	Setting	card_duel.guide.<n>.kind
+2300	card_duel	Setting	card_duel.guide.<n>.picture
+2301	card_duel	Setting	card_duel.guide.<n>.attack.<n>
+2302	card_duel	Setting	card_duel.lesson.line
+2303	card_duel	Setting	card_duel.lesson.zone
+2304	card_duel	Setting	card_duel.lesson.do
+2305	card_duel	Setting	card_duel.lesson.step
+2306	card_duel	Setting	card_duel.lesson.steps
+2307	card_duel	Setting	card_duel.lesson.portrait
+2308	card_duel	Option	card_motion
+2309	card_duel_hub	Setting	card_duel_hub.new
 screen	0	hud
 screen	1	pause_menu
 screen	2	ui_notice

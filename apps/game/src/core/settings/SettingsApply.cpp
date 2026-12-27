@@ -39,6 +39,9 @@ core::Result<void> SettingsApply::addRoutes(routing::CommandRouter& options,
   if (auto added = options.add(drawn_.needBubble); !added) {
     return added;
   }
+  if (auto added = options.add(drawn_.cardMotion); !added) {
+    return added;
+  }
   if (auto added = options.add(drawn_.styles); !added) {
     return added;
   }

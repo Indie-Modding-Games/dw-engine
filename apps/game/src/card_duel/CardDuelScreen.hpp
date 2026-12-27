@@ -15,22 +15,34 @@
 
 namespace dwe::app {
 
+struct UserConfig;
+
 inline constexpr std::string_view CardDuelDocument = "card_duel";
+// Sent by a UI that draws How to play as a duel shows.
+inline constexpr std::string_view GuideReadyAction = "guide_ready";
 
 // The card duel's screen for the whole run (Composition::cardDuel): the card mode's hub and the
-// card dispenser of the island both open it. It shows a duel against the computer or a deck on the
-// card_duel document, every button of which comes back as card_duel_action; once it closes the
-// opener takes the duel's result.
+// card dispenser of the island both open it. It shows a duel against the computer, a deck or How to
+// play on the card_duel document, every button of which comes back as card_duel_action; once it
+// closes the opener takes the duel's result.
 class CardDuelScreen
     : public ActionMenuRoutes<CardDuelScreen, contract::CommandId::CardDuelAction> {
 public:
   explicit CardDuelScreen(ui::Ui& ui) : ui_{ui} {}
 
+  // The player's settings, where it is kept that How to play was shown: it opens by itself over the
+  // first duel, once the UI says that it draws it (GuideReadyAction). Without them, or in a run
+  // that keeps no settings, it never does.
+  void keepIn(UserConfig* config) { config_ = config; }
+  [[nodiscard]] bool guideDue() const;
+
   // The data must outlive the screen's view.
   core::Result<void> startDuel(const game::card_duel::CardDuelData& data,
-                               const game::card_duel::MatchSetup& setup, CardDuelLook look);
+                               const game::card_duel::MatchSetup& setup, CardDuelLook look,
+                               const game::card_duel::CardLesson* lesson = nullptr);
   void showDeck(const game::card_duel::CardDuelData& data, const CardDuelCards& deck,
                 CardDuelLook look);
+  void showGuide(const game::card_duel::CardDuelData& data, CardDuelLook look);
   [[nodiscard]] bool active() const { return table_.view() != CardDuelView::Closed; }
   void act(std::string_view action);
   // The result of the duel that closed since the last call (a deck shown gives none).
@@ -40,8 +52,11 @@ public:
 private:
   void open();
   void publish();
+  void offerGuide();
+  void guideShown();
 
   ui::Ui& ui_;
+  UserConfig* config_ = nullptr;
   CardDuelTable table_;
   CardDuelLook look_;
   std::optional<game::card_duel::MatchResult> finished_;

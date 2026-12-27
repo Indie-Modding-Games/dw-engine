@@ -4,6 +4,7 @@ dwe_add_module(card_duel
         src/Cards.cpp
         src/Duel.cpp
         src/GameRules.cpp
+        src/Lesson.cpp
         src/Loader.cpp
         src/Seats.cpp
         src/Match.cpp

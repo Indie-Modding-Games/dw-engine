@@ -10,7 +10,11 @@ entries:
     name: "card_duel_hub.cards"
     value: Boolean
     summary: "Whether the card pack is installed, so the duels and the deck can open."
+  - kind: Setting
+    name: "card_duel_hub.new"
+    value: Boolean
+    summary: "Whether the player has not opened a duel, the lesson or How to play yet, so the lesson comes first."
   - kind: Command
     name: "card_duel_hub_action"
     value: Text
-    summary: "A button of the hub: duel (a quick duel against the computer), deck (the deck builder, or the starter deck card by card) or quit."
+    summary: "A button of the hub: duel (a quick duel against the computer), lesson (the duel that teaches how to play), help (How to play), deck (the deck builder, or the starter deck card by card) or quit."

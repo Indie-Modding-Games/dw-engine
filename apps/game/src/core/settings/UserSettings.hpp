@@ -54,6 +54,11 @@ struct UiSettings {
   // The need bubble's style (need_bubble_style: classic, tidy_pill, balloon_chips, thought_cloud;
   // NeedBubbleOptions.hpp); balloon_chips when not chosen yet.
   std::optional<std::string> needBubbleStyle = std::nullopt;
+  // How the duel's cards move (card_motion: normal, fast, off; CardMotionOptions.hpp); normal when
+  // not chosen yet.
+  std::optional<std::string> cardMotion = std::nullopt;
+  // Whether this player has already been offered How to play (CardDuelScreen).
+  std::optional<bool> cardGuideShown = std::nullopt;
   // The drawings of the maps and of the item icons (map_art, item_art: classic, retail;
   // StyleOptions.hpp); the renewed ones when not chosen yet.
   std::optional<std::string> mapArt = std::nullopt;

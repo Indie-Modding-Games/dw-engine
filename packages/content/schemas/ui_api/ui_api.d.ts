@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0xCEADB6F0;
+export type ContractHash = 0x64D28B28;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -2763,8 +2763,10 @@ export interface Settings {
   "entry.mode": string;
   /** Whether the card pack is installed, so the duels and the deck can open. */
   "card_duel_hub.cards": boolean;
-  /** What shows: closed, the duel or a deck card by card. */
-  "card_duel.view": "closed" | "duel" | "deck";
+  /** Whether the player has not opened a duel, the lesson or How to play yet, so the lesson comes first. */
+  "card_duel_hub.new": boolean;
+  /** What shows: closed, the duel, a deck card by card or How to play. */
+  "card_duel.view": "closed" | "duel" | "deck" | "guide";
   /** The part of the turn the table shows: prepare, evolve, battle or over. */
   "card_duel.stage": "prepare" | "evolve" | "battle" | "over";
   /** The step the rules wait on, finer than the stage. */
@@ -2795,7 +2797,7 @@ export interface Settings {
   "card_duel.can_redraw": number;
   /** Whether the deck's first card can be the support; 1 or 0. */
   "card_duel.can_draw_support": number;
-  /** The entry of the table's menu under the cursor, from 0; -1 while it is closed. */
+  /** The entry of the table's menu under the cursor: 0 resume, 1 the cards, 2 leave, 3 How to play (it stands before leave, and only after guide_ready); -1 while it is closed. */
   "card_duel.menu": number;
   /** The question on the table: leave the duel, end the turn or redraw the hand; empty for none. */
   "card_duel.ask": "leave" | "end" | "redraw";
@@ -2927,6 +2929,28 @@ export interface Settings {
   "card_duel.deck.<n>.picture": string;
   /** A card of the deck shown card by card: the damage of one of its three attacks. */
   "card_duel.deck.<n>.attack.<n>": number;
+  /** 1 while How to play shows, alone or over the duel. The UI turns its pages; cancel, or any action sent, closes it. */
+  "card_duel.guide": number;
+  /** A card How to play draws its pages with (0 a creature, 1 the one it evolves into, 2 a rival's, 3 an option): its id, level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. */
+  "card_duel.guide.<n>.<id>": number;
+  /** A card of How to play: creature, option or evolve. */
+  "card_duel.guide.<n>.kind": "creature" | "option" | "evolve";
+  /** A card of How to play: its picture; empty when the pack has none. */
+  "card_duel.guide.<n>.picture": string;
+  /** A card of How to play: the damage of one of its three attacks. */
+  "card_duel.guide.<n>.attack.<n>": number;
+  /** The line the lesson says now (card_duel.lesson.<line> of the texts); empty without one. */
+  "card_duel.lesson.line": string;
+  /** The part of the table the lesson's line speaks of; empty for none. */
+  "card_duel.lesson.zone": "gems" | "hand" | "piles" | "numbers" | "points" | "creature" | "rival" | "attacks" | "clash";
+  /** What the lesson's line asks for: read (confirm goes on) or the one move the duel takes until it is made. */
+  "card_duel.lesson.do": "read" | "place" | "charge" | "evolve" | "attack" | "support";
+  /** The step of the lesson's line, 1 for the first; 0 without a line. */
+  "card_duel.lesson.step": number;
+  /** How many steps the lesson has; 0 in a duel that does not teach. */
+  "card_duel.lesson.steps": number;
+  /** The teacher's portrait; empty when the pack has none. */
+  "card_duel.lesson.portrait": string;
   /** Goes up each time what is below changes. */
   "card_market.revision": number;
   /** What is on screen: closed, buy (the rack), pack (what a pack holds), odds (its odds in full), opening, opened (one pack's cards), haul (several packs' cards), sell, album, card (one card up close) or complete (the whole collection). */
@@ -3625,9 +3649,9 @@ export interface Commands {
   "dev_menu_close": boolean;
   /** What the lists' filter does with the keyboard: open (it writes the filter), erase (its last letter, or stops with none left), close or clear. */
   "dev_menu_filter": string;
-  /** A button of the hub: duel (a quick duel against the computer), deck (the deck builder, or the starter deck card by card) or quit. */
+  /** A button of the hub: duel (a quick duel against the computer), lesson (the duel that teaches how to play), help (How to play), deck (the deck builder, or the starter deck card by card) or quit. */
   "card_duel_hub_action": string;
-  /** What the player asks for: up, down, left, right, confirm, cancel, menu, view, next, charge, redraw, deck, yes, no, card:<slot>, attack:<slot>, entry:<n> or look:<zone>:<side>; the game moves the duel. */
+  /** What the player asks for: up, down, left, right, confirm, cancel, menu, view, next, charge, redraw, deck, yes, no, card:<slot>, attack:<slot>, entry:<n> or look:<zone>:<side>; the game moves the duel. A UI that draws How to play sends guide_ready as a duel shows: the menu then has its entry, and it opens over a first duel. */
   "card_duel_action": string;
   /** What the player asks for: up, down, left, right, confirm, cancel, menu, view, all, tab_previous, tab_next, tab:<n>, pack:<n>, amount:<n>, set:<n>, card:<n>, bits, points or deck (the chosen card of an opened pack into the deck in use); the game moves the shop. */
   "card_market_action": string;
@@ -3829,6 +3853,8 @@ export interface Options {
   "translated_signs": boolean;
   /** The save notice. */
   "save_notice": boolean;
+  /** Card animations: with the card pack, how the cards move on the duel's table (normal, fast or off). */
+  "card_motion": string;
   /** Sprint. */
   "sprint": boolean;
   /** The battle bag's filter. */
@@ -4459,7 +4485,7 @@ export interface PlayerCity {
 
 /** A row of what options.list gives. */
 export interface OptionsList {
-  name: "angemon_event_zone" | "animated_icons" | "antialiasing" | "auto_pause" | "auto_quality" | "autosave" | "battle_bag_filter" | "battle_bits" | "battle_speed" | "battle_start_stance" | "battle_system" | "boosted_techniques" | "bulk_trades" | "camera_depth" | "canonical_stages" | "card_shop" | "care_bubbles" | "care_menu" | "chibi_style" | "choose_egg_after_lives_lost" | "continuous_music" | "coop_difficulty" | "coop_open_to_join" | "coop_roam" | "damage_arrows" | "danger_alert" | "dev_tools" | "difficulty" | "digital_time" | "effects_volume" | "enemy_hp_bars" | "enhanced_lighting" | "evolution_requirements" | "evolution_timer_info" | "extra_toilets" | "fair_trades" | "farm_bubble" | "fast_tallies" | "favorite_food" | "frame_limit" | "frame_tall_partner" | "free_exploration" | "fullscreen" | "game_speed" | "generous_talk" | "graphics_preset" | "gym_sessions" | "hd_scenery" | "hold_to_cancel_evolution" | "island_nature" | "item_art" | "language" | "living_maps" | "long_names" | "map_art" | "menu_vitals" | "minimap" | "minimap_enemies" | "minimap_items" | "minimap_size" | "minimap_visible" | "model_characters" | "music_volume" | "name_spacing" | "nature_volume" | "need_bubble_stack" | "need_bubble_style" | "need_meters" | "optional_partner_name" | "poop_cleanup" | "quick_battle_start" | "random_eligible_evolution" | "rare_items" | "reduce_flashes" | "reduced_motion" | "refresh_rate" | "remember_chart_place" | "render_scale" | "reverb" | "roaming_rare_chance" | "save_notice" | "scenery_quality" | "seasons" | "shadows" | "shop_extras" | "shop_job_bar" | "shop_job_mode" | "skip_evolution" | "smooth_motion" | "sprint" | "status_extras" | "stream_effects" | "text_font" | "texture_filter" | "touch_opacity" | "touch_scale" | "translated_signs" | "ui_addon" | "ui_plugins" | "ui_scale" | "ui_skin" | "vivid_colors" | "vsync" | "walk_as_rookie" | "walk_control" | "weather" | "weather_effects" | "whamon_in_water" | "widescreen_pictures" | "wild_evolution" | "world_map";
+  name: "angemon_event_zone" | "animated_icons" | "antialiasing" | "auto_pause" | "auto_quality" | "autosave" | "battle_bag_filter" | "battle_bits" | "battle_speed" | "battle_start_stance" | "battle_system" | "boosted_techniques" | "bulk_trades" | "camera_depth" | "canonical_stages" | "card_motion" | "card_shop" | "care_bubbles" | "care_menu" | "chibi_style" | "choose_egg_after_lives_lost" | "continuous_music" | "coop_difficulty" | "coop_open_to_join" | "coop_roam" | "damage_arrows" | "danger_alert" | "dev_tools" | "difficulty" | "digital_time" | "effects_volume" | "enemy_hp_bars" | "enhanced_lighting" | "evolution_requirements" | "evolution_timer_info" | "extra_toilets" | "fair_trades" | "farm_bubble" | "fast_tallies" | "favorite_food" | "frame_limit" | "frame_tall_partner" | "free_exploration" | "fullscreen" | "game_speed" | "generous_talk" | "graphics_preset" | "gym_sessions" | "hd_scenery" | "hold_to_cancel_evolution" | "island_nature" | "item_art" | "language" | "living_maps" | "long_names" | "map_art" | "menu_vitals" | "minimap" | "minimap_enemies" | "minimap_items" | "minimap_size" | "minimap_visible" | "model_characters" | "music_volume" | "name_spacing" | "nature_volume" | "need_bubble_stack" | "need_bubble_style" | "need_meters" | "optional_partner_name" | "poop_cleanup" | "quick_battle_start" | "random_eligible_evolution" | "rare_items" | "reduce_flashes" | "reduced_motion" | "refresh_rate" | "remember_chart_place" | "render_scale" | "reverb" | "roaming_rare_chance" | "save_notice" | "scenery_quality" | "seasons" | "shadows" | "shop_extras" | "shop_job_bar" | "shop_job_mode" | "skip_evolution" | "smooth_motion" | "sprint" | "status_extras" | "stream_effects" | "text_font" | "texture_filter" | "touch_opacity" | "touch_scale" | "translated_signs" | "ui_addon" | "ui_plugins" | "ui_scale" | "ui_skin" | "vivid_colors" | "vsync" | "walk_as_rookie" | "walk_control" | "weather" | "weather_effects" | "whamon_in_water" | "widescreen_pictures" | "wild_evolution" | "world_map";
   kind: string;
   label_key: string;
   help_key: string;
@@ -7042,6 +7068,20 @@ export interface EntryIds {
   "calendar/Setting/calendar.sign_up_until": 2293;
   "calendar/Setting/calendar.enter_until": 2294;
   "calendar/Option/graphics_preset": 2295;
+  "pause_menu/Option/card_motion": 2296;
+  "card_duel/Setting/card_duel.guide": 2297;
+  "card_duel/Setting/card_duel.guide.<n>.<id>": 2298;
+  "card_duel/Setting/card_duel.guide.<n>.kind": 2299;
+  "card_duel/Setting/card_duel.guide.<n>.picture": 2300;
+  "card_duel/Setting/card_duel.guide.<n>.attack.<n>": 2301;
+  "card_duel/Setting/card_duel.lesson.line": 2302;
+  "card_duel/Setting/card_duel.lesson.zone": 2303;
+  "card_duel/Setting/card_duel.lesson.do": 2304;
+  "card_duel/Setting/card_duel.lesson.step": 2305;
+  "card_duel/Setting/card_duel.lesson.steps": 2306;
+  "card_duel/Setting/card_duel.lesson.portrait": 2307;
+  "card_duel/Option/card_motion": 2308;
+  "card_duel_hub/Setting/card_duel_hub.new": 2309;
 }
 
 /** The index of every screen (contract.ids), by which a backend is told what to show. */

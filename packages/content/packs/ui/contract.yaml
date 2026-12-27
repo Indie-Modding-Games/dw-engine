@@ -128,7 +128,7 @@ id_sets:
     values: [closed, schedule, peek, question, choice]
   - name: card_duel_view
     summary: "The views of the card table."
-    values: [closed, duel, deck]
+    values: [closed, duel, deck, guide]
   - name: card_duel_stage
     summary: "The parts of a card duel's turn."
     values: [prepare, evolve, battle, over]
@@ -159,6 +159,12 @@ id_sets:
   - name: card_duel_use
     summary: "What confirming a card of the hand does."
     values: [place, evolve_card, evolve, support]
+  - name: card_duel_lesson_act
+    summary: "What a line of the card duel's lesson asks for."
+    values: [read, place, charge, evolve, attack, support]
+  - name: card_duel_lesson_zone
+    summary: "The parts of the card table a line of the lesson speaks of."
+    values: [gems, hand, piles, numbers, points, creature, rival, attacks, clash]
   - name: card_duel_card_kind
     summary: "The kinds of cards."
     values: [creature, option, evolve]

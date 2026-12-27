@@ -202,6 +202,7 @@ dwe_add_app_core(game_core
         src/core/settings/DisplayOptions.cpp
         src/core/settings/BattleRewardOptions.cpp
         src/core/settings/MapLayersOptions.cpp
+        src/core/settings/CardMotionOptions.cpp
         src/core/settings/NeedBubbleOptions.cpp
         src/core/settings/StyleNotice.cpp
         src/core/settings/StyleOptions.cpp
@@ -389,6 +390,7 @@ dwe_add_app_core(game_core
         src/card_duel/CardDuelCommand.cpp
         src/card_duel/CardDuelPanel.cpp
         src/card_duel/CardDuelQuestion.cpp
+        src/card_duel/CardDuelLesson.cpp
         src/card_duel/CardDuelPlan.cpp
         src/card_duel/CardDuelPlay.cpp
         src/card_duel/CardDuelSight.cpp
@@ -399,6 +401,7 @@ dwe_add_app_core(game_core
         src/card_duel/CardDuelPresenter.cpp
         src/card_duel/CardDuelScreen.cpp
         src/card_duel/CardDuelHub.cpp
+        src/card_duel/CardDuelLesson.cpp
         src/card_duel/StoryCardDuel.cpp
         src/card_deck/DeckCards.cpp
         src/card_deck/CardPicker.cpp

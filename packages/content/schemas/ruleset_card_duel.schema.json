@@ -30,6 +30,13 @@
         "skill": {"type": "integer", "minimum": 0, "maximum": 2}
       }
     },
+    "guide": {
+      "description": "The four cards How to play shows, by id: a creature, the one it evolves into, a rival's creature and an option.",
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {"type": "integer", "minimum": 0}
+    },
     "training": {
       "description": "The three training levels, easy to hard: the decks the opponent is drawn from, its skill tier and the bits a win pays.",
       "type": "array",

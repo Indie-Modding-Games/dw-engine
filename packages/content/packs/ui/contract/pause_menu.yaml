@@ -690,6 +690,10 @@ entries:
     value: Text
     summary: "The need bubble's style."
   - kind: Option
+    name: "card_motion"
+    value: Text
+    summary: "Card animations: with the card pack, how the cards move on the duel's table (normal, fast or off)."
+  - kind: Option
     name: "need_meters"
     value: Boolean
     summary: "The need meters."

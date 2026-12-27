@@ -273,10 +273,10 @@ TEST_CASE("cancel opens the duel's menu; leaving asks, and loses the duel") {
   skipNotes(table);
   CHECK(table.tableHasKeys());
   table.act("cancel");
-  CHECK(table.menu().open);
+  CHECK(table.over().menu.open);
   CHECK_FALSE(table.tableHasKeys());
   table.act("cancel");
-  CHECK_FALSE(table.menu().open);
+  CHECK_FALSE(table.over().menu.open);
   table.act("cancel");
   table.act("up");
   table.act("confirm");
@@ -298,19 +298,19 @@ TEST_CASE("the card panel turns through the cards in view and changes nothing") 
   skipNotes(table);
   const auto moves = table.play().match()->duel().moves().size();
   table.act("view");
-  REQUIRE(table.panel().isOpen());
+  REQUIRE(table.over().panel.isOpen());
   CHECK_FALSE(table.tableHasKeys());
-  const std::int32_t first = table.panel().card();
+  const std::int32_t first = table.over().panel.card();
   CHECK(first >= 0);
-  for (std::size_t i = 0; i < table.panel().count(); ++i) {
+  for (std::size_t i = 0; i < table.over().panel.count(); ++i) {
     table.act("right");
-    CHECK(table.panel().card() >= 0);
+    CHECK(table.over().panel.card() >= 0);
   }
-  CHECK(table.panel().card() == first);
+  CHECK(table.over().panel.card() == first);
   table.act("look:active:1");
   table.act("cancel");
-  CHECK_FALSE(table.panel().isOpen());
-  CHECK_FALSE(table.menu().open);
+  CHECK_FALSE(table.over().panel.isOpen());
+  CHECK_FALSE(table.over().menu.open);
   CHECK(table.play().match()->duel().moves().size() == moves);
 }
 
@@ -326,12 +326,12 @@ TEST_CASE("the deck view walks thirty cards in rows of ten and shows the details
   table.act("up");
   CHECK(table.deck().cursor == 21);
   table.act("confirm");
-  CHECK(table.panel().isOpen());
-  CHECK(table.panel().card() == data.deck(2)->cards.at(21));
+  CHECK(table.over().panel.isOpen());
+  CHECK(table.over().panel.card() == data.deck(2)->cards.at(21));
   const auto settings = dwe::app::cardDuelSettings(table, {});
   CHECK(numberOf(settings, "card_duel.deck.29.card") == data.deck(2)->cards.at(29));
   table.act("cancel");
-  CHECK_FALSE(table.panel().isOpen());
+  CHECK_FALSE(table.over().panel.isOpen());
   CHECK(table.view() == CardDuelView::Deck);
   table.act("cancel");
   CHECK(table.view() == CardDuelView::Closed);

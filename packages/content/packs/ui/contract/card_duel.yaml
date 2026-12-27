@@ -8,7 +8,7 @@ entries:
     value: Text
     text: enum
     set: card_duel_view
-    summary: "What shows: closed, the duel or a deck card by card."
+    summary: "What shows: closed, the duel, a deck card by card or How to play."
   - kind: Setting
     name: "card_duel.stage"
     value: Text
@@ -95,7 +95,7 @@ entries:
     name: "card_duel.menu"
     value: Number
     number: int
-    summary: "The entry of the table's menu under the cursor, from 0; -1 while it is closed."
+    summary: "The entry of the table's menu under the cursor: 0 resume, 1 the cards, 2 leave, 3 How to play (it stands before leave, and only after guide_ready); -1 while it is closed."
   - kind: Setting
     name: "card_duel.ask"
     value: Text
@@ -484,7 +484,72 @@ entries:
     number: int
     index: [29, 2]
     summary: "A card of the deck shown card by card: the damage of one of its three attacks."
+  - kind: Setting
+    name: "card_duel.guide"
+    value: Number
+    number: int
+    summary: "1 while How to play shows, alone or over the duel. The UI turns its pages; cancel, or any action sent, closes it."
+  - kind: Setting
+    name: "card_duel.guide.<n>.<id>"
+    value: Number
+    number: int
+    index: [3, card_duel_card_field]
+    summary: "A card How to play draws its pages with (0 a creature, 1 the one it evolves into, 2 a rival's, 3 an option): its id, level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects."
+  - kind: Setting
+    name: "card_duel.guide.<n>.kind"
+    value: Text
+    text: enum
+    set: card_duel_card_kind
+    index: [3]
+    summary: "A card of How to play: creature, option or evolve."
+  - kind: Setting
+    name: "card_duel.guide.<n>.picture"
+    value: Text
+    text: asset
+    index: [3]
+    summary: "A card of How to play: its picture; empty when the pack has none."
+  - kind: Setting
+    name: "card_duel.guide.<n>.attack.<n>"
+    value: Number
+    number: int
+    index: [3, 2]
+    summary: "A card of How to play: the damage of one of its three attacks."
+  - kind: Setting
+    name: "card_duel.lesson.line"
+    value: Text
+    summary: "The line the lesson says now (card_duel.lesson.<line> of the texts); empty without one."
+  - kind: Setting
+    name: "card_duel.lesson.zone"
+    value: Text
+    text: enum
+    set: card_duel_lesson_zone
+    summary: "The part of the table the lesson's line speaks of; empty for none."
+  - kind: Setting
+    name: "card_duel.lesson.do"
+    value: Text
+    text: enum
+    set: card_duel_lesson_act
+    summary: "What the lesson's line asks for: read (confirm goes on) or the one move the duel takes until it is made."
+  - kind: Setting
+    name: "card_duel.lesson.step"
+    value: Number
+    number: int
+    summary: "The step of the lesson's line, 1 for the first; 0 without a line."
+  - kind: Setting
+    name: "card_duel.lesson.steps"
+    value: Number
+    number: int
+    summary: "How many steps the lesson has; 0 in a duel that does not teach."
+  - kind: Setting
+    name: "card_duel.lesson.portrait"
+    value: Text
+    text: asset
+    summary: "The teacher's portrait; empty when the pack has none."
+  - kind: Option
+    name: "card_motion"
+    value: Text
+    summary: "How the cards move on the table: normal, fast (half the time) or off (each change at once)."
   - kind: Command
     name: "card_duel_action"
     value: Text
-    summary: "What the player asks for: up, down, left, right, confirm, cancel, menu, view, next, charge, redraw, deck, yes, no, card:<slot>, attack:<slot>, entry:<n> or look:<zone>:<side>; the game moves the duel."
+    summary: "What the player asks for: up, down, left, right, confirm, cancel, menu, view, next, charge, redraw, deck, yes, no, card:<slot>, attack:<slot>, entry:<n> or look:<zone>:<side>; the game moves the duel. A UI that draws How to play sends guide_ready as a duel shows: the menu then has its entry, and it opens over a first duel."

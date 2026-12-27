@@ -199,4 +199,15 @@ option_list.interface = {
     help = "pause_menu.help.reduced_motion",
     original = false,
   },
+  -- Card animations: how the cards move on the duel's table (ui/card_duel/motion): at their pace,
+  -- in half the time, or not at all. Drawing only: a duel plays the same in the three.
+  {
+    name = "card_motion",
+    label = "pause_menu.card_motion",
+    values = { "normal", "fast", "off" },
+    texts = "pause_menu.card_motion",
+    default = "normal",
+    tab = "interface",
+    help = "pause_menu.help.card_motion",
+  },
 }

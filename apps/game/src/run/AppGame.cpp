@@ -5,6 +5,7 @@
 
 #include "battle/PlayBattleOrders.hpp"
 #include "card_duel/CardDuelHub.hpp"
+#include "card_duel/CardDuelScreen.hpp"
 #include "commands/ToolCommands.hpp"
 #include "core/settings/DisplayApply.hpp"
 #include "core/settings/OptionContents.hpp"
@@ -247,6 +248,7 @@ std::expected<std::unique_ptr<AppGame>, int> AppGame::create(AppCore& core) {
   });
   game->routes.touchOptions = std::make_unique<TouchOptions>(
       TouchOptions::Deps{.ui = core.ui.ui(), .hud = core.touch->hud, .config = core.config});
+  game->composition->gameplay().cardDuel()->keepIn(&core.config);
   game->routes.cardHub = std::make_unique<CardDuelHub>(CardDuelHubDeps{
       .ui = core.ui.ui(),
       .files = core.shell.content().files(),

@@ -23,6 +23,7 @@ constexpr std::string_view TrainingKey = "training";
 constexpr std::string_view FirstDeckKey = "first_deck";
 constexpr std::string_view LastDeckKey = "last_deck";
 constexpr std::string_view BitsKey = "bits";
+constexpr std::string_view GuideKey = "guide";
 
 template <class Value>
 Value read(YamlReader& reader, const YamlNode& parent, std::string_view key) {
@@ -35,7 +36,8 @@ core::Result<CardDuelRules> parseCardDuelRules(const ruleset::Section& section) 
   YamlReader reader;
   const YamlNode& root = section.node;
   CardDuelRules rules;
-  if (!reader.expectKeys(root, SectionText, {StoryKey, StarterDeckKey, PracticeKey, TrainingKey})) {
+  if (!reader.expectKeys(root, SectionText, {StoryKey, StarterDeckKey, PracticeKey, TrainingKey},
+                         {GuideKey})) {
     return std::unexpected{reader.error(section.file)};
   }
   const YamlNode& story = reader.field(root, StoryKey);
@@ -61,6 +63,12 @@ core::Result<CardDuelRules> parseCardDuelRules(const ruleset::Section& section) 
     out.bits = read<std::int32_t>(reader, level, BitsKey);
     if (out.lastDeck < out.firstDeck) {
       reader.fail(level, "last_deck comes before first_deck");
+    }
+  }
+  if (const YamlNode* guide = root.find(GuideKey)) {
+    rules.guide = assets::integers<CardId>(reader, root, GuideKey);
+    if (reader.ok() && rules.guide.size() != GuideCards) {
+      reader.fail(*guide, "guide must have four cards");
     }
   }
   return reader.finish(rules, section.file);
