@@ -9,11 +9,11 @@ struct Light {
     float2 centre;
     float radius;
     float strength;
-    // The light's color (w unused).
-    float4 color;
+    float3 color;
 };
 
 struct Push {
+    // Two float4 a light: centre, radius and strength; then its color.
     uint64_t lights;
     uint2 padding;
     // Multiplies the scene (the time of day); w unused.
@@ -53,6 +53,18 @@ float3 sceneAt(int2 pixel) {
     return gTextures[push.scene].Load(int3(clamp(pixel, int2(0), push.lastPixel), 0)).rgb;
 }
 
+// Read as float4 values: Intel's Windows driver crashes on a pointer to a whole struct reached by its address.
+Light lightAt(uint index) {
+    float4* values = (float4*)push.lights;
+    const float4 place = values[index * 2];
+    Light light;
+    light.centre = place.xy;
+    light.radius = place.z;
+    light.strength = place.w;
+    light.color = values[index * 2 + 1].rgb;
+    return light;
+}
+
 // What of a sample is above the bloom's threshold.
 float3 brightPart(float3 color) {
     return max(color - push.grade.w, 0.0);
@@ -67,10 +79,10 @@ float4 fragmentMain(VertexOut input) : SV_Target {
     // Point lights: each brightens what it falls on (so a dark wall stays a wall) and adds a faint glow of its own.
     float3 light = float3(0.0);
     for (uint index = 0; index < push.lightCount; ++index) {
-        const Light source = ((Light*)push.lights)[index];
+        const Light source = lightAt(index);
         const float reach = length(pixel - source.centre) / max(source.radius, 1.0);
         const float falloff = saturate(1.0 - reach * reach);
-        light += source.color.rgb * (source.strength * falloff * falloff);
+        light += source.color * (source.strength * falloff * falloff);
     }
     color += color * light * 1.4 + light * 0.2;
 
