@@ -120,10 +120,10 @@ std::vector<std::int32_t> TournamentOutlook::daysHeld(const CupDefinition& cup) 
 }
 
 bool TournamentOutlook::won(const CupDefinition& cup) const {
-  if (cup.added) {
-    return desc_.record != nullptr && desc_.record->cupWon(cup.id);
+  if (const auto trigger = tables_->wonTrigger(cup)) {
+    return desc_.story != nullptr && desc_.story->state().trigger(*trigger).value_or(false);
   }
-  return desc_.story->state().trigger(tables_->rules()->wonTriggerBase + cup.index).value_or(false);
+  return desc_.record != nullptr && desc_.record->cupWon(cup.id);
 }
 
 bool TournamentOutlook::entered(const CupDefinition& cup) const {

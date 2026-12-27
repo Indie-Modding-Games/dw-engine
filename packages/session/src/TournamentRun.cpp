@@ -269,19 +269,19 @@ bool TournamentRun::matchOver(GameSession& session, game::battle::Outcome outcom
 
 namespace {
 
-// A base cup won is its story trigger, as in the original; a pack's cup is kept by id.
+// A base cup won is its story trigger, as in the original; one with no trigger of its own is kept
+// by id too.
 core::Result<void> markCupWon(game::story::StoryState& story,
                               const game::tournament::TournamentRules& rules,
                               const TournamentTables& tables, CollectionRecord* record,
                               std::int32_t cup) {
   const auto& cups = tables.cups();
-  const auto added =
-      std::ranges::find_if(cups, [cup](const game::collections::CupDefinition& each) {
-        return each.index == cup && each.added;
-      });
-  if (added != cups.end() && record != nullptr) {
-    record->markCupWon(added->id);
-    return {};
+  const auto known = std::ranges::find(cups, cup, &game::collections::CupDefinition::index);
+  if (known != cups.end() && record != nullptr && !tables.wonTrigger(*known)) {
+    record->markCupWon(known->id);
+    if (known->added) {
+      return {};
+    }
   }
   return story.setTrigger(rules.wonTriggerBase + cup, true);
 }

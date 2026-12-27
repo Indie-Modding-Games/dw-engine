@@ -32,24 +32,20 @@ std::string TournamentAdapter::speciesId(std::int32_t number) const {
 }
 
 bool TournamentAdapter::cupWon(std::int32_t cup) const {
-  const game::tournament::TournamentRules* rules = tables_.rules();
-  if (rules == nullptr || desc_.story == nullptr) {
-    return false;
+  const auto& cups = tables_.cups();
+  const auto found = std::ranges::find(cups, cup, &game::collections::CupDefinition::index);
+  if (found != cups.end()) {
+    return outlook_.won(*found);
   }
-  const auto set = desc_.story->state().trigger(rules->wonTriggerBase + cup);
-  return set && *set;
+  const game::tournament::TournamentRules* rules = tables_.rules();
+  return rules != nullptr && desc_.story != nullptr &&
+         desc_.story->state().trigger(rules->wonTriggerBase + cup).value_or(false);
 }
 
 bool TournamentAdapter::cupWon(std::string_view cup) const {
   const auto& cups = tables_.cups();
   const auto found = std::ranges::find(cups, cup, &game::collections::CupDefinition::id);
-  if (found == cups.end()) {
-    return false;
-  }
-  if (found->added) {
-    return desc_.record != nullptr && desc_.record->cupWon(found->id);
-  }
-  return cupWon(found->index);
+  return found != cups.end() && outlook_.won(*found);
 }
 
 core::Result<std::optional<std::string>> TournamentAdapter::awardMedal(GameSession& session) {

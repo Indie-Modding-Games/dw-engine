@@ -172,4 +172,12 @@ core::Result<void> TournamentTables::readCups(const ruleset::Ruleset& rules,
   return {};
 }
 
+std::optional<std::int32_t>
+TournamentTables::wonTrigger(const game::collections::CupDefinition& cup) const {
+  if (cup.added || !rules_ || rules_->wonTriggerBase + cup.index == rules_->registeredTrigger) {
+    return std::nullopt;
+  }
+  return rules_->wonTriggerBase + cup.index;
+}
+
 } // namespace dwe::session

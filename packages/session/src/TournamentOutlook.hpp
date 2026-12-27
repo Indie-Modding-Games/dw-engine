@@ -64,6 +64,8 @@ public:
   // only the known ones with a counter of their own.
   [[nodiscard]] std::vector<OutlookCup> cups(GameSession& session);
   [[nodiscard]] bool arenaOpen() const;
+  // Whether the cup was ever won: its story trigger, or by id in the collections' record.
+  [[nodiscard]] bool won(const game::collections::CupDefinition& cup) const;
 
 private:
   struct CounterCup {
@@ -79,7 +81,6 @@ private:
   progressOf(const game::collections::CupDefinition& cup) const;
   [[nodiscard]] std::vector<std::int32_t>
   daysHeld(const game::collections::CupDefinition& cup) const;
-  [[nodiscard]] bool won(const game::collections::CupDefinition& cup) const;
   [[nodiscard]] bool entered(const game::collections::CupDefinition& cup) const;
 
   TournamentAdapterDesc desc_;

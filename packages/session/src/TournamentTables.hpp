@@ -68,6 +68,10 @@ public:
     return registration_ ? std::span{registration_->cups}
                          : std::span<const game::collections::CupDefinition>{};
   }
+  // The story trigger a cup's win is kept in. None for a pack's cup, nor for the base cup whose
+  // trigger is the registration's own (the Beetle Cup: 15 + 22): the collections' record has those.
+  [[nodiscard]] std::optional<std::int32_t>
+  wonTrigger(const game::collections::CupDefinition& cup) const;
   [[nodiscard]] const game::tournament::TournamentMedalRules* medalRules() const {
     return medalRules_ ? &*medalRules_ : nullptr;
   }

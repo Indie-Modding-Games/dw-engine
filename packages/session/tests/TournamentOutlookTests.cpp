@@ -73,6 +73,13 @@ TEST_CASE("the calendar's cups: one with a counter of its own, and a pack's") {
   made.set(RecruitTrigger + 0x1E);
   CHECK(made.cup(22, BeetleDay).state == CupState::Open);
   CHECK(made.cup(22, BeetleDay).admitsPartner);
+  // Its trigger as a won cup is the registration's, so its win is kept by id.
+  made.set(RegisteredTrigger);
+  CHECK_FALSE(made.tournament->cupWon(22));
+  made.set(RegisteredTrigger, false);
+  made.record->markCupWon("beetle_cup");
+  CHECK(made.cup(22, BeetleDay).state == CupState::Won);
+  CHECK(made.tournament->cupWon(22));
 
   const auto all = made.cups();
   const auto pack = std::ranges::find(all, true, &OutlookCup::added);
