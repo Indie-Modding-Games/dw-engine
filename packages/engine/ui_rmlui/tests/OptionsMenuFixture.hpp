@@ -176,7 +176,7 @@ inline void click(Screen& screen, std::string_view id) {
 template <class Check>
 void forEachLook(std::span<const std::string_view> languages, const Check& check) {
   for (const std::string_view language : languages) {
-    for (const std::string_view skin : {"original", "modern", "pixel", "devvago"}) {
+    for (const std::string_view skin : {"original", "ribbon", "modern", "pixel", "devvago"}) {
       CAPTURE(language);
       CAPTURE(skin);
       Screen screen{Menu, language};

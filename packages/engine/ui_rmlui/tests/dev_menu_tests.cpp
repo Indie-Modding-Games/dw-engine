@@ -94,7 +94,7 @@ void openOptions(Screen& screen) {
 } // namespace
 
 TEST_CASE("the developer menu's Techniques entry runs learn_all and says so, in every skin") {
-  for (const std::string_view skin : {"original", "modern", "pixel", "devvago"}) {
+  for (const std::string_view skin : {"original", "ribbon", "modern", "pixel", "devvago"}) {
     for (const std::string_view language : {"en", "es"}) {
       CAPTURE(skin);
       CAPTURE(language);
@@ -270,7 +270,7 @@ TEST_CASE("the developer menu changes each option that the options page does not
 }
 
 TEST_CASE("the developer menu's options fit the window in every skin and language") {
-  for (const std::string_view skin : {"original", "modern", "pixel", "devvago"}) {
+  for (const std::string_view skin : {"original", "ribbon", "modern", "pixel", "devvago"}) {
     for (const std::string_view language : testlang::ShippedLanguages) {
       CAPTURE(skin);
       CAPTURE(language);

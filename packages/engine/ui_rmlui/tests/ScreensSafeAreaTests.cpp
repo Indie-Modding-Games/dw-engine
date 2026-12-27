@@ -32,8 +32,9 @@ struct CutOut {
 constexpr std::array CutOuts{CutOut{.left = 90.0F}, CutOut{.right = 90.0F}};
 constexpr float Tolerance = 0.5F;
 constexpr platform::GamepadId TouchPad = 1;
-constexpr std::array Skins{std::string_view{"original"}, std::string_view{"modern"},
-                           std::string_view{"pixel"}, std::string_view{"devvago"}};
+constexpr std::array Skins{std::string_view{"original"}, std::string_view{"ribbon"},
+                           std::string_view{"modern"}, std::string_view{"pixel"},
+                           std::string_view{"devvago"}};
 constexpr std::string_view Folder = "ui/";
 constexpr std::string_view Document = "/document";
 // The screens the game shows without taking the input.

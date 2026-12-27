@@ -369,7 +369,7 @@ struct PartnerHud {
 TEST_CASE("the chosen need bubble style draws one shared bubble in every skin, most urgent first") {
   // An engine improvement (need_bubble_style, balloon_chips unless chosen): the three new looks are
   // one element styled by ui/hud/need_bubble.rcss alone, shown instead of the skin's own bubble.
-  for (const std::string_view skin : {"original", "pixel", "devvago", "modern"}) {
+  for (const std::string_view skin : {"original", "ribbon", "pixel", "devvago", "modern"}) {
     CAPTURE(skin);
     PartnerHud hud{skin};
     auto& ui = hud.ui;
@@ -448,7 +448,7 @@ std::size_t stepsPlayed(Ui& ui, input::InputState& input) {
 TEST_CASE("every need keeps moving in the shared bubble styles, in every skin") {
   // The original's pictures on its frames (bubble.c: renderConditionBubble), as the steps of
   // ui/hud/need_bubble.rcss: a need drawn as a still picture is the testers' report of 2026-12-23.
-  for (const std::string_view skin : {"original", "pixel", "devvago", "modern"}) {
+  for (const std::string_view skin : {"original", "ribbon", "pixel", "devvago", "modern"}) {
     CAPTURE(skin);
     PartnerHud hud{skin};
     auto& ui = hud.ui;

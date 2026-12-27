@@ -51,7 +51,7 @@ std::string slotPicture(const Ui& ui, int slot) {
 } // namespace
 
 TEST_CASE("the lives box draws every life, full and lost, in every skin") {
-  for (const std::string_view skin : {"original", "modern", "pixel", "devvago"}) {
+  for (const std::string_view skin : {"original", "ribbon", "modern", "pixel", "devvago"}) {
     CAPTURE(skin);
     Screen screen{Box};
     screen.skin(skin);

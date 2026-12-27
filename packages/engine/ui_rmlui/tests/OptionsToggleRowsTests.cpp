@@ -172,7 +172,7 @@ TEST_CASE("the options page turns the need meters and the danger alert on and of
 TEST_CASE(
     "the need meters' and the danger alert's descriptions fit their panel in every language") {
   for (const std::string_view language : testlang::ShippedLanguages) {
-    for (const std::string_view skin : {"original", "pixel"}) {
+    for (const std::string_view skin : {"original", "ribbon", "pixel"}) {
       CAPTURE(language);
       CAPTURE(skin);
       Screen screen{"pause_menu", language};
@@ -267,7 +267,7 @@ TEST_CASE("the options page steps the music's and the effects' volumes from 0 to
 }
 
 TEST_CASE("every skin has the nature volume beside the other two, at seven until chosen") {
-  for (const std::string_view skin : {"original", "modern", "pixel", "devvago"}) {
+  for (const std::string_view skin : {"original", "ribbon", "modern", "pixel", "devvago"}) {
     CAPTURE(skin);
     Screen screen{"pause_menu", "es"};
     screen.skin(skin);

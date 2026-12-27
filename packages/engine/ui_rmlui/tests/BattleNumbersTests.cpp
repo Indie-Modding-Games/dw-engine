@@ -20,7 +20,8 @@ namespace dwe::ui {
 namespace {
 
 constexpr std::string_view Battle = "battle";
-constexpr std::array<std::string_view, 4> NumberSkins{"original", "modern", "pixel", "devvago"};
+constexpr std::array<std::string_view, 5> NumberSkins{"original", "ribbon", "modern", "pixel",
+                                                      "devvago"};
 // Two digits' width, and what the layout rounds.
 constexpr double Reach = 48.0;
 constexpr double Rounding = 2.0;

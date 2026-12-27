@@ -69,8 +69,8 @@ TEST_CASE(
   const WatchedUi watched{content, "es"};
   const auto& ui = watched.ui;
   const WarningCapture& warnings = watched.warnings;
-  CHECK(skinIds(*ui) ==
-        std::vector<std::string>{"devvago", "modern", "original", "pixel", "test_contrast"});
+  CHECK(skinIds(*ui) == std::vector<std::string>{"devvago", "disc", "modern", "original", "pixel",
+                                                 "ribbon", "test_contrast"});
   CHECK(RmlUiBackend::of(ui->backend()).skins().defaultSkin() == "original");
   CHECK(ui->skin() == "original");
   CHECK(watched.texts.text(RmlUiBackend::of(ui->backend()).skins().find("original")->nameKey) ==
@@ -78,7 +78,7 @@ TEST_CASE(
   // The modern look stays the base of the chain and the start's fallback, but the player is not
   // offered it: `offered` leaves it out while `find` still resolves it.
   CHECK(ui->offeredSkins() ==
-        std::vector<std::string>{"devvago", "original", "pixel", "test_contrast"});
+        std::vector<std::string>{"devvago", "original", "pixel", "ribbon", "test_contrast"});
   CHECK(RmlUiBackend::of(ui->backend()).skins().find("modern") != nullptr);
   // With the screens that share the pause menu's panel, whose panel the skin marks as its own
   // (skin-original), so the modern look's rules stay off it.
@@ -133,7 +133,7 @@ TEST_CASE(
   CHECK(RmlUiBackend::of(ui->backend()).skins().layoutOf(*devvago, "main_menu").at("picture") ==
         "modern");
   // No other skin of the game pack sets the options only devvago uses.
-  constexpr std::array<std::string_view, 3> Others{"modern", "original", "pixel"};
+  constexpr std::array<std::string_view, 4> Others{"modern", "original", "pixel", "ribbon"};
   for (const std::string_view other : Others) {
     const Skin* skin = RmlUiBackend::of(ui->backend()).skins().find(other);
     REQUIRE(skin != nullptr);
@@ -220,7 +220,7 @@ TEST_CASE("every skin the player can pick styles each screen another pickable sk
   const SkinCatalog& skins = RmlUiBackend::of(ui->backend()).skins();
   std::vector<std::string> picked = skins.offered();
   std::erase(picked, std::string{"test_contrast"});
-  REQUIRE(picked == std::vector<std::string>{"devvago", "original", "pixel"});
+  REQUIRE(picked == std::vector<std::string>{"devvago", "original", "pixel", "ribbon"});
   std::set<std::string> everyLook;
   for (const std::string& id : picked) {
     everyLook.insert_range(screensStyledBy(skins, id));

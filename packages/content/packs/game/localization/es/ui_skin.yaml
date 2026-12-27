@@ -1,7 +1,7 @@
 # The names of the game pack's UI skins in the menus (ui/skins/<id>/skin.yaml names its key).
 # A mod's skin keeps its name in a text file of its own: one called ui_skin.yaml would replace this one
 # entirely.
-modern: "Moderno"
+modern: "Moderna"
 original: "Original"
 pixel: "Pixel art"
 devvago: "DevVago"

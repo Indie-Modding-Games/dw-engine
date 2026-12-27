@@ -35,7 +35,7 @@ TEST_CASE("the online search stays inside the window at every UI scale under eve
 }
 
 TEST_CASE("the search's key prompts sit in the middle of their framed bar") {
-  for (const std::string_view skin : {"original", "pixel", "devvago"}) {
+  for (const std::string_view skin : {"original", "ribbon", "pixel", "devvago"}) {
     for (const std::string_view language : {"es", "ko"}) {
       CAPTURE(skin);
       CAPTURE(language);

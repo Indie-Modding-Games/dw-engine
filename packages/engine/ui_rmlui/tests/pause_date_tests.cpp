@@ -14,7 +14,8 @@ namespace {
 
 using fixture::Screen;
 
-constexpr std::array<std::string_view, 4> PauseDateSkins{"original", "modern", "pixel", "devvago"};
+constexpr std::array<std::string_view, 5> PauseDateSkins{"original", "ribbon", "modern", "pixel",
+                                                         "devvago"};
 
 struct DateWords {
   std::string_view language;

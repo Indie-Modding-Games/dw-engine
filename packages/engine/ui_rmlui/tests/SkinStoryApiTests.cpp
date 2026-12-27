@@ -175,7 +175,7 @@ TEST_CASE("under every skin the story's boxes advance, answer and take a name th
     REQUIRE(ui->loadDocument(screen, idOf(std::format("ui/{}/document", screen))));
   }
   REQUIRE(ui->loadDocument("story_probe", idOf("ui/story_probe/document")));
-  for (const std::string_view skin : {"original", "modern", "pixel", "devvago"}) {
+  for (const std::string_view skin : {"original", "ribbon", "modern", "pixel", "devvago"}) {
     CAPTURE(skin);
     REQUIRE(ui->setSkin(skin));
     static_cast<void>(ui->takeCommands());

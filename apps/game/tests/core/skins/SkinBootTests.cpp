@@ -144,10 +144,10 @@ void pickSpanish(Content& content, BootTitle& title) {
   CHECK(content.ui->isVisible(SkinPickerDocument));
   CHECK_FALSE(content.ui->isVisible(MainMenuDocument));
   CHECK(content.ui->elementText(SkinPickerDocument, "title") == "Interfaz");
-  // The cursor starts on the skin shown, the packs' default, and the game pack's three offered
+  // The cursor starts on the skin shown, the packs' default, and the game pack's four offered
   // skins each have a row (the hidden modern base has none).
   CHECK(content.ui->focusedElementId(SkinPickerDocument) == "skin-" + content.rowOf("original"));
-  for (const std::string_view skin : {"original", "devvago", "pixel"}) {
+  for (const std::string_view skin : {"original", "ribbon", "devvago", "pixel"}) {
     CAPTURE(skin);
     CHECK(content.ui->elementShown(SkinPickerDocument, "skin-" + content.rowOf(skin)));
   }
@@ -157,7 +157,7 @@ void pickSpanish(Content& content, BootTitle& title) {
 
 void previewPixel(Content& content, BootTitle& title, const std::filesystem::path& file) {
   // Moving the cursor puts a skin on at once, without saving it. The modern skin is hidden, so
-  // the test moves to one of the three offered ones, `pixel`.
+  // the test moves to one of the four offered ones, `pixel`.
   REQUIRE(content.ui->callScript(SkinPickerDocument, "skin_focus",
                                  std::vector<std::string>{content.rowOf("pixel")}));
   title.apply();

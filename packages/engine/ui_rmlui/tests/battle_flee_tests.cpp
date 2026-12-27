@@ -44,7 +44,7 @@ bool gaveFlee(Ui& ui) {
 } // namespace
 
 TEST_CASE("the keys reach the flee command of a wild battle's strip in every skin") {
-  for (const std::string_view skin : {"original", "modern", "pixel", "devvago"}) {
+  for (const std::string_view skin : {"original", "ribbon", "modern", "pixel", "devvago"}) {
     CAPTURE(skin);
     fixture::Screen screen{Battle, "es"};
     screen.skin(skin);
@@ -88,7 +88,7 @@ TEST_CASE("a Folder battle's opening takes a stance in every skin, a Classic one
       {FleeCommand, "battle.command.flee"},
   }};
   constexpr double AttackCommand = 2.0;
-  for (const std::string_view skin : {"original", "modern", "pixel", "devvago"}) {
+  for (const std::string_view skin : {"original", "ribbon", "modern", "pixel", "devvago"}) {
     for (const bool folder : {true, false}) {
       CAPTURE(skin);
       CAPTURE(folder);
@@ -190,7 +190,7 @@ TEST_CASE("a Folder battle's bar frames and names the command the player is on, 
   constexpr double AttackCommand = 2.0;
   constexpr double ChangeCommand = 7.0;
   constexpr double TechniqueCommand = 8.0;
-  for (const std::string_view skin : {"original", "modern", "pixel", "devvago"}) {
+  for (const std::string_view skin : {"original", "ribbon", "modern", "pixel", "devvago"}) {
     CAPTURE(skin);
     fixture::Screen screen{Battle, "en"};
     screen.skin(skin);

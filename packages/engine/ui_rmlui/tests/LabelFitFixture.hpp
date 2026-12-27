@@ -34,7 +34,8 @@ namespace dwe::ui::labelfit {
 
 using fixture::Screen;
 
-inline constexpr std::array<std::string_view, 4> Skins{"original", "modern", "pixel", "devvago"};
+inline constexpr std::array<std::string_view, 5> Skins{"original", "ribbon", "modern", "pixel",
+                                                       "devvago"};
 inline constexpr const auto& Languages = testlang::ShippedLanguages;
 
 inline std::filesystem::path translationTexts(std::string_view language) {

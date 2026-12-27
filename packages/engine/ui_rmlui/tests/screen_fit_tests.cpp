@@ -186,7 +186,7 @@ TEST_CASE("the bag stays centred and whole after the window is made smaller") {
 }
 
 TEST_CASE("the carer's level on the partner's status page covers nothing of the panel (#444)") {
-  for (const std::string_view skin : {"original", "modern", "pixel", "devvago"}) {
+  for (const std::string_view skin : {"original", "ribbon", "modern", "pixel", "devvago"}) {
     for (const ScreenWindow window : {ScreenWindow{.width = 1280, .height = 720, .scale = 1.0F},
                                       ScreenWindow{.width = 1024, .height = 768, .scale = 1.0F}}) {
       CAPTURE(skin);
@@ -218,7 +218,7 @@ TEST_CASE("the carer's level on the partner's status page covers nothing of the 
 
 TEST_CASE("the shop's window opens clear of the money box in every skin") {
   // The tester's report: in the original look «Anything else?» covered the money box's right side.
-  for (const std::string_view skin : {"original", "modern", "pixel", "devvago"}) {
+  for (const std::string_view skin : {"original", "ribbon", "modern", "pixel", "devvago"}) {
     CAPTURE(skin);
     Screen screen{"shop_menu", "es"};
     screen.skin(skin);
