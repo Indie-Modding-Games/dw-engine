@@ -228,6 +228,33 @@ TEST_CASE("the menu tells how many packs are left and when the shelf is full aga
   CHECK_FALSE(std::get<bool>(*screens_test::valueNamed(settings, "card_market.amount.2.in_stock")));
 }
 
+TEST_CASE("a press long after the last one turns one card, and buys nothing more") {
+  OpenShop shop;
+  shop.act({"confirm", "confirm"});
+  const auto wait = [&shop](int ticks) {
+    for (int tick = 0; tick < ticks; ++tick) {
+      shop.menu.tick(Tick, false);
+    }
+  };
+  constexpr int TwoSeconds = 100;
+  constexpr int MostPresses = 12;
+  wait(TwoSeconds * 2);
+  REQUIRE(shop.menu.opening().show().stage == PackStage::Backs);
+  const auto turned = [&shop] {
+    return std::ranges::count(shop.menu.opening().show().turned, true);
+  };
+  for (int press = 0; press < MostPresses && shop.menu.page().view == MarketView::Opening;
+       ++press) {
+    wait(TwoSeconds);
+    const auto before = turned();
+    shop.menu.tick(Tick, true);
+    shop.act({"confirm"});
+    CHECK(turned() - before <= 1);
+  }
+  CHECK(shop.menu.page().view == MarketView::Opened);
+  CHECK(shop.rig.copiesOwned() == 5);
+}
+
 TEST_CASE("a card still face down does not tell what it is") {
   OpenShop shop;
   shop.act({"confirm", "confirm"});

@@ -42,6 +42,7 @@ void CardPackOpening::start(const session::PackPurchase& purchase) {
     packs_.push_back({*purchase.boxCard});
   }
   released_ = false;
+  held_ = 0;
   if (packs_.empty() || packs_.front().empty()) {
     show_.stage = PackStage::Done;
     return;
@@ -62,6 +63,7 @@ void CardPackOpening::enter(PackStage stage) {
 void CardPackOpening::tick(double seconds, bool down) {
   released_ = released_ || !down;
   const bool held = down && released_;
+  held_ = held ? held_ + seconds : 0;
   show_.waited += seconds;
   switch (show_.stage) {
   case PackStage::Sealed:
@@ -78,13 +80,13 @@ void CardPackOpening::tick(double seconds, bool down) {
     }
     return;
   case PackStage::Backs:
-    if (held && show_.waited >= HeldCardSeconds) {
+    if (std::min(held_, show_.waited) >= HeldCardSeconds) {
       show_.waited = 0;
       confirm();
     }
     return;
   case PackStage::Shown:
-    if (held && show_.waited >= HeldShownSeconds) {
+    if (std::min(held_, show_.waited) >= HeldShownSeconds) {
       confirm();
     }
     return;
