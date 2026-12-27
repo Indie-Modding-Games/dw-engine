@@ -371,6 +371,23 @@ TEST_CASE("picking the ground gives back the point under the cursor") {
   }
 }
 
+TEST_CASE("one matrix takes the flat ground to where it falls on the background") {
+  for (const auto& raw : {town, smallRoom}) {
+    const MapCamera camera{mapCameraDesc(raw)};
+    const glm::mat3 toBackground = camera.groundToBackground();
+    for (const glm::ivec3 point : samplePoints(400)) {
+      const glm::vec3 ground = toWorld({point.x, 0, point.z});
+      const auto seen = camera.projectToBackground(ground);
+      if (!seen) {
+        continue;
+      }
+      const glm::vec3 flat = toBackground * glm::vec3{ground.x, ground.z, 1.0F};
+      CHECK(flat.x / flat.z == doctest::Approx(seen->pixel.x).epsilon(0.001));
+      CHECK(flat.y / flat.z == doctest::Approx(seen->pixel.y).epsilon(0.001));
+    }
+  }
+}
+
 TEST_CASE("points behind the camera do not project") {
   const MapCamera camera{mapCameraDesc(roomCamera)};
   const glm::vec3 behind = (camera.desc().eye * 2.0F) - camera.desc().target;

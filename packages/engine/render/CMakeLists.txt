@@ -48,6 +48,7 @@ dwe_add_module(render
         src/map/MapHdTarget.cpp
         src/map/MapHdUpscale.cpp
         src/map/MapLayerDrawer.cpp
+        src/map/MapSmallPicture.cpp
         src/map/MapLayeredCover.cpp
         src/map/LayeredBox.cpp
         src/map/MapLayeredFalls.cpp

@@ -42,6 +42,15 @@ std::optional<BackgroundPoint> MapViewpoint::projectToBackground(glm::vec3 world
   };
 }
 
+glm::mat3 MapViewpoint::groundToBackground() const {
+  const glm::vec2 middle = desc_.backgroundSize * 0.5F;
+  const auto column = [&](glm::vec4 view) {
+    const glm::vec2 pixel = (desc_.focalLength * glm::vec2{view.x, -view.y}) - (middle * view.z);
+    return glm::vec3{pixel, -view.z};
+  };
+  return {column(view_[0]), column(view_[2]), column(view_[3])};
+}
+
 std::optional<glm::vec3> MapViewpoint::groundAt(glm::vec2 pixel, float groundHeight) const {
   const glm::vec2 offset = (pixel - (desc_.backgroundSize * 0.5F)) / desc_.focalLength;
   const glm::vec3 viewDirection{offset.x, -offset.y, -1.0F};

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <AssetsImage.hpp>
 #include <AssetsMapPatch.hpp>
 #include <CoreError.hpp>
 #include <MapCamera.hpp>
@@ -67,6 +68,9 @@ struct MapSceneData {
   bool renewed = false;
   // How lit its ground is from place to place, if it is renewed.
   MapGroundLight ground{};
+
+  // The map by day, small and opaque, for the minimap (map/MapSmallPicture.hpp).
+  assets::Image smallPicture{};
 
   // Reads it, once what the map is drawn with is known.
   void lightGround();

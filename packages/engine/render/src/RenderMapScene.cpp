@@ -2,6 +2,7 @@
 #include <RenderMapScene.hpp>
 
 #include <map/LampMoments.hpp>
+#include <map/MapSmallPicture.hpp>
 
 #include <utility>
 
@@ -112,6 +113,7 @@ core::Result<MapSceneData> loadMapSceneData(const assets::VirtualFileSystem& vfs
   scene.renewed = scene.images.replacement && scene.images.replacement->renewed;
   loadLayers(vfs, scene, art, detail);
   scene.lightGround();
+  scene.smallPicture = smallPictureOf(scene);
   return scene;
 }
 
