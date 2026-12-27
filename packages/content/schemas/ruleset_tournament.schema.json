@@ -276,7 +276,7 @@
           "minimum": 0
         },
         "counters": {
-          "description": "The map scripts with the cups' lists, read away from a counter: every cup's, and [cup, script] for a cup with a counter of its own.",
+          "description": "The map scripts with the cups' lists, read away from a counter: every cup's, and [cup, script] for a cup with a counter of its own; own_days has the [cup, day of the cycle] that its script holds.",
           "type": "object",
           "required": [
             "script",
@@ -289,6 +289,18 @@
               "minimum": 0
             },
             "own": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "own_days": {
               "type": "array",
               "items": {
                 "type": "array",
