@@ -1,3 +1,4 @@
+#include <ContentPrints.hpp>
 #include <NetLoopback.hpp>
 #include <VersusLink.hpp>
 #include <VersusNetwork.hpp>
@@ -8,9 +9,11 @@
 
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace dwe::game::versus;
+using dwe::net::ContentPrints;
 using dwe::net::LinkConditions;
 using dwe::net::LoopbackNetwork;
 using dwe::net::Millis;
@@ -35,7 +38,18 @@ VersusFighter fighter(std::string name, std::int32_t brains) {
           .speed = 180,
           .brains = brains,
           .discipline = 80,
-          .techniques = {std::string{"move_a"}, std::nullopt, std::string{"move_b"}}};
+          .techniques = {std::string{"move_a"}, std::nullopt, std::string{"move_b"}},
+          .speciesName = "Species A",
+          .speciesPrint = {}};
+}
+
+// A partner of an installed species.
+VersusFighter visitor(std::string species, std::string print) {
+  VersusFighter visiting = fighter("visitor", 300);
+  visiting.speciesName = "Shown " + species;
+  visiting.species = std::move(species);
+  visiting.speciesPrint = std::move(print);
+  return visiting;
 }
 
 SeriesSetup threeBattles() {
@@ -43,9 +57,12 @@ SeriesSetup threeBattles() {
 }
 
 struct Pair {
-  explicit Pair(LinkConditions conditions = {}, Identity guestIdentity = identity())
-      : network{conditions, 5}, host{VersusLink::host(network.link(0), identity(), threeBattles())},
-        guest{VersusLink::guest(network.link(1), std::move(guestIdentity))} {}
+  explicit Pair(LinkConditions conditions = {}, Identity guestIdentity = identity(),
+                ContentPrints hostSpecies = {}, ContentPrints guestSpecies = {})
+      : network{conditions, 5}, host{VersusLink::host(network.link(0), identity(), threeBattles(),
+                                                      {}, std::move(hostSpecies))},
+        guest{VersusLink::guest(network.link(1), std::move(guestIdentity), {},
+                                std::move(guestSpecies))} {}
 
   void run(int frames) {
     for (int frame = 0; frame < frames; ++frame) {
@@ -102,7 +119,8 @@ TEST_CASE("the versus messages read back as they were written") {
       Welcome{.identity = identity("0.2.0", "def"), .setup = threeBattles()},
       Lineup{.fighters = {fighter("first", 300), fighter("second", 600)}},
       RoundOver{.round = 2, .result = -1, .checksum = 0xDEADBEEFULL},
-      Leave{.reason = LeaveReason::ContentMismatch},
+      Leave{.reason = LeaveReason::ContentMismatch, .speciesName = {}},
+      Leave{.reason = LeaveReason::SpeciesMissing, .speciesName = "Pebble"},
   };
   for (const Message& message : messages) {
     const auto decoded = decode(encode(message));
@@ -165,6 +183,51 @@ TEST_CASE("a guest with another game version or other content is refused, with t
   content.run(20);
   CHECK(content.host.failure() == LinkFailure::ContentMismatch);
   CHECK(content.guest.failure() == LinkFailure::ContentMismatch);
+}
+
+TEST_CASE("an older game still reads why it is refused") {
+  CHECK(encode(Leave{.reason = LeaveReason::ProtocolMismatch, .speciesName = {}}) ==
+        dwe::net::Bytes{0x14, static_cast<std::uint8_t>(LeaveReason::ProtocolMismatch)});
+}
+
+TEST_CASE("players with different installed species play when both have the ones they bring") {
+  Pair pair{{},
+            identity(),
+            {{"ana:pebble", {.print = "1", .name = "pebble"}},
+             {"ana:only_host", {.print = "2", .name = "only_host"}}},
+            {{"ana:pebble", {.print = "1", .name = "pebble"}},
+             {"bo:only_guest", {.print = "3", .name = "only_guest"}}}};
+  pair.run(20);
+  REQUIRE(pair.host.sendLineup({visitor("ana:pebble", "1"), fighter("b", 200), fighter("c", 300)}));
+  REQUIRE(pair.guest.sendLineup({fighter("x", 100), visitor("ana:pebble", "1"), fighter("z", 1)}));
+  pair.run(20);
+  CHECK(pair.host.phase() == LinkPhase::Playing);
+  CHECK(pair.guest.phase() == LinkPhase::Playing);
+}
+
+TEST_CASE("a species one player lacks ends the series before its battles: both know which one") {
+  Pair pair{{}, identity(), {{"ana:pebble", {.print = "1", .name = "pebble"}}}, {}};
+  pair.run(20);
+  REQUIRE(pair.host.sendLineup({fighter("a", 100), visitor("ana:pebble", "1"), fighter("c", 300)}));
+  pair.run(20);
+  CHECK(pair.guest.failure() == LinkFailure::SpeciesMissingHere);
+  CHECK(pair.guest.failedSpecies() == "Shown ana:pebble");
+  CHECK(pair.host.failure() == LinkFailure::SpeciesMissingThere);
+  CHECK(pair.host.failedSpecies() == "Shown ana:pebble");
+}
+
+TEST_CASE("another version of a species ends the series before its battles too") {
+  Pair pair{{},
+            identity(),
+            {{"ana:pebble", {.print = "1", .name = "pebble"}}},
+            {{"ana:pebble", {.print = "2", .name = "pebble"}}}};
+  pair.run(20);
+  REQUIRE(
+      pair.guest.sendLineup({visitor("ana:pebble", "2"), fighter("b", 200), fighter("c", 300)}));
+  pair.run(20);
+  CHECK(pair.host.failure() == LinkFailure::SpeciesDiffers);
+  CHECK(pair.guest.failure() == LinkFailure::SpeciesDiffers);
+  CHECK(pair.guest.failedSpecies() == "Shown ana:pebble");
 }
 
 TEST_CASE("a whole series in lockstep over a bad link, round by round") {

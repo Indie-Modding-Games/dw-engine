@@ -16,6 +16,8 @@ coop::DuelOutcome duelOutcomeOf(coop::DuelBlock block) {
     return coop::DuelOutcome::Asleep;
   case coop::DuelBlock::Reborn:
     return coop::DuelOutcome::Reborn;
+  case coop::DuelBlock::Species:
+    return coop::DuelOutcome::Species;
   case coop::DuelBlock::None:
   case coop::DuelBlock::Busy:
     break;
@@ -53,6 +55,8 @@ std::string duelNoticeKey(coop::DuelOutcome outcome, bool self, bool watching) {
     return with("asleep");
   case coop::DuelOutcome::Reborn:
     return with("reborn");
+  case coop::DuelOutcome::Species:
+    return with("species");
   }
   return "coop_duel.notice.failed";
 }

@@ -33,6 +33,14 @@ std::string errorOf(const core::Result<T>& result) {
 // The tables the original ruleset names, by role (rules/original/ruleset.yaml).
 inline constexpr auto OriginalTables = test_support::OriginalTableRoles;
 
+// A base pack whose tables are empty, for the tests that fill in a few of them.
+inline void addEmptyBase(assets::MemoryFileSystem& memory) {
+  memory.addFile("base/pack.yaml", "id: base\nversion: 0.1.0\nlayer: base\n");
+  for (const std::string_view role : OriginalTables) {
+    memory.addFile(std::format("base/data/{}.yaml", role), std::format("{}: []\n", role));
+  }
+}
+
 // A game loop's tick.
 inline constexpr double Tick = 1.0 / 60.0;
 // The tick of the tamer of the long raises: six game hours at sixty game hours per real second, as

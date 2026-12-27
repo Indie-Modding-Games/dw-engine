@@ -3,6 +3,7 @@
 #include <BattleRegistry.hpp>
 #include <GameSession.hpp>
 #include <NetLoopback.hpp>
+#include <OnlineContent.hpp>
 #include <SaveFile.hpp>
 #include <SaveSections.hpp>
 #include <SessionVersusMatch.hpp>
@@ -145,39 +146,19 @@ TEST_CASE("vs_combat.c VS__combatMain: a battle's end as the series counts it") 
           2) == 42);
 }
 
-TEST_CASE("the content hash is the same for the same content and differs for another") {
-  const TestPacks packs;
-  Machine one{packs};
-  Machine two{packs};
-  auto first =
-      dwe::session::versusContentHash(one.session->rules().store().current(), packs.files());
-  auto second =
-      dwe::session::versusContentHash(two.session->rules().store().current(), packs.files());
-  REQUIRE_MESSAGE(first, errorOf(first));
-  REQUIRE_MESSAGE(second, errorOf(second));
-  CHECK(first->size() == 40);
-  CHECK(*first == *second);
-  const TestPacks otherTable{{"data/moves.yaml", "moves: []\n# another edition\n"}};
-  Machine three{otherTable};
-  auto third =
-      dwe::session::versusContentHash(three.session->rules().store().current(), otherTable.files());
-  REQUIRE_MESSAGE(third, errorOf(third));
-  CHECK(*third != *first);
-}
-
 TEST_CASE("a whole versus series between two machines over a bad link plays the same battles") {
   const TestPacks packs;
   Machine hostMachine{packs};
   Machine guestMachine{packs};
-  auto identity = dwe::session::versusIdentity(
-      "0.1.0", hostMachine.session->rules().store().current(), packs.files());
-  REQUIRE_MESSAGE(identity, errorOf(identity));
+  const auto content =
+      dwe::session::onlineContentOf(hostMachine.session->rules().store().current(), packs.files());
+  REQUIRE_MESSAGE(content, errorOf(content));
+  const auto identity = dwe::session::versusIdentity("0.1.0", *content);
   LoopbackNetwork network{{.latency = Millis{30}, .jitter = Millis{40}, .lossPercent = 10}, 9};
   const SeriesSetup setup{
       .battles = 3, .arena = 0, .seed = 1234, .inputDelay = 3, .boostedMoves = false};
-  VersusSeries host{*hostMachine.battle, VersusLink::host(network.link(0), *identity, setup),
-                    Arena};
-  VersusSeries guest{*guestMachine.battle, VersusLink::guest(network.link(1), *identity), Arena};
+  VersusSeries host{*hostMachine.battle, VersusLink::host(network.link(0), identity, setup), Arena};
+  VersusSeries guest{*guestMachine.battle, VersusLink::guest(network.link(1), identity), Arena};
   CHECK(host.localFighter() == PartnerId);
   CHECK(guest.localFighter() == RivalId);
   const auto run = [&](int frames) {

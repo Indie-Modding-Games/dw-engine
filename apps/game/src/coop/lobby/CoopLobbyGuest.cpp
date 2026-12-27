@@ -12,6 +12,7 @@
 
 #include "coop/lobby/CoopGuestProfile.hpp"
 #include "coop/lobby/CoopLobbyEvents.hpp"
+#include "coop/lobby/CoopLobbySpecies.hpp"
 
 namespace dwe::app {
 namespace {
@@ -68,7 +69,8 @@ void receiveChunk(CoopLobbyState& s, const game::coop::ProfileChunk& chunk, Coop
   }
 }
 
-void receiveOne(CoopLobbyState& s, const game::coop::Message& message, CoopGuestLobby* guest) {
+void receiveOne(CoopLobbyState& s, const game::coop::Message& message, game::coop::PlayerId from,
+                CoopGuestLobby* guest) {
   if (const auto* ready = std::get_if<game::coop::Ready>(&message);
       ready != nullptr && guest != nullptr) {
     guest->ready = ready->ready && guest->saveText.has_value();
@@ -80,6 +82,8 @@ void receiveOne(CoopLobbyState& s, const game::coop::Message& message, CoopGuest
   } else if (const auto* lobby = std::get_if<game::coop::Lobby>(&message);
              lobby != nullptr && guest == nullptr) {
     s.guest.lobby = *lobby;
+  } else {
+    s.species.receive(from, message);
   }
 }
 
@@ -108,10 +112,11 @@ void completeRemoteStart(CoopLobbyState& s) {
   s.connection.phase().markRoomPlaying();
 }
 
-// `guest` is the host's lobby state of the guest at the other end; none on a guest.
-void receiveFrom(CoopLobbyState& s, game::coop::CoopLink& link, CoopGuestLobby* guest) {
+// `guest` is the host's lobby state of the guest `from` at the other end; none on a guest.
+void receiveFrom(CoopLobbyState& s, game::coop::CoopLink& link, game::coop::PlayerId from,
+                 CoopGuestLobby* guest) {
   while (auto message = link.receive()) {
-    receiveOne(s, *message, guest);
+    receiveOne(s, *message, from, guest);
   }
   if (guest == nullptr) {
     completeRemoteStart(s);
@@ -124,13 +129,13 @@ void receiveLobbyMessages(CoopLobbyState& s) {
   if (s.isHost) {
     for (const CoopConnection::Guest& guest : s.connection.seating().guests()) {
       if (!s.connection.handover().linkInPlay(guest.generation)) {
-        receiveFrom(s, *guest.link, &s.guests[guest.id]);
+        receiveFrom(s, *guest.link, guest.id, &s.guests[guest.id]);
       }
     }
     return;
   }
   if (s.connection.link() != nullptr && !s.connection.handover().linkInPlay()) {
-    receiveFrom(s, *s.connection.link(), nullptr);
+    receiveFrom(s, *s.connection.link(), game::coop::HostPlayerId, nullptr);
   }
 }
 
@@ -138,6 +143,12 @@ core::Result<void> sendGuestSave(CoopLobbyState& s, std::string_view saveText) {
   game::coop::CoopLink* link = s.connection.link();
   if (link == nullptr) {
     return core::fail("the guest is not in a room");
+  }
+  // Its partner's species goes first: the host's start knows of it once the guest is ready.
+  if (const auto own = extractCoopGuestPartnerProfile(saveText); own) {
+    CoopLobbySpecies species{s};
+    species.bring(own->species, true);
+    species.flush();
   }
   const std::uint32_t transferId = nextTransferId(s);
   if (auto sent =

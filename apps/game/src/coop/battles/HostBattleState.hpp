@@ -16,6 +16,15 @@
 
 namespace dwe::app {
 
+// The players whose partner is a species some player here lacks (docs/architecture/multiplayer.md,
+// "Installed species"): each fights on its own game, by the ids of the battles' links.
+struct BattlesApart {
+  std::vector<game::coop::PlayerId> players;
+  // Where every other player stands, and whether it fights.
+  std::vector<game::coop::MapPresence> others;
+  net::Millis now{0};
+};
+
 // What HostBattles keeps between ticks, and the steps of its tick (HostBattles.cpp, HostDuels.cpp).
 struct HostBattleState {
   std::vector<CoopBattlePeer> peers;
@@ -25,6 +34,9 @@ struct HostBattleState {
   std::uint32_t frames = 0;
   game::coop::NpcEngagements* engagements = nullptr;
   std::optional<game::battle::CoopLevel> sessionLevel;
+  BattlesApart apart;
+  // The wild enemies those players fight on this game's map.
+  game::coop::NpcEngagements apartFights;
   // The enemies of the battle this game runs for the others.
   std::vector<std::int16_t> runningEnemies;
   // Where it tells the end of one (CoopEnemiesRanHere).

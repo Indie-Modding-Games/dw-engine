@@ -26,12 +26,12 @@ protocols:
     header: CoopMessages
     describe: cooperative
     firstKind: "0x60"
-    lastKind: "0xD5"
+    lastKind: "0xD8"
     doc: >
       Co-op play between a host and up to three guests (docs/architecture/multiplayer.md). Kinds below 0x60
       belong to versus (0x10-0x14) and the lockstep (0x40, 0x41); a kind in this range that names no message is
       another version's and is ignored.
-    version: 27
+    version: 28
     history: >
       3: co-op battles (#363). 4: the owner's player states, the host's corrections and the roster (#353, #354,
       #355). 5: the shared world's interactions (#357). 6: both partners fight together (#351, #361). 7: rooms of up
@@ -45,7 +45,7 @@ protocols:
       21: teleport counts in the entity and player states (#439). 22: the species catalog's hash in the hello.
       23: a fighter's equipped moves carry the fourth technique's place. 24: the plate's stance delay's seconds. 25: a player's name told after the hello (#499).
       26: the host's game options in the lobby. 27: the figures of a map and who
-      rides them.
+      rides them. 28: the species in play, so that players with different installed species can play.
 
     constants:
       - TeleportWrap: std::uint8_t 32
@@ -127,6 +127,9 @@ protocols:
         doc: A map id longer than this is damaged.
       - MaxLeadMinutes: std::int32_t 60*24*7
         doc: A lead or a wait of more than a few days is damaged.
+      - MaxSpeciesLevel: std::int32_t 15
+      - MaxSpeciesGaps: std::size_t 16
+        doc: Every partner missing in each of the other games, and a few wild ones.
 
     aliases:
       - PlayerId: u8
@@ -150,7 +153,7 @@ protocols:
         values: [GuestSave, HostSave]
       - enum: BattleRefusal
         doc: Why the host did not run the battle the guest asked for.
-        values: [Busy, NotHere, Failed, PartnerDying]
+        values: [Busy, NotHere, Failed, PartnerDying, Apart]
         notes:
           Busy: >
             Another battle runs in the world (the guest watches that one instead), or the guest's wild enemies are
@@ -160,6 +163,9 @@ protocols:
             The host's game could not start it (a screen, a scene or a script holds it, or the start failed): the
             guest's game runs it solo.
           PartnerDying: "A partner on the host's map dies or waits to be reborn: no battle starts until it is back."
+          Apart: >
+            A partner of the battle is of a species that not every game of the session has alike (SpeciesGaps): the
+            guest's game runs it solo.
       - enum: BattlePhase
         doc: What the battle screen shows, as the original's battle steps it.
         values: [Intro, Fight, Victory, End, Closing]
@@ -217,7 +223,7 @@ protocols:
         doc: "Asked: waiting for the answer. Fighting: the duel's battle runs on the host."
         values: [Asked, Fighting]
       - enum: DuelOutcome
-        values: [Won, Draw, Refused, Expired, Cancelled, Left, Failed, Apart, Battling, Busy, Asleep, Reborn]
+        values: [Won, Draw, Refused, Expired, Cancelled, Left, Failed, Apart, Battling, Busy, Asleep, Reborn, Species]
         notes:
           Won: "`by` won (a knockout, the other's Run, the clock, or the other left)."
           Expired: The challenge got no answer in DuelAskSeconds.
@@ -226,6 +232,7 @@ protocols:
           Apart: >
             Why `by` cannot duel now: not on the same map as the other (the host's), in a battle, busy (a menu, a
             dialog, a scene, a training course), its partner asleep, its partner dying or being reborn.
+          Species: "`by`'s partner is of a species that not every game of the session has alike (SpeciesGaps)."
       - enum: LeaveReason
         values: [Quit, Disconnected, SessionEnded]
       - enum: SeatState
@@ -274,8 +281,8 @@ protocols:
             A guest coming back to a room it dropped from: the seat key the host's welcome gave it there (0 for a new
             player). The host gives it its seat and player id back.
           catalogHash: >
-            The hash of the guest's species catalog (assets::hashSpeciesFiles): a host whose own differs refuses it
-            with ContentMismatch. Empty from an older guest, which is not compared.
+            Empty since 28 (it was the hash of every installed species): the species in play are compared one by one
+            (SpeciesBrought).
 
       - struct: Welcome
         samples:
@@ -901,6 +908,53 @@ protocols:
           player: PlayerId init=GuestPlayerId player
           name: text nonempty len=MaxRosterText
 
+      - struct: SpeciesBrought
+        kind: "0xD6"
+        doc: >
+          The species of a player's partner now, or a wild one on the host's map: a guest tells the host its own (the
+          host takes it as the link's player's), and the host tells each guest its own, the other guests' and the wild
+          ones (reliable).
+        fields:
+          player: PlayerId init=GuestPlayerId player
+          species: text nonempty len=MaxRosterText
+          name: text len=MaxRosterText
+          print: text len=MaxRosterText
+          level: i32 min=0 max=MaxSpeciesLevel
+          wild: bool
+        notes:
+          name: An installed species' English name, for the messages about it.
+          print: "The hash of an installed species (net::ContentPrints), empty for one of the game's own."
+          level: Its stage, for the species that stands for it where it is missing.
+
+      - struct: SpeciesAnswer
+        kind: "0xD7"
+        doc: >
+          A guest does not have a species it was told of (SpeciesBrought) as its owner has it: it is missing there, or
+          it is another version (reliable).
+        fields:
+          species: text nonempty len=MaxRosterText
+          print: text nonempty len=MaxRosterText
+          differs: bool
+
+      - struct: SpeciesGap
+        doc: Player `lacking` has no `species`, which is player `owner`'s partner's, or another version of it.
+        fields:
+          owner: PlayerId init=HostPlayerId player
+          lacking: PlayerId init=HostPlayerId player
+          species: text nonempty len=MaxRosterText
+          differs: bool
+          wild: bool
+        notes:
+          wild: "It lives on the host's map: it is nobody's partner."
+
+      - struct: SpeciesGaps
+        kind: "0xD8"
+        doc: >
+          Every species in play that some game of the session has not as its owner has it, whenever that changes
+          (reliable). The partners in it fight apart from the others'.
+        fields:
+          gaps: list<SpeciesGap> items=MaxSpeciesGaps
+
       - struct: WorldAsk
         kind: "0x90"
         doc: >
@@ -1330,6 +1384,7 @@ protocols:
       trades: [TradeAsk, TradeAnswer, TradeOffer, TradeConfirm, TradeCancel, TradeState, TradePrepare, TradeCommit,
         TradeRevert, TradeReply, TradeClosed]
       duels: [DuelAsk, DuelAnswer, DuelCancel, DuelState, DuelClosed]
+      species: [SpeciesBrought, SpeciesAnswer, SpeciesGaps]
     messages: [Hello, Welcome, Ready, JoinState, Commands, Snapshot, ViewState, Leave, ProfileChunk, BattleAsk,
       BattleBegin, BattleRefused, BattleFrame, BattleAction, BattleEnd, PlayerState, PlayerCorrection, Roster,
       WorldAsk, WorldChange, WorldSync, GroundItems, ItemClaim, ClaimAnswer, BattleOffer, Lobby, SyncWatch,
@@ -1337,7 +1392,7 @@ protocols:
       TradeCommit, TradeRevert, TradeReply, TradeClosed, WorldClock, TrainingStatus, PartnerForm, EventStatus,
       PoopPiles, PileAsk, PileAnswer, TrainingAsk, TrainingAnswer, TrainingReport, TrainingTable, DuelAsk,
       DuelAnswer, DuelCancel, DuelState, DuelClosed, MapPlayers, MapEdits, LeadNpcs, NpcsGone, GroundTaken,
-      LeadBattle, TravelAsk, PlayerName]
+      LeadBattle, TravelAsk, PlayerName, SpeciesBrought, SpeciesAnswer, SpeciesGaps]
 
   - protocol: versus
     namespace: dwe::game::versus
@@ -1348,8 +1403,10 @@ protocols:
     doc: >
       A versus series between two machines (docs/architecture/versus.md): the handshake, the lineups and each
       battle's end; the battles themselves run in lockstep (0x40, 0x41).
-    version: 3
-    history: The version of these messages and of the lockstep's; two machines talk only with the same one.
+    version: 4
+    history: >
+      The version of these messages and of the lockstep's; two machines talk only with the same one. 4: each
+      fighter's species print, so that two players with different installed species can play.
 
     constants:
       - DefaultInputDelay: std::uint32_t 3
@@ -1362,7 +1419,10 @@ protocols:
     enums:
       - enum: LeaveReason
         doc: Why a machine refuses the other or leaves.
-        values: [Quit, ProtocolMismatch, VersionMismatch, ContentMismatch, BadLineup, Desync]
+        values: [Quit, ProtocolMismatch, VersionMismatch, ContentMismatch, BadLineup, Desync, SpeciesMissing, SpeciesDiffers]
+        notes:
+          SpeciesMissing: The sender does not have a species of the other side's lineup installed.
+          SpeciesDiffers: The sender has another version of a species of the other side's lineup.
 
     structs:
       - struct: VersusFighter
@@ -1382,6 +1442,11 @@ protocols:
           brains: i32
           discipline: i32
           techniques: array<optional<text>,3>
+          speciesName: text
+          speciesPrint: text
+        notes:
+          speciesName: An installed species' English name, for the messages about it.
+          speciesPrint: "The hash of an installed species (net::ContentPrints), empty for one of the game's own."
 
       - struct: Identity
         doc: >
@@ -1438,8 +1503,14 @@ protocols:
 
       - struct: Leave
         kind: "0x14"
+        trim: true
         fields:
           reason: LeaveReason
+          speciesName: text since=4
+        samples:
+          speciesName: std::string{"Species"}
+        notes:
+          speciesName: The species a SpeciesMissing or a SpeciesDiffers is about.
 
     messages: [Hello, Welcome, Lineup, RoundOver, Leave]
 

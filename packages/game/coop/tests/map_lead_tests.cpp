@@ -4,6 +4,7 @@
 #include <doctest/doctest.h>
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 
@@ -73,6 +74,8 @@ TEST_CASE("a wild enemy fought by one guest is not fought by another until that 
   CHECK_FALSE(engagements.taken(1, "gias01", std::array<std::int16_t, 1>{5}));
   CHECK_FALSE(engagements.taken(2, "gias01", std::array<std::int16_t, 1>{6}));
   CHECK_FALSE(engagements.taken(2, "gias02", std::array<std::int16_t, 1>{5}));
+  CHECK(engagements.slotsOn("gias01") == std::vector<std::size_t>{4, 5});
+  CHECK(engagements.slotsOn("gias02").empty());
 
   // Not fighting yet: kept within the grace, then the battle is over once seen and stopped.
   engagements.update(std::array{MapPresence{.id = 1, .mapId = "gias01"}}, ms(0));

@@ -42,6 +42,12 @@ std::string failureKey(LinkFailure failure) {
     return "versus.error.content";
   case LinkFailure::BadLineup:
     return "versus.error.lineup";
+  case LinkFailure::SpeciesMissingHere:
+    return "versus.error.species_missing_here";
+  case LinkFailure::SpeciesMissingThere:
+    return "versus.error.species_missing_there";
+  case LinkFailure::SpeciesDiffers:
+    return "versus.error.species_differs";
   case LinkFailure::Desync:
     return "versus.error.desync";
   case LinkFailure::Damaged:
@@ -160,8 +166,11 @@ void tick(VersusFlowState& s, net::Millis now) {
   // Once the series is decided the other player may leave while this one still shows its end.
   if (link.phase() == LinkPhase::Failed && !link.series().finished()) {
     if (s.view != View::Error && s.view != View::Result) {
-      core::logWarning("versus: the series ended: {}", failureKey(link.failure()));
+      core::logWarning("versus: the series ended: {} {}", failureKey(link.failure()),
+                       link.failedSpecies());
+      const std::string species = link.failedSpecies();
       fail(s, failureKey(link.failure()));
+      s.error.species = species;
     }
     return;
   }

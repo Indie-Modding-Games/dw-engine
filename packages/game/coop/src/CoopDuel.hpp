@@ -23,7 +23,7 @@ namespace dwe::game::coop {
 inline constexpr std::uint64_t DuelAskTicks = std::uint64_t{DuelAskSeconds} * 60;
 
 // Why a player cannot duel now, besides standing elsewhere.
-enum class DuelBlock : std::uint8_t { None, Battling, Busy, Asleep, Reborn };
+enum class DuelBlock : std::uint8_t { None, Battling, Busy, Asleep, Reborn, Species };
 
 // What the broker knows of a player of the session: the map it stands on (empty between maps) and
 // what keeps it from a duel.

@@ -63,6 +63,7 @@ played and saved.
 - `MusicPlayer.hpp`: the original's music on the game's audio, its fonts loaded as songs first play.
 - `NewGameInterview.hpp`: the new game's interview as data: questions, trait points and the grid that picks the first partner.
 - `NewGamePlus.hpp`: what a New Game+ keeps from a cleared playthrough.
+- `OnlineContent.hpp`: what two machines compare before they play together, and the stand-in for a species one lacks.
 - `PackYaml.hpp`: reads and parses one YAML asset of the mounted packs.
 - `PartnerItemUse.hpp`: giving the partner an item of the bag in the field.
 - `PartnerMoves.hpp`: the partner's moves, as the original keeps them: the learned ones by move id.

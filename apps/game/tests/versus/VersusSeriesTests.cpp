@@ -1,7 +1,12 @@
 // An online versus series end to end: from the menus to the result, a wrong code and a player who
 // leaves.
 
+#include <ContentPrints.hpp>
+
 #include <doctest/doctest.h>
+
+#include <string>
+#include <vector>
 
 #include "VersusFlowSupport.hpp"
 
@@ -134,4 +139,41 @@ TEST_CASE("a player who leaves a battle ends the series for the other one") {
   CHECK(guest.flow->room()->phase() == RoomPhase::Closed);
   CHECK(host.flow->room()->phase() == RoomPhase::Closed);
   CHECK(host.flow->room()->closeReason() == "versus.error.left");
+}
+
+TEST_CASE("a lineup with a species that the other game lacks stops the series and names it") {
+  const TestPacks packs;
+  LoopbackNetwork network{{.latency = Millis{20}}, 5};
+  const auto three = [](const std::string& species) {
+    return std::vector{registered("a", species, 300, 90), registered("b", species, 150, 40),
+                       registered("c", species, 600, 70)};
+  };
+  const dwe::net::ContentPrints installed{
+      {"first_kind", {.print = "p", .name = "First", .level = 3}}};
+  VersusPlayer host{packs, network, 0, three("first_kind"), nullptr, installed};
+  VersusPlayer guest{packs, network, 1, three("second_kind")};
+  connect(network, host, guest);
+  pickLineup(host, {0, 1, 2});
+  pickLineup(guest, {0, 1, 2});
+  playTo(network, host, guest, View::Error, 600);
+  REQUIRE(host.flow->view() == View::Error);
+  REQUIRE(guest.flow->view() == View::Error);
+  CHECK(text(*host.flow, "versus.error_key") == "versus.error.species_missing_there");
+  CHECK(text(*guest.flow, "versus.error_key") == "versus.error.species_missing_here");
+  CHECK(text(*host.flow, "versus.error_species") == "First");
+  CHECK(text(*guest.flow, "versus.error_species") == "First");
+}
+
+TEST_CASE("two players with other species installed play a series without them") {
+  const TestPacks packs;
+  LoopbackNetwork network{{.latency = Millis{20}}, 5};
+  VersusPlayer host{packs,   network,
+                    0,       hostPartners(),
+                    nullptr, {{"sample:one", {.print = "p", .name = "One", .level = 3}}}};
+  VersusPlayer guest{packs,   network,
+                     1,       guestPartners(),
+                     nullptr, {{"sample:one", {.print = "q", .name = "One", .level = 3}}}};
+  connectAndPlayToMatch(network, host, guest);
+  CHECK(host.flow->view() == View::Match);
+  CHECK(guest.flow->view() == View::Match);
 }

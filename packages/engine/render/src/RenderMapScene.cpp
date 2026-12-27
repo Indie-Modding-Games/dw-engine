@@ -69,6 +69,7 @@ void loadLayers(const assets::VirtualFileSystem& vfs, MapSceneData& scene, asset
     assets::addLayerHours(scene.images, (*layers)->layers);
     scene.images.finished = true;
     scene.layers = std::move(**layers);
+    scene.renewed = scene.layers->renewed;
     if (scene.layers->layers.water) {
       scene.shore = MapWaterShore::takenFrom(*scene.layers);
     }
@@ -107,6 +108,7 @@ core::Result<MapSceneData> loadMapSceneData(const assets::VirtualFileSystem& vfs
                      .layers = std::nullopt,
                      .shore = {}};
   scene.camera = mapCameraDesc(scene.document);
+  scene.renewed = scene.images.replacement && scene.images.replacement->renewed;
   loadLayers(vfs, scene, art);
   scene.lightGround();
   return scene;

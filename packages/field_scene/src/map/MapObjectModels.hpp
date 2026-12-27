@@ -9,6 +9,10 @@
 
 #include "map/MapEntry.hpp"
 
+namespace dwe::render {
+struct MapSceneData;
+} // namespace dwe::render
+
 namespace dwe::app {
 
 struct FieldCore;
@@ -23,8 +27,9 @@ public:
   // (map_collision.c: setImpassableRect).
   void setMapObjectFlag(std::int32_t object, std::int32_t flag);
   void blockCells(assets::CollisionCell from, std::int32_t width, std::int32_t height);
-  // Places the map's 3D objects in the field and loads their models (map.c: loadMap, loadDoors).
-  void placeMapObjects(const assets::MapEntry* entry, const assets::MapDocument& document);
+  // Places the map's 3D objects in the field and loads their models (map.c: loadMap, loadDoors),
+  // the renewed art's on a map drawn with it.
+  void placeMapObjects(const assets::MapEntry* entry, const render::MapSceneData& scene);
   // Draws them (map_object.c: renderDoors).
   void submitMapObjects();
 

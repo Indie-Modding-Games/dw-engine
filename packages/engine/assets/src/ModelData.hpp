@@ -215,6 +215,11 @@ core::Result<ModelData> parseModel(std::span<const std::byte> glb);
 
 // Reads and parses the model with this asset id (for example `digimon/species_a/model`).
 core::Result<ModelData> loadModel(const VirtualFileSystem& vfs, const AssetId& id);
+// Whether the renewed art (MapArtStyle) has its own file for this model.
+[[nodiscard]] bool hasRenewedModel(const VirtualFileSystem& vfs, const AssetId& id);
+// loadModel for a prop or a door of a map: with `renewed`, for a map drawn with the renewed art, it
+// is that art's file; without one, or with one that does not load (logged), the game's.
+core::Result<ModelData> loadMapModel(const VirtualFileSystem& vfs, const AssetId& id, bool renewed);
 // The same by the text of its asset id, which fails when it is not one.
 core::Result<ModelData> loadModelById(const VirtualFileSystem& vfs, std::string_view assetId);
 

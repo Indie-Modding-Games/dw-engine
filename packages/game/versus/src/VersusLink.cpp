@@ -59,25 +59,32 @@ LinkFailure failureOf(LeaveReason reason) {
     return LinkFailure::BadLineup;
   case LeaveReason::Desync:
     return LinkFailure::Desync;
+  case LeaveReason::SpeciesMissing:
+    return LinkFailure::SpeciesMissingThere;
+  case LeaveReason::SpeciesDiffers:
+    return LinkFailure::SpeciesDiffers;
   }
   return LinkFailure::Left;
 }
 
 } // namespace
 
-VersusLink::VersusLink(net::PeerLink& link, Side side, Identity identity, LinkTimeouts timeouts)
-    : VersusHandshake{side, std::move(identity), timeouts}, VersusRounds{link} {}
+VersusLink::VersusLink(net::PeerLink& link, Side side, Identity identity, LinkTimeouts timeouts,
+                       net::ContentPrints species)
+    : VersusHandshake{side, std::move(identity), timeouts}, VersusRounds{link},
+      species_{std::move(species)} {}
 
 VersusLink VersusLink::host(net::PeerLink& link, Identity identity, SeriesSetup setup,
-                            LinkTimeouts timeouts) {
-  VersusLink versus{link, Side::Host, std::move(identity), timeouts};
+                            LinkTimeouts timeouts, net::ContentPrints species) {
+  VersusLink versus{link, Side::Host, std::move(identity), timeouts, std::move(species)};
   versus.agree(setup);
   versus.startSeries(setup.battles);
   return versus;
 }
 
-VersusLink VersusLink::guest(net::PeerLink& link, Identity identity, LinkTimeouts timeouts) {
-  VersusLink versus{link, Side::Guest, std::move(identity), timeouts};
+VersusLink VersusLink::guest(net::PeerLink& link, Identity identity, LinkTimeouts timeouts,
+                             net::ContentPrints species) {
+  VersusLink versus{link, Side::Guest, std::move(identity), timeouts, std::move(species)};
   versus.send(Hello{.identity = versus.identity()});
   return versus;
 }
@@ -173,21 +180,37 @@ void VersusLink::handle(const Message& message) {
       enter(LinkPhase::Lineups);
     }
   } else if (const auto* lineup = std::get_if<Lineup>(&message)) {
-    auto& theirs = lineups_.at(indexOf(otherOf(side())));
-    if (phase() != LinkPhase::Lineups || theirs) {
-      return;
-    }
-    if (static_cast<std::int32_t>(lineup->fighters.size()) != setup()->battles) {
-      fail(LinkFailure::BadLineup, LeaveReason::BadLineup);
-      return;
-    }
-    theirs = lineup->fighters;
-    beginPlayingIfReady();
+    takeLineup(*lineup);
   } else if (const auto* over = std::get_if<RoundOver>(&message)) {
     heardResult(*over);
   } else if (const auto* left = std::get_if<Leave>(&message)) {
-    fail(failureOf(left->reason));
+    fail(failureOf(left->reason), std::nullopt, left->speciesName);
   }
+}
+
+void VersusLink::takeLineup(const Lineup& lineup) {
+  auto& theirs = lineups_.at(indexOf(otherOf(side())));
+  if (phase() != LinkPhase::Lineups || theirs) {
+    return;
+  }
+  if (static_cast<std::int32_t>(lineup.fighters.size()) != setup()->battles) {
+    fail(LinkFailure::BadLineup, LeaveReason::BadLineup);
+    return;
+  }
+  for (const VersusFighter& fighter : lineup.fighters) {
+    switch (net::checkPrint(species_, fighter.species, fighter.speciesPrint)) {
+    case net::PrintCheck::Same:
+      break;
+    case net::PrintCheck::Missing:
+      fail(LinkFailure::SpeciesMissingHere, LeaveReason::SpeciesMissing, fighter.speciesName);
+      return;
+    case net::PrintCheck::Differs:
+      fail(LinkFailure::SpeciesDiffers, LeaveReason::SpeciesDiffers, fighter.speciesName);
+      return;
+    }
+  }
+  theirs = lineup.fighters;
+  beginPlayingIfReady();
 }
 
 bool VersusLink::greet(const Identity& other) {

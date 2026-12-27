@@ -6,6 +6,7 @@ signaling client. It depends on `core`, libdatachannel (WebRTC and WebSocket, wi
 ## Public files
 
 - `ChannelPeerLink.hpp`: a peer link over one datagram link, for tests and local play
+- `ContentPrints.hpp`: what content each machine has (each installed species), by id, with its hash and name
 - `NetDatagram.hpp`: bytes, the clock and the datagram link every transport implements
 - `NetLockstep.hpp`: two machines playing the same ticks from each other's inputs, with desync checks
 - `NetLoopback.hpp`: two peers in one process joined by a simulated bad network

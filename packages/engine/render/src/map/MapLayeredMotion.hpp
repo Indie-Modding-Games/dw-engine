@@ -5,6 +5,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <span>
 
 namespace dwe::render {
 
@@ -57,6 +58,8 @@ struct EveningLamp {
   float lit = 0.0F;
 };
 EveningLamp eveningLamp(const assets::MapLampLight& light, float level, float strength);
+// Whether a piece stands where the lamps' pictures, taken without it, hold what is behind.
+bool foreignToLamps(const assets::MapPiece& piece, std::span<const assets::MapLampLight> lights);
 
 // How much of a plane's opacity is there, and how far it has drifted.
 float breathOf(const assets::MapPlane& plane, double seconds);

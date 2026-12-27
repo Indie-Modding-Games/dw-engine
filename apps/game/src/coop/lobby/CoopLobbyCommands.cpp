@@ -4,6 +4,7 @@
 #include <string_view>
 
 #include "coop/lobby/CoopLobbyEvents.hpp"
+#include "coop/lobby/CoopLobbySpecies.hpp"
 
 namespace dwe::app {
 namespace {
@@ -41,6 +42,7 @@ void CoopLobbyCommands::open() {
   guest.lobby.reset();
   s.guests.clear();
   s.lobbySent.clear();
+  s.warnedOf.clear();
   s.localError.clear();
   publishLobby(s);
 }
@@ -53,6 +55,8 @@ void CoopLobbyCommands::host(bool listed) {
   s.remoteReady = false;
   s.guests.clear();
   s.lobbySent.clear();
+  s.species.open(game::coop::HostPlayerId);
+  s.warnedOf.clear();
   s.localError.clear();
   s.selectingHostStart = false;
   // The rooms screens send whether the room is public (listed); a plain coop_host is private.
@@ -113,6 +117,10 @@ void CoopLobbyCommands::pickRoam(std::string_view name) {
 void CoopLobbyCommands::start() {
   CoopLobbyState& s = *s_;
   if (s.isHost && s.connection.connected() && lobbyGuestsReady(s)) {
+    if (CoopLobbySpecies species{s}; species.startMustWarn()) {
+      species.warned();
+      return;
+    }
     s.events->publish(CoopHostStartAsked{});
     s.selectingHostStart = true;
   }

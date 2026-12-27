@@ -18,6 +18,7 @@ sync diagnostics. Read [multiplayer](https://docs.project-folder.com/architectur
 - `CoopPendingAsk.hpp`: a player's trade or duel ask until the host takes it
 - `CoopPlayerRegistry.hpp`: where each player stands, quantized as on the wire
 - `CoopProfileTransfer.hpp`: the chunks of a save profile sent to the host
+- `CoopSpecies.hpp`: the species in play that some game of the session lacks, and who is told
 - `CoopSyncDivergences.hpp`: the players a guest holds away from the host's authority
 - `CoopSyncWatch.hpp`: the sync diagnostics of a stream (lost, late, divergent)
 - `CoopTrade.hpp`: item trades, the host's `TradeBroker` and each player's side

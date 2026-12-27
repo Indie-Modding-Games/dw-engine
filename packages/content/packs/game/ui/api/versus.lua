@@ -198,9 +198,14 @@ function versus.score()
   }
 end
 
--- Why the versus stopped: key (its text key) and detail (the error's own words, not translated).
+-- Why the versus stopped: key (its text key), detail (the error's own words, not translated) and
+-- species (the name of the installed species it is about, or empty).
 function versus.error()
-  return { key = text("versus.error_key"), detail = text("versus.error_detail") }
+  return {
+    key = text("versus.error_key"),
+    detail = text("versus.error_detail"),
+    species = text("versus.error_species"),
+  }
 end
 
 -- The steps the versus takes, as the game's navigation names them; "finisher" calls the

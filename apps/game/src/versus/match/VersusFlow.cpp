@@ -120,8 +120,7 @@ void fail(VersusFlowState& s, std::string key, std::string detail) {
   if (!detail.empty()) {
     core::logWarning("versus: {}", detail);
   }
-  s.errorKey = std::move(key);
-  s.errorDetail = std::move(detail);
+  s.error = {.key = std::move(key), .detail = std::move(detail), .species = {}};
   s.view = View::Error;
   s.menu.cursor = 0;
 }
@@ -137,8 +136,10 @@ void startHosting(VersusFlowState& s) {
                                         .inputDelay = game::versus::DefaultInputDelay,
                                         .boostedMoves =
                                             s.desc.boostedMoves && s.desc.boostedMoves()};
-  s.series.emplace(*s.desc.battles, game::versus::VersusLink::host(*s.link, s.desc.identity, setup),
-                   Placement);
+  s.series.emplace(
+      *s.desc.battles,
+      game::versus::VersusLink::host(*s.link, s.desc.identity, setup, {}, s.desc.species),
+      Placement);
   core::logInfo("versus: hosting a series of {} on arena {}", setup.battles, setup.arena);
   s.view = View::Hosting;
 }
@@ -153,7 +154,8 @@ void startJoining(VersusFlowState& s) {
       .hosting = false, .listed = false, .code = *code, .server = {}, .open = {}});
   s.link = s.desc.join(*code);
   s.room->observe(*s.link);
-  s.series.emplace(*s.desc.battles, game::versus::VersusLink::guest(*s.link, s.desc.identity),
+  s.series.emplace(*s.desc.battles,
+                   game::versus::VersusLink::guest(*s.link, s.desc.identity, {}, s.desc.species),
                    Placement);
   core::logInfo("versus: joining room {}", *code);
   s.view = View::Joining;
@@ -181,7 +183,8 @@ void pickPartner(VersusFlowState& s) {
   }
   std::vector<game::versus::VersusFighter> lineup;
   for (const std::int32_t pick : s.menu.picks) {
-    lineup.push_back(session::versusFighterOf(partners.at(static_cast<std::size_t>(pick))));
+    lineup.push_back(
+        session::versusFighterOf(partners.at(static_cast<std::size_t>(pick)), s.desc.species));
   }
   // The guest's partners are checked by the host's battles too: one this content cannot build
   // ends the series for both (BadLineup) as the first battle starts.

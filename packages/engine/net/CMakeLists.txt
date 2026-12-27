@@ -19,6 +19,7 @@ dwe_add_module(net
     LAYER base
     SOURCES
         src/ChannelPeerLink.cpp
+        src/ContentPrints.cpp
         src/NetLockstep.cpp
         src/lockstep/LockstepChecksums.cpp
         src/lockstep/LockstepInputs.cpp

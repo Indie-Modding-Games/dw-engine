@@ -3,7 +3,6 @@
 #include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
-#include <lodepng.h>
 
 #include <cstddef>
 #include <cstdint>
@@ -13,6 +12,7 @@
 #include <vector>
 
 #include "AssetsTestValues.hpp"
+#include "PalettePng.hpp"
 
 using dwe::assets::MapImages;
 using dwe::assets::MapOrder;
@@ -68,25 +68,8 @@ std::uint8_t redOf(const MapSpriteSheet& sheet, std::size_t spriteIndex) {
 // An 8-bit palette PNG of one index, with a palette of `colors` entries whose red is the entry.
 std::vector<std::byte> mapPalettePng(unsigned width, unsigned height, unsigned char index,
                                      unsigned colors) {
-  lodepng::State state;
-  for (unsigned entry = 0; entry < colors; ++entry) {
-    const auto value = static_cast<unsigned char>(entry);
-    REQUIRE(lodepng_palette_add(&state.info_png.color, value, 0, 0, 255) == 0);
-    REQUIRE(lodepng_palette_add(&state.info_raw, value, 0, 0, 255) == 0);
-  }
-  state.info_png.color.colortype = LCT_PALETTE;
-  state.info_png.color.bitdepth = 8;
-  state.info_raw.colortype = LCT_PALETTE;
-  state.info_raw.bitdepth = 8;
-  state.encoder.auto_convert = 0;
-  std::vector<unsigned char> png;
-  REQUIRE(lodepng::encode(png, std::vector<unsigned char>(std::size_t{width} * height, index),
-                          width, height, state) == 0);
-  std::vector<std::byte> bytes(png.size());
-  for (std::size_t at = 0; at < png.size(); ++at) {
-    bytes[at] = std::byte{png[at]};
-  }
-  return bytes;
+  return dwe::assets::testing::flatPalettePng(width, height, index,
+                                              dwe::assets::testing::redsByEntry(colors));
 }
 
 constexpr std::string_view MapImagesPageMeta =

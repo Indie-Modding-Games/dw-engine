@@ -26,6 +26,8 @@ std::optional<DuelOutcome> duelOutcomeOf(DuelBlock block) {
     return DuelOutcome::Asleep;
   case DuelBlock::Reborn:
     return DuelOutcome::Reborn;
+  case DuelBlock::Species:
+    return DuelOutcome::Species;
   }
   return DuelOutcome::Busy;
 }

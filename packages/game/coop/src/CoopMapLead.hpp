@@ -57,6 +57,8 @@ public:
   void update(std::span<const MapPresence> guests, net::Millis now);
   void leave(PlayerId id);
   [[nodiscard]] std::size_t size() const { return engagements_.size(); }
+  // The enemies the players fight on their own on `mapId`.
+  [[nodiscard]] std::vector<std::size_t> slotsOn(std::string_view mapId) const;
 
 private:
   struct Engagement {

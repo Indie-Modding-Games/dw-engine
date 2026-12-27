@@ -21,6 +21,9 @@ TEST_CASE("a player's own game judges what keeps it from a duel, battle first") 
   CHECK(dwe::app::duelOutcomeOf(coop::DuelBlock::Asleep) == coop::DuelOutcome::Asleep);
   CHECK(dwe::app::duelOutcomeOf(coop::DuelBlock::Reborn) == coop::DuelOutcome::Reborn);
   CHECK(dwe::app::duelOutcomeOf(coop::DuelBlock::Busy) == coop::DuelOutcome::Busy);
+  // A species that another game lacks is no matter of waiting: it is told before the rest.
+  CHECK(dwe::app::duelBlockOf({.apart = true, .battling = true}) == coop::DuelBlock::Species);
+  CHECK(dwe::app::duelOutcomeOf(coop::DuelBlock::Species) == coop::DuelOutcome::Species);
 }
 
 TEST_CASE("a closed duel's notice names the outcome, about this player or the other") {
@@ -35,6 +38,8 @@ TEST_CASE("a closed duel's notice names the outcome, about this player or the ot
   CHECK(duelNoticeKey(coop::DuelOutcome::Failed, true, false) == "coop_duel.notice.failed");
   CHECK(duelNoticeKey(coop::DuelOutcome::Asleep, false, false) == "coop_duel.notice.asleep");
   CHECK(duelNoticeKey(coop::DuelOutcome::Reborn, true, false) == "coop_duel.notice.reborn_self");
+  CHECK(duelNoticeKey(coop::DuelOutcome::Species, false, false) == "coop_duel.notice.species");
+  CHECK(duelNoticeKey(coop::DuelOutcome::Species, true, false) == "coop_duel.notice.species_self");
 }
 
 TEST_CASE("a challenge counts its fifteen seconds down to zero") {

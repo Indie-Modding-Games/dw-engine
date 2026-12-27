@@ -255,7 +255,7 @@ bool CoopConnection::host(bool listed) {
   }
   auto link = std::make_unique<game::coop::CoopLink>(
       game::coop::CoopLink::host(*peer, s.desc.identity, s.player.name, game::coop::LinkTimeouts{},
-                                 game::coop::GuestPlayerId, s.desc.catalogHash));
+                                 game::coop::GuestPlayerId));
   addHostSeat(s, {.peer = std::move(peer), .link = std::move(link), .generation = 0},
               hostSeatCount(s) > 2);
   s.view = View::Hosting;
@@ -294,9 +294,8 @@ bool joinRoom(CoopConnectionState& s, std::string_view code) {
   const std::uint64_t rejoinKey =
       ticket && ticket->code == *normalized ? ticket->key : std::uint64_t{0};
   s.player.returning = rejoinKey != 0;
-  s.link = std::make_unique<game::coop::CoopLink>(
-      game::coop::CoopLink::guest(*s.peer, s.desc.identity, s.player.name,
-                                  game::coop::LinkTimeouts{}, rejoinKey, s.desc.catalogHash));
+  s.link = std::make_unique<game::coop::CoopLink>(game::coop::CoopLink::guest(
+      *s.peer, s.desc.identity, s.player.name, game::coop::LinkTimeouts{}, rejoinKey));
   ++s.generation;
   s.view = CoopConnectionView::Joining;
   return true;

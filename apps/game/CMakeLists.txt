@@ -92,6 +92,7 @@ dwe_add_app_core(game_core
         src/coop/lobby/CoopLobbyGuest.cpp
         src/coop/lobby/CoopLobbyHost.cpp
         src/coop/lobby/CoopLobbyRoom.cpp
+        src/coop/lobby/CoopLobbySpecies.cpp
         src/coop/lobby/CoopScreen.cpp
         src/coop/bridge/CoopGameplayBridge.cpp
         src/coop/bridge/CoopHostView.cpp
@@ -236,6 +237,7 @@ dwe_add_app_core(game_core
         src/net/CoopLink.cpp
         src/net/CoopNames.cpp
         src/net/CoopRooms.cpp
+        src/net/CoopSpeciesSync.cpp
         src/net/CoopRoomCommands.cpp
         src/net/CoopPeerSync.cpp
         src/net/CoopPlaySync.cpp

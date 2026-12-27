@@ -44,8 +44,9 @@ local Errors = set_of(
 )
 
 -- The notices of a step the game did not take (online.notice), with their own text.
-local Notices =
-  set_of("room_gone room_full mode_unavailable bad_code not_ready sample_start name_empty")
+local Notices = set_of(
+  "room_gone room_full mode_unavailable bad_code not_ready sample_start name_empty species_gap"
+)
 
 -- The text key of an error code ("" for none).
 function online.error_key(code)
@@ -304,7 +305,9 @@ end
 -- coop_difficulty_key (off, standard or hard: how the host's battles scale their enemies, its
 -- coop_difficulty option; empty and nil until the host's lobby tells it), coop_roam and
 -- coop_roam_key (together or free: where the players may go; the host sets it with
--- online.set_coop_roam before its game starts) and members, each {name,
+-- online.set_coop_roam before its game starts), species (the names of the installed species in play
+-- that some player lacks or has another version of), start_key (the start button's text) and
+-- start_anyway (the host was told of those species: its next start plays) and members, each {name,
 -- host, ready, local, arriving}: a room seats up to four (capacity), and an arriving member holds
 -- its seat while its connection is still being set up. A member with no name
 -- of its own is named by its place: you, the host or the guest by number.
@@ -328,6 +331,8 @@ function online.room()
   local error = text("online.current.error")
   local coop_difficulty = text("online.current.coop_difficulty")
   local coop_roam = text("online.current.coop_roam")
+  local species = text("online.current.species")
+  local start_anyway = flag("online.current.start_anyway")
   return {
     code = text("online.current.code"),
     name = room_title(text("online.current.name"), text("online.current.name_key"), host_name),
@@ -352,6 +357,9 @@ function online.room()
       or nil,
     coop_roam = coop_roam,
     coop_roam_key = coop_roam ~= "" and ("pause_menu.coop_roam." .. coop_roam) or nil,
+    species = species,
+    start_anyway = start_anyway,
+    start_key = start_anyway and "online.start_anyway" or "online.start",
     members = members,
   }
 end

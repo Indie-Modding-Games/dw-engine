@@ -85,14 +85,20 @@ float4 lampsLit(float2 place) {
     return smoothstep(moment, moment + LampRise, float4(push.evening));
 }
 
-public float3 withLamps(float3 colour, float2 place) {
+static const float3 Brightness = float3(0.2126, 0.7152, 0.0722);
+
+// What stands where the lamps' pictures hold something else is `foreign`: a lamp changes it by no more than its own
+// brightness, or what is behind would show on it.
+public float3 withLamps(float3 colour, float2 place, bool foreign = false) {
     const float4 lit = lampsLit(place);
+    const float most = foreign ? dot(toLinear(colour), Brightness) : 1.0;
     float3 added = float3(0.0);
     [unroll]
     for (int lamp = 0; lamp < 4; ++lamp) {
         const float change = push.lampChange[lamp] + push.lampEvening[lamp] * lit[lamp];
         if (change != 0.0) {
-            added += change * toLinear(sampleLargest(push.lamps[lamp], SamplerLinearClamp, place).rgb);
+            const float3 light = toLinear(sampleLargest(push.lamps[lamp], SamplerLinearClamp, place).rgb);
+            added += change * light * min(1.0, most / max(dot(light, Brightness), 0.0001));
         }
     }
     return any(added != 0.0) ? saturate(toStored(max(toLinear(colour) + added, 0.0))) : colour;

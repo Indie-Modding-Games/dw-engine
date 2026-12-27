@@ -12,11 +12,13 @@
 #include <variant>
 #include <vector>
 
+#include "core/settings/StyleOptions.hpp"
 #include "core/settings/UserSettings.hpp"
 #include "mode_options.hpp"
 #include "new_game_mode.hpp"
 #include "rule_options.hpp"
 
+using dwe::app::mapArtOf;
 using dwe::app::ModeOptions;
 using dwe::app::NewGameModes;
 using dwe::app::pinnedUiValue;
@@ -150,6 +152,12 @@ TEST_CASE("a co-op guest plays the options that change the game as the host does
   CHECK(guest.storyMapArt({.ui = {.mapArt = "classic"}}) == "retail");
   CHECK(ModeOptions{nullptr, nullptr}.storyMapArt({.ui = {.mapArt = "classic"}}) == "classic");
   CHECK(played.rules.difficulty == "normal");
+}
+
+TEST_CASE("the renewed maps are on until the player asks for the original's") {
+  CHECK(mapArtOf(std::nullopt) == dwe::assets::MapArt::Retail);
+  CHECK(mapArtOf("retail") == dwe::assets::MapArt::Retail);
+  CHECK(mapArtOf("classic") == dwe::assets::MapArt::Classic);
 }
 
 TEST_CASE("a change of a fixed option is refused; any other goes through") {

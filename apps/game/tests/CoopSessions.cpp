@@ -30,17 +30,21 @@ std::uint64_t SessionsGuestSide::seatKey() const {
   return lobby->connection().link()->seatKey();
 }
 
-CoopSessions::CoopSessions() {
+CoopSessions::CoopSessions(net::ContentPrints hostSpecies, net::ContentPrints guestSpecies) {
   auto settings = game::save::loadSaveSettings(packs_.files());
   REQUIRE_MESSAGE(settings.has_value(), errorOf(settings));
   saveSettings_ = settings.value_or(game::save::SaveSettings{});
   ui_ = createUi(&packs_.files(), nullptr);
-  host_.lobby = std::make_unique<CoopScreen>(seats_.hostDesc(), *ui_, host_.events);
+  CoopConnectionDesc host = seats_.hostDesc();
+  host.species = std::move(hostSpecies);
+  host_.lobby = std::make_unique<CoopScreen>(std::move(host), *ui_, host_.events);
   host_.lobby->connection().player().setPlayerName("Mika");
   host_.game = WindowlessGame::started(packs_, nullptr, 7);
   host_.game->standOn("town");
   guest_.events.subscribe<CoopHostWorldArrived>(guest_);
-  guest_.lobby = std::make_unique<CoopScreen>(seats_.guestDesc(), *ui_, guest_.events);
+  CoopConnectionDesc guest = seats_.guestDesc();
+  guest.species = std::move(guestSpecies);
+  guest_.lobby = std::make_unique<CoopScreen>(std::move(guest), *ui_, guest_.events);
   guest_.lobby->connection().player().setPlayerName("Ana");
   guest_.atHome = WindowlessGame::started(packs_, &guest_.home, 11);
   const auto saved = guest_.atHome->session().saves().save(GuestHomeSlot);
@@ -62,9 +66,15 @@ void CoopSessions::run(int ticks, net::Millis step) {
     }
     if (host_.bridge) {
       host_.bridge->poll(seats_.now);
+      for (const auto& message : host_.bridge->drain(game::coop::MessageFeature::Species)) {
+        host_.lobby->species().receive(guest_.id(), message);
+      }
     }
     if (guest_.bridge) {
       guest_.bridge->poll(seats_.now);
+      for (const auto& message : guest_.bridge->drain(game::coop::MessageFeature::Species)) {
+        guest_.lobby->species().receive(game::coop::HostPlayerId, message);
+      }
     }
   }
 }
@@ -80,11 +90,17 @@ bool CoopSessions::runUntil(const std::function<bool()>& done, int limit, net::M
 }
 
 void CoopSessions::start() {
+  gather();
+  host_.lobby->commands().start();
+  play();
+}
+
+void CoopSessions::gather() {
   host_.lobby->commands().host(false);
   REQUIRE(host_.lobby->isHost());
   run(5);
   guest_.lobby->joinCode(host_.lobby->lobby().code());
-  REQUIRE(runUntil([this] { return guest_.lobby->connected(); }, 200));
+  REQUIRE(runUntil([this] { return guest_.lobby->connection().connected(); }, 200));
   guest_.route = seats_.lastJoined;
   guest_.lobby->commands().ready();
   REQUIRE(guest_.lobby->guest().selectingGuestProfile());
@@ -92,7 +108,9 @@ void CoopSessions::start() {
       guest_.lobby->guest().provideGuestSave(guest_.atHome->saveText(), GuestHomeSlot, false);
   REQUIRE_MESSAGE(provided.has_value(), errorOf(provided));
   REQUIRE(runUntil([this] { return host_.lobby->host().guestReady(); }, 200));
-  host_.lobby->commands().start();
+}
+
+void CoopSessions::play() {
   REQUIRE(host_.lobby->host().selectingHostStart());
   const auto sent = host_.lobby->host().sendHostStart(host_.game->saveText());
   REQUIRE_MESSAGE(sent.has_value(), errorOf(sent));
@@ -161,7 +179,7 @@ std::string CoopSessions::dropGuest() {
 
 void CoopSessions::rejoinGuest(std::string_view code) {
   guest_.lobby->joinCode(code);
-  REQUIRE(runUntil([this] { return guest_.lobby->connected(); }, 200));
+  REQUIRE(runUntil([this] { return guest_.lobby->connection().connected(); }, 200));
   guest_.route = seats_.lastJoined;
   REQUIRE(runUntil([this] { return !host_.lobby->host().guestsWaitingForWorld().empty(); }, 400));
   for (const game::coop::PlayerId id : host_.lobby->host().guestsWaitingForWorld()) {

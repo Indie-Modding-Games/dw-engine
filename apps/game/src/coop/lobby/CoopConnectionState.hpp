@@ -1,5 +1,6 @@
 #pragma once
 
+#include <ContentPrints.hpp>
 #include <CoopLink.hpp>
 #include <NetSignal.hpp>
 #include <RoomSession.hpp>
@@ -19,8 +20,8 @@ namespace dwe::app {
 
 struct CoopConnectionDesc {
   game::coop::Identity identity;
-  // This machine's species catalog (game::coop::Hello::catalogHash).
-  std::string catalogHash;
+  // This machine's installed species (session::OnlineContent::species).
+  net::ContentPrints species;
   std::string configurationError;
   // Makes a room; a listed one goes in the signaling server's public list, with what its host
   // tells about it (none for a private room).

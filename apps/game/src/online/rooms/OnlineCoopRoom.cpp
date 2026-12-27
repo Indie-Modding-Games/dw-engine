@@ -62,8 +62,9 @@ std::optional<std::string> CoopRoomBackend::start() {
   if (!coop_->lobby().canStart()) {
     return std::string{"not_ready"};
   }
+  const bool warns = coop_->species().startMustWarn();
   coop_->commands().start();
-  return std::nullopt;
+  return warns ? std::optional{std::string{"species_gap"}} : std::nullopt;
 }
 
 std::optional<RoomView> CoopRoomBackend::room() const {
@@ -73,7 +74,7 @@ std::optional<RoomView> CoopRoomBackend::room() const {
     return std::nullopt;
   }
   const bool isHost = coop_->isHost();
-  const bool connected = coop_->connected();
+  const bool connected = coop_->connection().connected();
   RoomView room{.code = coop_->lobby().code(),
                 .name = {},
                 .nameKey = {},
@@ -96,6 +97,8 @@ std::optional<RoomView> CoopRoomBackend::room() const {
   if (const auto roam = coop_->options().coopRoam()) {
     room.coopRoam = std::string{coopRoamName(*roam)};
   }
+  room.species = coop_->species().gapNames();
+  room.startsAnyway = room.canStart && coop_->species().startsAnyway();
   // The room session keeps the phase (net::RoomSession); the lobby's error closes it.
   const net::RoomSession* session = coop_->lobby().session();
   room.phase = session != nullptr ? session->phase() : RoomPhase::Connecting;

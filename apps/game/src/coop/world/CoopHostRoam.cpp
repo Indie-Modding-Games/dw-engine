@@ -165,6 +165,11 @@ void takeTravels(CoopHostWorldState& s, std::vector<CoopOutgoing>& out) {
 
 void receiveRoamMessage(CoopHostWorldState& s, coop::PlayerId from, const coop::Message& message,
                         net::Millis now) {
+  if (const auto* gone = std::get_if<coop::NpcsGone>(&message);
+      gone != nullptr && gone->mapId == s.authority.worldMap()) {
+    s.asks.gone.push_back(*gone);
+    return;
+  }
   const bool free = s.authority.roam() == coop::CoopRoam::Free;
   if (std::holds_alternative<coop::LeadNpcs>(message) ||
       std::holds_alternative<coop::NpcsGone>(message) ||

@@ -6,7 +6,7 @@
 namespace dwe::app {
 
 assets::MapArt mapArtOf(const std::optional<std::string>& saved) {
-  return saved == RetailStyle ? assets::MapArt::Retail : assets::MapArt::Classic;
+  return saved == ClassicStyle ? assets::MapArt::Classic : assets::MapArt::Retail;
 }
 
 std::string_view itemArtOf(const std::optional<std::string>& saved) {

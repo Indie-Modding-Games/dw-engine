@@ -45,6 +45,7 @@ dwe_add_module(session
         src/TournamentRegistration.cpp
         src/TournamentRun.cpp
         src/TournamentTables.cpp
+        src/OnlineContent.cpp
         src/SessionVersusMatch.cpp
         src/SessionVersusSeries.cpp
         src/CurlingAdapter.cpp
