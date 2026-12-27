@@ -754,6 +754,10 @@ entries:
     value: Boolean
     summary: "Soft, dim lightning and whole-screen technique flashes."
   - kind: Option
+    name: "reduced_motion"
+    value: Boolean
+    summary: "The screens' decorative motion stands still."
+  - kind: Option
     name: "island_nature"
     value: Boolean
     summary: "Nature sound on the original's maps."

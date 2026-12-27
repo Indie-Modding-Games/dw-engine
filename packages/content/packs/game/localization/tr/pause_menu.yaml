@@ -111,6 +111,7 @@ remember_chart_place: "Tablonun yerini hatırla"
 animated_icons: "Hareketli simgeler"
 favorite_food: "Sevdiği yemeği göster"
 reduce_flashes: "Flaşları azalt"
+reduced_motion: "Hareketi azalt"
 # Art fixes: the original look draws right what the original reads from the wrong part of its textures (the status
 # page's happiness label). Off by default, as the original.
 # Continuous music: a map whose song is already playing lets it go on instead of starting it again
@@ -468,6 +469,7 @@ help.remember_chart_place: "Evrim tablosu bıraktığın sekme, sayfa ve formda 
 help.animated_icons: "Evrim tablosunun ve Şehir'in simgeleri iki kareleri arasında hareket eder."
 help.favorite_food: "Durum sayfası partnerinin sevdiği yemeği gösterir; eşya listeleri onu altın renkli bir kalple işaretler. Açken yerse tüm değerleri biraz artar."
 help.reduce_flashes: "Şimşekler ve tam ekran teknik flaşları yumuşak ve soluk olur."
+help.reduced_motion: "Menülerde hareket eden süsler, örneğin takvimdeki yapraklar ve kar, sabit durur."
 help.options_reset: "Bu sekmenin seçeneklerini varsayılanlarına döndürür. Önce sorar."
 help.options_back: "Menüye dön."
 help.quick_save: "Oyunu şimdi kendi slotuna kaydeder."

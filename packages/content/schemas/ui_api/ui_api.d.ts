@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0x2B4F954A;
+export type ContractHash = 0x6B373B05;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -1813,6 +1813,50 @@ export interface Settings {
   "collections.cup.<n>.mode": string;
   /** How many teams its curling has; 0 for none. */
   "collections.cup.<n>.teams": number;
+  /** Goes up each time what is below changes. */
+  "calendar.revision": number;
+  /** Whether the city has its arena; before that, only the known cups held elsewhere are listed. */
+  "calendar.arena_open": boolean;
+  /** The name of the partner's species. */
+  "calendar.partner": string;
+  /** How many days the year has. */
+  "calendar.days": number;
+  /** The cups held on a day of the year, from 1: their numbers in the list below, joined by commas; empty for none. */
+  "calendar.day.<n>.cups": string;
+  /** How many cups the list has, the packs' ones included. */
+  "calendar.cups": number;
+  /** What the player knows of a cup: unknown (nothing else of it is told), closed, open or won. */
+  "calendar.cup.<n>.state": string;
+  /** Its name, a text key or plain text. */
+  "calendar.cup.<n>.name": string;
+  /** The base cup's number, from 0, for its emblem; -1 for a pack's cup or an unknown one. */
+  "calendar.cup.<n>.index": number;
+  /** Its grade. */
+  "calendar.cup.<n>.grade": string;
+  /** A pack's cup's banner image; empty for none. */
+  "calendar.cup.<n>.banner": string;
+  /** Whether the partner's species may enter it, open or not. */
+  "calendar.cup.<n>.admits": boolean;
+  /** How many of its rivals live in the city. */
+  "calendar.cup.<n>.rivals": number;
+  /** How many it asks for before it opens; 0 when it asks for none. */
+  "calendar.cup.<n>.rivals_needed": number;
+  /** How many of the residents it asks for by name live in the city. */
+  "calendar.cup.<n>.recruits": number;
+  /** How many of those it asks for; 0 when it asks for none. */
+  "calendar.cup.<n>.recruits_needed": number;
+  /** Whether it asks for the Grade A cup won. */
+  "calendar.cup.<n>.grade_a_needed": boolean;
+  /** Whether that cup is won. */
+  "calendar.cup.<n>.grade_a_won": boolean;
+  /** The cup the partner is entered in, by its number in the list; -1 for none. */
+  "calendar.signed": number;
+  /** The day of the year of that entry, from 1; 0 for none. */
+  "calendar.signed_day": number;
+  /** The last minute of the day that takes entries for that day's cups; from then on the entered one goes in. The day before takes them at any time. */
+  "calendar.sign_up_until": number;
+  /** The last minute of the day the entered one can go in. */
+  "calendar.enter_until": number;
   /** How many places there are to choose. */
   "exploration_places": number;
   /** The place the story takes now, from 0; -1 for none. */
@@ -3807,6 +3851,8 @@ export interface Options {
   "favorite_food": boolean;
   /** Soft, dim lightning and whole-screen technique flashes. */
   "reduce_flashes": boolean;
+  /** The screens' decorative motion stands still. */
+  "reduced_motion": boolean;
   /** Nature sound on the original's maps. */
   "island_nature": boolean;
   /** The developer tools: the hidden menu's switch. */
@@ -4413,7 +4459,7 @@ export interface PlayerCity {
 
 /** A row of what options.list gives. */
 export interface OptionsList {
-  name: "angemon_event_zone" | "animated_icons" | "antialiasing" | "auto_pause" | "auto_quality" | "autosave" | "battle_bag_filter" | "battle_bits" | "battle_speed" | "battle_start_stance" | "battle_system" | "boosted_techniques" | "bulk_trades" | "camera_depth" | "canonical_stages" | "card_shop" | "care_bubbles" | "care_menu" | "chibi_style" | "choose_egg_after_lives_lost" | "continuous_music" | "coop_difficulty" | "coop_open_to_join" | "coop_roam" | "damage_arrows" | "danger_alert" | "dev_tools" | "difficulty" | "digital_time" | "effects_volume" | "enemy_hp_bars" | "enhanced_lighting" | "evolution_requirements" | "evolution_timer_info" | "extra_toilets" | "fair_trades" | "farm_bubble" | "fast_tallies" | "favorite_food" | "frame_limit" | "frame_tall_partner" | "free_exploration" | "fullscreen" | "game_speed" | "generous_talk" | "graphics_preset" | "gym_sessions" | "hd_scenery" | "hold_to_cancel_evolution" | "island_nature" | "item_art" | "language" | "living_maps" | "long_names" | "map_art" | "menu_vitals" | "minimap" | "minimap_enemies" | "minimap_items" | "minimap_size" | "minimap_visible" | "model_characters" | "music_volume" | "name_spacing" | "nature_volume" | "need_bubble_stack" | "need_bubble_style" | "need_meters" | "optional_partner_name" | "poop_cleanup" | "quick_battle_start" | "random_eligible_evolution" | "rare_items" | "reduce_flashes" | "refresh_rate" | "remember_chart_place" | "render_scale" | "reverb" | "roaming_rare_chance" | "save_notice" | "scenery_quality" | "seasons" | "shadows" | "shop_extras" | "shop_job_bar" | "shop_job_mode" | "skip_evolution" | "smooth_motion" | "sprint" | "status_extras" | "stream_effects" | "text_font" | "texture_filter" | "touch_opacity" | "touch_scale" | "translated_signs" | "ui_addon" | "ui_plugins" | "ui_scale" | "ui_skin" | "vivid_colors" | "vsync" | "walk_as_rookie" | "walk_control" | "weather" | "weather_effects" | "whamon_in_water" | "widescreen_pictures" | "wild_evolution" | "world_map";
+  name: "angemon_event_zone" | "animated_icons" | "antialiasing" | "auto_pause" | "auto_quality" | "autosave" | "battle_bag_filter" | "battle_bits" | "battle_speed" | "battle_start_stance" | "battle_system" | "boosted_techniques" | "bulk_trades" | "camera_depth" | "canonical_stages" | "card_shop" | "care_bubbles" | "care_menu" | "chibi_style" | "choose_egg_after_lives_lost" | "continuous_music" | "coop_difficulty" | "coop_open_to_join" | "coop_roam" | "damage_arrows" | "danger_alert" | "dev_tools" | "difficulty" | "digital_time" | "effects_volume" | "enemy_hp_bars" | "enhanced_lighting" | "evolution_requirements" | "evolution_timer_info" | "extra_toilets" | "fair_trades" | "farm_bubble" | "fast_tallies" | "favorite_food" | "frame_limit" | "frame_tall_partner" | "free_exploration" | "fullscreen" | "game_speed" | "generous_talk" | "graphics_preset" | "gym_sessions" | "hd_scenery" | "hold_to_cancel_evolution" | "island_nature" | "item_art" | "language" | "living_maps" | "long_names" | "map_art" | "menu_vitals" | "minimap" | "minimap_enemies" | "minimap_items" | "minimap_size" | "minimap_visible" | "model_characters" | "music_volume" | "name_spacing" | "nature_volume" | "need_bubble_stack" | "need_bubble_style" | "need_meters" | "optional_partner_name" | "poop_cleanup" | "quick_battle_start" | "random_eligible_evolution" | "rare_items" | "reduce_flashes" | "reduced_motion" | "refresh_rate" | "remember_chart_place" | "render_scale" | "reverb" | "roaming_rare_chance" | "save_notice" | "scenery_quality" | "seasons" | "shadows" | "shop_extras" | "shop_job_bar" | "shop_job_mode" | "skip_evolution" | "smooth_motion" | "sprint" | "status_extras" | "stream_effects" | "text_font" | "texture_filter" | "touch_opacity" | "touch_scale" | "translated_signs" | "ui_addon" | "ui_plugins" | "ui_scale" | "ui_skin" | "vivid_colors" | "vsync" | "walk_as_rookie" | "walk_control" | "weather" | "weather_effects" | "whamon_in_water" | "widescreen_pictures" | "wild_evolution" | "world_map";
   kind: string;
   label_key: string;
   help_key: string;
@@ -6968,6 +7014,33 @@ export interface EntryIds {
   "dev_menu/Setting/dev_menu.partner.weight": 2265;
   "dev_menu/Setting/dev_menu.partner.care": 2266;
   "dev_menu/Setting/dev_menu.partner.lives": 2267;
+  "pause_menu/Option/reduced_motion": 2268;
+  "calendar/Setting/hud.clock.year": 2269;
+  "calendar/Setting/hud.clock.day": 2270;
+  "calendar/Setting/season": 2271;
+  "calendar/Option/reduced_motion": 2272;
+  "calendar/Setting/calendar.revision": 2273;
+  "calendar/Setting/calendar.arena_open": 2274;
+  "calendar/Setting/calendar.partner": 2275;
+  "calendar/Setting/calendar.days": 2276;
+  "calendar/Setting/calendar.day.<n>.cups": 2277;
+  "calendar/Setting/calendar.cups": 2278;
+  "calendar/Setting/calendar.cup.<n>.state": 2279;
+  "calendar/Setting/calendar.cup.<n>.name": 2280;
+  "calendar/Setting/calendar.cup.<n>.index": 2281;
+  "calendar/Setting/calendar.cup.<n>.grade": 2282;
+  "calendar/Setting/calendar.cup.<n>.banner": 2283;
+  "calendar/Setting/calendar.cup.<n>.admits": 2284;
+  "calendar/Setting/calendar.cup.<n>.rivals": 2285;
+  "calendar/Setting/calendar.cup.<n>.rivals_needed": 2286;
+  "calendar/Setting/calendar.cup.<n>.recruits": 2287;
+  "calendar/Setting/calendar.cup.<n>.recruits_needed": 2288;
+  "calendar/Setting/calendar.cup.<n>.grade_a_needed": 2289;
+  "calendar/Setting/calendar.cup.<n>.grade_a_won": 2290;
+  "calendar/Setting/calendar.signed": 2291;
+  "calendar/Setting/calendar.signed_day": 2292;
+  "calendar/Setting/calendar.sign_up_until": 2293;
+  "calendar/Setting/calendar.enter_until": 2294;
 }
 
 /** The index of every screen (contract.ids), by which a backend is told what to show. */
@@ -7057,4 +7130,5 @@ export interface ScreenIds {
   "card_market": 82;
   "card_deck": 83;
   "controls": 84;
+  "calendar": 85;
 }

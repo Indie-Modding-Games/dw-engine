@@ -111,6 +111,7 @@ remember_chart_place: "Ingat posisi bagan"
 animated_icons: "Ikon animasi"
 favorite_food: "Tampilkan makanan favorit"
 reduce_flashes: "Kurangi kilatan"
+reduced_motion: "Kurangi gerakan"
 # Art fixes: the original look draws right what the original reads from the wrong part of its textures (the status
 # page's happiness label). Off by default, as the original.
 # Continuous music: a map whose song is already playing lets it go on instead of starting it again
@@ -468,6 +469,7 @@ help.remember_chart_place: "Bagan evolusi terbuka di tab, halaman dan bentuk yan
 help.animated_icons: "Ikon bagan evolusi dan Kota bergerak di antara dua frame-nya."
 help.favorite_food: "Halaman status menunjukkan makanan favorit partnermu, dan daftar item menandainya emas dengan hati. Jika dimakan saat lapar, semua statistik naik sedikit."
 help.reduce_flashes: "Kilat dan kilatan layar penuh teknik menjadi lembut dan redup."
+help.reduced_motion: "Hiasan yang bergerak di menu, seperti kelopak dan salju di kalender, menjadi diam."
 help.options_reset: "Mengembalikan opsi tab ini ke bawaan. Bertanya dulu."
 help.options_back: "Kembali ke menu."
 help.quick_save: "Menyimpan game sekarang ke slotnya."

@@ -113,6 +113,7 @@ remember_chart_place: "Recordar el sitio de la tabla"
 animated_icons: "Iconos animados"
 favorite_food: "Mostrar la comida favorita"
 reduce_flashes: "Reducir destellos"
+reduced_motion: "Reducir movimiento"
 # Graphics fixes: the original look draws correctly what the original reads from a wrong part of its textures (the
 # status page's happiness label). Off by default, like the original.
 # Continuous music: a map whose song is already playing lets it go on instead of starting it again
@@ -471,6 +472,7 @@ help.remember_chart_place: "La tabla de evolución se abre en la pestaña, la p�
 help.animated_icons: "Los iconos de la tabla de evolución y de la Ciudad se mueven entre sus dos fotogramas."
 help.favorite_food: "La ficha muestra la comida favorita de tu compañero y las listas de objetos la marcan en dorado con un corazón. Si la come con hambre, todos sus atributos suben un poco."
 help.reduce_flashes: "Los rayos y los destellos de pantalla completa de las técnicas se ven suaves y tenues."
+help.reduced_motion: "Los adornos que se mueven en los menús, como los pétalos y la nieve del calendario, se quedan quietos."
 help.options_reset: "Devuelve las opciones de esta pestaña a sus valores por defecto. Pregunta antes."
 help.options_back: "Vuelve al menú."
 help.quick_save: "Guarda la partida ahora en su ranura, sin cerrar nada más."

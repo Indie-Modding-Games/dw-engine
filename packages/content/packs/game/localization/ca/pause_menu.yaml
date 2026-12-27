@@ -111,6 +111,7 @@ remember_chart_place: "Recordar el lloc de la taula"
 animated_icons: "Icones animades"
 favorite_food: "Mostrar el menjar preferit"
 reduce_flashes: "Reduir els flaixos"
+reduced_motion: "Reduir el moviment"
 # Art fixes: the original look draws right what the original reads from the wrong part of its textures (the status
 # page's happiness label). Off by default, as the original.
 # Continuous music: a map whose song is already playing lets it go on instead of starting it again
@@ -468,6 +469,7 @@ help.remember_chart_place: "La taula d'evolució s'obre a la pestanya, la pàgin
 help.animated_icons: "Les icones de la taula d'evolució i de la Ciutat es mouen entre els seus dos fotogrames."
 help.favorite_food: "La pàgina d'estat mostra el menjar preferit del teu company, i les llistes d'objectes el marquen en daurat amb un cor. Si se'l menja amb gana, totes les estadístiques pugen una mica."
 help.reduce_flashes: "Els llamps i els flaixos de pantalla completa de les tècniques es tornen suaus i tènues."
+help.reduced_motion: "Els adorns que es mouen als menús, com els pètals i la neu del calendari, es queden quiets."
 help.options_reset: "Torna les opcions d'aquesta pestanya als valors per defecte. Primer ho pregunta."
 help.options_back: "Torna al menú."
 help.quick_save: "Desa ara la partida a la seva ranura."

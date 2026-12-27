@@ -1,0 +1,122 @@
+# The calendar (apps/game: calendar/CalendarPage.cpp), over the pause menu: ui.show("calendar", true).
+screen: calendar
+tiers: [T1, T2, T3]
+entries:
+  - kind: Setting
+    name: "hud.clock.year"
+    value: Number
+    summary: "The year of the game clock."
+  - kind: Setting
+    name: "hud.clock.day"
+    value: Number
+    summary: "The day of the year, from 1."
+  - kind: Setting
+    name: "season"
+    value: Text
+    summary: "The current season, when seasons are on; empty when they are off."
+  - kind: Option
+    name: "reduced_motion"
+    value: Boolean
+    summary: "The screens' decorative motion stands still."
+  - kind: Setting
+    name: "calendar.revision"
+    value: Number
+    number: int
+    summary: "Goes up each time what is below changes."
+  - kind: Setting
+    name: "calendar.arena_open"
+    value: Boolean
+    summary: "Whether the city has its arena; before that, only the known cups held elsewhere are listed."
+  - kind: Setting
+    name: "calendar.partner"
+    value: Text
+    text: key
+    summary: "The name of the partner's species."
+  - kind: Setting
+    name: "calendar.days"
+    value: Number
+    number: int
+    summary: "How many days the year has."
+  - kind: Setting
+    name: "calendar.day.<n>.cups"
+    value: Text
+    summary: "The cups held on a day of the year, from 1: their numbers in the list below, joined by commas; empty for none."
+  - kind: Setting
+    name: "calendar.cups"
+    value: Number
+    number: int
+    summary: "How many cups the list has, the packs' ones included."
+  - kind: Setting
+    name: "calendar.cup.<n>.state"
+    value: Text
+    summary: "What the player knows of a cup: unknown (nothing else of it is told), closed, open or won."
+  - kind: Setting
+    name: "calendar.cup.<n>.name"
+    value: Text
+    summary: "Its name, a text key or plain text."
+  - kind: Setting
+    name: "calendar.cup.<n>.index"
+    value: Number
+    number: int
+    summary: "The base cup's number, from 0, for its emblem; -1 for a pack's cup or an unknown one."
+  - kind: Setting
+    name: "calendar.cup.<n>.grade"
+    value: Text
+    summary: "Its grade."
+  - kind: Setting
+    name: "calendar.cup.<n>.banner"
+    value: Text
+    text: asset
+    summary: "A pack's cup's banner image; empty for none."
+  - kind: Setting
+    name: "calendar.cup.<n>.admits"
+    value: Boolean
+    summary: "Whether the partner's species may enter it, open or not."
+  - kind: Setting
+    name: "calendar.cup.<n>.rivals"
+    value: Number
+    number: int
+    summary: "How many of its rivals live in the city."
+  - kind: Setting
+    name: "calendar.cup.<n>.rivals_needed"
+    value: Number
+    number: int
+    summary: "How many it asks for before it opens; 0 when it asks for none."
+  - kind: Setting
+    name: "calendar.cup.<n>.recruits"
+    value: Number
+    number: int
+    summary: "How many of the residents it asks for by name live in the city."
+  - kind: Setting
+    name: "calendar.cup.<n>.recruits_needed"
+    value: Number
+    number: int
+    summary: "How many of those it asks for; 0 when it asks for none."
+  - kind: Setting
+    name: "calendar.cup.<n>.grade_a_needed"
+    value: Boolean
+    summary: "Whether it asks for the Grade A cup won."
+  - kind: Setting
+    name: "calendar.cup.<n>.grade_a_won"
+    value: Boolean
+    summary: "Whether that cup is won."
+  - kind: Setting
+    name: "calendar.signed"
+    value: Number
+    number: int
+    summary: "The cup the partner is entered in, by its number in the list; -1 for none."
+  - kind: Setting
+    name: "calendar.signed_day"
+    value: Number
+    number: int
+    summary: "The day of the year of that entry, from 1; 0 for none."
+  - kind: Setting
+    name: "calendar.sign_up_until"
+    value: Number
+    number: int
+    summary: "The last minute of the day that takes entries for that day's cups; from then on the entered one goes in. The day before takes them at any time."
+  - kind: Setting
+    name: "calendar.enter_until"
+    value: Number
+    number: int
+    summary: "The last minute of the day the entered one can go in."

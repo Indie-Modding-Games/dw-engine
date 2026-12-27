@@ -97,8 +97,8 @@ inline constexpr auto GameToggles = std::to_array<GameToggle>({
 // read their settings): shop extras, the favourite food, the widescreen pictures (the movies read
 // it too, as each starts), the developer tools, the need meters, the danger alert (the game
 // also reads it, to publish no marks while it is off), the care menu and bubbles, sprint (the game
-// reads both as it samples the keys), the battle bag's filter, the field menu's HP and MP and the
-// farm bubble (the game reads it too, to publish none while it is off).
+// reads both as it samples the keys), the battle bag's filter, the field menu's HP and MP, the
+// farm bubble (the game reads it too, to publish none while it is off) and the reduced motion.
 inline constexpr auto UiToggles = std::to_array<GameToggle>({
     {contract::OptionId::ShopExtras, &HudSettings::shopExtras, true},
     {contract::OptionId::RememberChartPlace, &HudSettings::rememberChartPlace, true},
@@ -116,6 +116,7 @@ inline constexpr auto UiToggles = std::to_array<GameToggle>({
     {contract::OptionId::MenuVitals, &QualityOfLifeSettings::menuVitals, true},
     {contract::OptionId::FarmBubble, &QualityOfLifeSettings::farmBubble, true},
     {contract::OptionId::DamageArrows, &QualityOfLifeSettings::damageArrows, true},
+    {contract::OptionId::ReducedMotion, &UiSettings::reducedMotion, false},
 });
 
 // Publishes each option's saved value (or its fallback), so the page shows it before any game; the

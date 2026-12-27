@@ -2103,6 +2103,33 @@
 2265	dev_menu	Setting	dev_menu.partner.weight
 2266	dev_menu	Setting	dev_menu.partner.care
 2267	dev_menu	Setting	dev_menu.partner.lives
+2268	pause_menu	Option	reduced_motion
+2269	calendar	Setting	hud.clock.year
+2270	calendar	Setting	hud.clock.day
+2271	calendar	Setting	season
+2272	calendar	Option	reduced_motion
+2273	calendar	Setting	calendar.revision
+2274	calendar	Setting	calendar.arena_open
+2275	calendar	Setting	calendar.partner
+2276	calendar	Setting	calendar.days
+2277	calendar	Setting	calendar.day.<n>.cups
+2278	calendar	Setting	calendar.cups
+2279	calendar	Setting	calendar.cup.<n>.state
+2280	calendar	Setting	calendar.cup.<n>.name
+2281	calendar	Setting	calendar.cup.<n>.index
+2282	calendar	Setting	calendar.cup.<n>.grade
+2283	calendar	Setting	calendar.cup.<n>.banner
+2284	calendar	Setting	calendar.cup.<n>.admits
+2285	calendar	Setting	calendar.cup.<n>.rivals
+2286	calendar	Setting	calendar.cup.<n>.rivals_needed
+2287	calendar	Setting	calendar.cup.<n>.recruits
+2288	calendar	Setting	calendar.cup.<n>.recruits_needed
+2289	calendar	Setting	calendar.cup.<n>.grade_a_needed
+2290	calendar	Setting	calendar.cup.<n>.grade_a_won
+2291	calendar	Setting	calendar.signed
+2292	calendar	Setting	calendar.signed_day
+2293	calendar	Setting	calendar.sign_up_until
+2294	calendar	Setting	calendar.enter_until
 screen	0	hud
 screen	1	pause_menu
 screen	2	ui_notice
@@ -2188,3 +2215,4 @@ screen	81	card_duel
 screen	82	card_market
 screen	83	card_deck
 screen	84	controls
+screen	85	calendar

@@ -202,7 +202,11 @@ PlayMenus::PlayMenus(PlayCore& core)
                        .ui = &core.ui,
                        .medals = core.game.systems.world.medals,
                        .tournament = core.game.systems.raising.tournament,
-                       .species = core.species.table()}) {}
+                       .species = core.species.table()}),
+      calendarPage({.session = core.game.session.get(),
+                    .ui = &core.ui,
+                    .tournament = core.game.systems.raising.tournament,
+                    .species = core.species.table()}) {}
 
 PlayVenues::~PlayVenues() = default;
 

@@ -111,6 +111,7 @@ remember_chart_place: "Zapamiętaj miejsce w tabeli"
 animated_icons: "Animowane ikony"
 favorite_food: "Pokaż ulubione jedzenie"
 reduce_flashes: "Mniej błysków"
+reduced_motion: "Mniej ruchu"
 # Art fixes: the original look draws right what the original reads from the wrong part of its textures (the status
 # page's happiness label). Off by default, as the original.
 # Continuous music: a map whose song is already playing lets it go on instead of starting it again
@@ -468,6 +469,7 @@ help.remember_chart_place: "Tabela ewolucji otwiera się na ostatniej karcie, st
 help.animated_icons: "Ikony tabeli ewolucji i Miasta przełączają się między dwiema klatkami."
 help.favorite_food: "Strona statusu pokazuje ulubione jedzenie partnera, a listy przedmiotów oznaczają je złotem i serduszkiem. Zjedzone, gdy partner jest głodny, lekko podnosi wszystkie statystyki."
 help.reduce_flashes: "Błyskawice i pełnoekranowe błyski technik stają się łagodne i przygaszone."
+help.reduced_motion: "Ruchome ozdoby w menu, takie jak płatki i śnieg w kalendarzu, stoją nieruchomo."
 help.options_reset: "Przywraca domyślne opcje tej karty. Najpierw pyta."
 help.options_back: "Powrót do menu."
 help.quick_save: "Zapisuje grę teraz w jej slocie."

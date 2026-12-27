@@ -111,6 +111,7 @@ remember_chart_place: "Plek in schema onthouden"
 animated_icons: "Geanimeerde iconen"
 favorite_food: "Lievelingseten tonen"
 reduce_flashes: "Minder flitsen"
+reduced_motion: "Minder beweging"
 # Art fixes: the original look draws right what the original reads from the wrong part of its textures (the status
 # page's happiness label). Off by default, as the original.
 # Continuous music: a map whose song is already playing lets it go on instead of starting it again
@@ -468,6 +469,7 @@ help.remember_chart_place: "Het evolutieschema opent op het tabblad, de pagina e
 help.animated_icons: "De iconen van het evolutieschema en de Stad wisselen tussen hun twee frames."
 help.favorite_food: "De statuspagina toont het lievelingseten van je partner, en voorwerpenlijsten markeren het in goud met een hartje. Eet hij het als hij honger heeft, dan stijgen al zijn waarden een beetje."
 help.reduce_flashes: "Bliksems en schermvullende techniekflitsen worden zacht en gedempt."
+help.reduced_motion: "Bewegende versieringen in de menu's, zoals de blaadjes en sneeuw van de kalender, staan stil."
 help.options_reset: "Zet de opties van dit tabblad terug naar de standaard. Vraagt eerst bevestiging."
 help.options_back: "Terug naar het menu."
 help.quick_save: "Slaat het spel nu op in zijn slot."

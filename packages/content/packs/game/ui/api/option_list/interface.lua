@@ -191,4 +191,12 @@ option_list.interface = {
     help = "pause_menu.help.reduce_flashes",
     original = false,
   },
+  {
+    name = "reduced_motion",
+    label = "pause_menu.reduced_motion",
+    default = false,
+    tab = "interface",
+    help = "pause_menu.help.reduced_motion",
+    original = false,
+  },
 }

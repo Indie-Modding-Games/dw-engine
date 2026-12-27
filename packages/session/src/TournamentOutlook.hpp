@@ -59,8 +59,10 @@ public:
       : desc_(desc), tables_(&tables) {}
 
   [[nodiscard]] std::vector<OutlookDay> days(GameSession& session);
-  // Every cup held on some day of the cycle, in the table's order.
+  // Every cup held on some day of the cycle, in the table's order. Before the city has its arena,
+  // only the known ones with a counter of their own.
   [[nodiscard]] std::vector<OutlookCup> cups(GameSession& session);
+  [[nodiscard]] bool arenaOpen() const;
 
 private:
   struct CounterCup {

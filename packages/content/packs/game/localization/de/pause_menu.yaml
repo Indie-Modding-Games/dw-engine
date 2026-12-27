@@ -111,6 +111,7 @@ remember_chart_place: "Platz in der Tabelle merken"
 animated_icons: "Animierte Symbole"
 favorite_food: "Lieblingsessen zeigen"
 reduce_flashes: "Blitze abschwächen"
+reduced_motion: "Weniger Bewegung"
 # Art fixes: the original look draws right what the original reads from the wrong part of its textures (the status
 # page's happiness label). Off by default, as the original.
 # Continuous music: a map whose song is already playing lets it go on instead of starting it again
@@ -466,6 +467,7 @@ help.remember_chart_place: "Die Evolutionstabelle öffnet sich auf dem Reiter, d
 help.animated_icons: "Die Symbole der Evolutionstabelle und der Stadt wechseln zwischen ihren zwei Bildern."
 help.favorite_food: "Die Statusseite zeigt das Lieblingsessen deines Partners, und Itemlisten markieren es in Gold mit einem Herz. Isst er es hungrig, steigen alle Werte ein wenig."
 help.reduce_flashes: "Gewitterblitze und bildschirmfüllende Technik-Blitze werden sanft und gedämpft."
+help.reduced_motion: "Bewegte Verzierungen in den Menüs, etwa Blüten und Schnee im Kalender, stehen still."
 help.options_reset: "Setzt die Optionen dieses Reiters auf Standard zurück. Fragt vorher."
 help.options_back: "Zurück zum Menü."
 help.quick_save: "Speichert das Spiel jetzt in seinem Platz."

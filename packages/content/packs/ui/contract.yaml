@@ -306,6 +306,7 @@ files:
   - contract/save_machine.yaml
   - contract/egg_box.yaml
   - contract/collections.yaml
+  - contract/calendar.yaml
   - contract/destination_choice.yaml
   - contract/fishing_bait.yaml
   - contract/fishing_hud.yaml

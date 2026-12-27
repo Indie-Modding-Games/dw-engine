@@ -309,6 +309,7 @@ dwe_add_app_core(game_core
         src/options.cpp
         src/partner_events.cpp
         src/partner/menu/PartnerMenu.cpp
+        src/calendar/CalendarPage.cpp
         src/collections/CollectionViews.cpp
         src/collections/MedalGridPublisher.cpp
         src/collections/CupListPublisher.cpp

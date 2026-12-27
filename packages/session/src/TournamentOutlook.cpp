@@ -51,7 +51,7 @@ CupState stateOf(const CupDefinition& cup, const std::optional<CupProgress>& pro
 } // namespace
 
 void TournamentOutlook::readCounter(const game::tournament::ScheduleRules& schedule) {
-  if (std::exchange(read_, true) || !schedule.counterScript || desc_.files == nullptr) {
+  if (std::exchange(read_, true) || !schedule.away.counterScript || desc_.files == nullptr) {
     return;
   }
   const auto read = [&](std::int32_t script, auto wanted) {
@@ -68,8 +68,8 @@ void TournamentOutlook::readCounter(const game::tournament::ScheduleRules& sched
       }
     }
   };
-  read(*schedule.counterScript, [](std::int32_t) { return true; });
-  for (const auto& [own, script] : schedule.ownCounterScripts) {
+  read(*schedule.away.counterScript, [](std::int32_t) { return true; });
+  for (const auto& [own, script] : schedule.away.ownCounterScripts) {
     read(script, [own](std::int32_t cup) { return cup == own; });
   }
 }
@@ -125,10 +125,19 @@ bool TournamentOutlook::won(const CupDefinition& cup) const {
   return desc_.story->state().trigger(tables_->rules()->wonTriggerBase + cup.index).value_or(false);
 }
 
+bool TournamentOutlook::arenaOpen() const {
+  const auto* schedule = tables_->scheduleRules();
+  return schedule != nullptr && desc_.story != nullptr &&
+         (!schedule->away.arenaTrigger ||
+          desc_.story->state().trigger(*schedule->away.arenaTrigger).value_or(false));
+}
+
 std::vector<OutlookCup> TournamentOutlook::cups(GameSession& session) {
   if (!ready()) {
     return {};
   }
+  const bool arena = arenaOpen();
+  const auto counters = std::views::keys(tables_->scheduleRules()->away.ownCounterScripts);
   std::vector<OutlookCup> cups;
   for (const CupDefinition& cup : tables_->cups()) {
     std::vector<std::int32_t> days =
@@ -138,6 +147,9 @@ std::vector<OutlookCup> TournamentOutlook::cups(GameSession& session) {
     }
     const auto progress = progressOf(cup);
     const CupState state = stateOf(cup, progress, won(cup));
+    if (!arena && (state == CupState::Unknown || !std::ranges::contains(counters, cup.index))) {
+      continue;
+    }
     if (state == CupState::Unknown) {
       cups.emplace_back().days = std::move(days);
       continue;

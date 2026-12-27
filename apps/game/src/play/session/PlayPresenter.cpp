@@ -199,6 +199,7 @@ PlayPresenter::ScreensIdle PlayPresenter::updateScreens(double frameSeconds) {
                                            : game::inventory::UseContext::Field);
   parts_.hud.partnerMenu.update();
   parts_.menus.collectionViews.update();
+  parts_.menus.calendarPage.update();
   parts_.hud.chartRequirements.update(*parts_.core.game.session);
   parts_.menus.shopScreen.update();
   parts_.menus.itemKeeperScreen.update();

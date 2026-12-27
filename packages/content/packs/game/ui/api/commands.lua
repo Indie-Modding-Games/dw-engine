@@ -246,6 +246,7 @@ option_ids = {
   RandomEligibleEvolution = "random_eligible_evolution",
   RareItems = "rare_items",
   ReduceFlashes = "reduce_flashes",
+  ReducedMotion = "reduced_motion",
   RefreshRate = "refresh_rate",
   RememberChartPlace = "remember_chart_place",
   RenderScale = "render_scale",

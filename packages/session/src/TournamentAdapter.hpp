@@ -6,6 +6,7 @@
 #include <TournamentAdapterDesc.hpp>
 #include <TournamentArenas.hpp>
 #include <TournamentLines.hpp>
+#include <TournamentOutlook.hpp>
 #include <TournamentRegistration.hpp>
 #include <TournamentRun.hpp>
 #include <TournamentTables.hpp>
@@ -29,7 +30,7 @@ public:
 
   explicit TournamentAdapter(const TournamentAdapterDesc& desc)
       : desc_{desc}, tables_{desc.files}, run_{desc, tables_}, registration_{desc, tables_},
-        lines_{desc.files, desc.lineCache, tables_} {}
+        lines_{desc.files, desc.lineCache, tables_}, outlook_{desc, tables_} {}
 
   core::Result<void> readRules(const ruleset::Ruleset& rules) override;
   // tournament.c: updateTournamentRegistration, each frame of the game loop: the entry's reminder.
@@ -51,6 +52,10 @@ public:
   [[nodiscard]] auto& lines(this Self& self) {
     return std::forward_like<Self&>(self.lines_);
   }
+  template <class Self>
+  [[nodiscard]] auto& outlook(this Self& self) {
+    return std::forward_like<Self&>(self.outlook_);
+  }
 
   // The id of the species with the original's number; empty when unknown.
   [[nodiscard]] std::string speciesId(std::int32_t number) const;
@@ -71,6 +76,7 @@ private:
   TournamentRun run_;
   TournamentRegistration registration_;
   TournamentLines lines_;
+  TournamentOutlook outlook_;
   MedalsAdapter* medals_ = nullptr;
 };
 

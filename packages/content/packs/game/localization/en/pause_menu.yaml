@@ -111,6 +111,7 @@ remember_chart_place: "Remember the chart's place"
 animated_icons: "Animated icons"
 favorite_food: "Show favourite food"
 reduce_flashes: "Reduce flashes"
+reduced_motion: "Reduce motion"
 # Art fixes: the original look draws right what the original reads from the wrong part of its textures (the status
 # page's happiness label). Off by default, as the original.
 # Continuous music: a map whose song is already playing lets it go on instead of starting it again
@@ -468,6 +469,7 @@ help.remember_chart_place: "The evolution chart opens on the tab, page and form 
 help.animated_icons: "The icons of the evolution chart and the City move between their two frames."
 help.favorite_food: "The status page shows your partner's favourite food, and item lists mark it in gold with a heart. Eating it while hungry raises every stat a little."
 help.reduce_flashes: "Lightning and full-screen technique flashes become soft and dim."
+help.reduced_motion: "Decorations that move in the menus, like the calendar's petals and snow, stand still."
 help.options_reset: "Puts this tab's options back to their defaults. Asks first."
 help.options_back: "Back to the menu."
 help.quick_save: "Saves the game now to its slot."

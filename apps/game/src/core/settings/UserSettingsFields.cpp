@@ -36,6 +36,7 @@ constexpr auto Fields = std::to_array<UserSettingField>({
     {"shop_job_bar", &HudSettings::shopJobBar},
     {"name_spacing", &UiSettings::nameSpacing},
     {"reduce_flashes", &UiSettings::reduceFlashes},
+    {"reduced_motion", &UiSettings::reducedMotion},
     {"island_nature", &UiSettings::islandNature},
     {"continuous_music", &SoundSettings::continuousMusic},
     {"need_bubble_stack", &HudSettings::needBubbleStack},

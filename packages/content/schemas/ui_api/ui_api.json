@@ -1,5 +1,5 @@
 {
-  "version": "0.71.0",
+  "version": "0.72.0",
   "screens": {
     "ui": [
       {"name": "ui.setting", "kind": "function", "value": "any", "summary": "The value of a setting the game publishes; nil if it does not publish it.", "signature": "(name: string): any"},
@@ -339,6 +339,7 @@
       {"name": "animated_icons", "kind": "option", "value": "boolean", "summary": "The chart's and the City's icons move."},
       {"name": "favorite_food", "kind": "option", "value": "boolean", "summary": "The partner's favorite food."},
       {"name": "reduce_flashes", "kind": "option", "value": "boolean", "summary": "Soft, dim lightning and whole-screen technique flashes."},
+      {"name": "reduced_motion", "kind": "option", "value": "boolean", "summary": "The screens' decorative motion stands still."},
       {"name": "island_nature", "kind": "option", "value": "boolean", "summary": "Nature sound on the original's maps."},
       {"name": "entry", "kind": "argument", "value": "text", "summary": "When coming back from the partner's menu: items or partner, the entry that gets the focus in the original layout."}
     ],
@@ -1473,6 +1474,34 @@
       {"name": "collections.cup.<n>.curling", "kind": "setting", "value": "boolean", "summary": "Whether it is played as curling."},
       {"name": "collections.cup.<n>.mode", "kind": "setting", "value": "text", "summary": "The curling match it plays: singles, doubles, free_for_all or empty."},
       {"name": "collections.cup.<n>.teams", "kind": "setting", "value": "number", "summary": "How many teams its curling has; 0 for none."}
+    ],
+    "calendar": [
+      {"name": "hud.clock.year", "kind": "setting", "value": "number", "summary": "The year of the game clock."},
+      {"name": "hud.clock.day", "kind": "setting", "value": "number", "summary": "The day of the year, from 1."},
+      {"name": "season", "kind": "setting", "value": "text", "summary": "The current season, when seasons are on; empty when they are off."},
+      {"name": "reduced_motion", "kind": "option", "value": "boolean", "summary": "The screens' decorative motion stands still."},
+      {"name": "calendar.revision", "kind": "setting", "value": "number", "summary": "Goes up each time what is below changes."},
+      {"name": "calendar.arena_open", "kind": "setting", "value": "boolean", "summary": "Whether the city has its arena; before that, only the known cups held elsewhere are listed."},
+      {"name": "calendar.partner", "kind": "setting", "value": "text", "summary": "The name of the partner's species."},
+      {"name": "calendar.days", "kind": "setting", "value": "number", "summary": "How many days the year has."},
+      {"name": "calendar.day.<n>.cups", "kind": "setting", "value": "text", "summary": "The cups held on a day of the year, from 1: their numbers in the list below, joined by commas; empty for none."},
+      {"name": "calendar.cups", "kind": "setting", "value": "number", "summary": "How many cups the list has, the packs' ones included."},
+      {"name": "calendar.cup.<n>.state", "kind": "setting", "value": "text", "summary": "What the player knows of a cup: unknown (nothing else of it is told), closed, open or won."},
+      {"name": "calendar.cup.<n>.name", "kind": "setting", "value": "text", "summary": "Its name, a text key or plain text."},
+      {"name": "calendar.cup.<n>.index", "kind": "setting", "value": "number", "summary": "The base cup's number, from 0, for its emblem; -1 for a pack's cup or an unknown one."},
+      {"name": "calendar.cup.<n>.grade", "kind": "setting", "value": "text", "summary": "Its grade."},
+      {"name": "calendar.cup.<n>.banner", "kind": "setting", "value": "text", "summary": "A pack's cup's banner image; empty for none."},
+      {"name": "calendar.cup.<n>.admits", "kind": "setting", "value": "boolean", "summary": "Whether the partner's species may enter it, open or not."},
+      {"name": "calendar.cup.<n>.rivals", "kind": "setting", "value": "number", "summary": "How many of its rivals live in the city."},
+      {"name": "calendar.cup.<n>.rivals_needed", "kind": "setting", "value": "number", "summary": "How many it asks for before it opens; 0 when it asks for none."},
+      {"name": "calendar.cup.<n>.recruits", "kind": "setting", "value": "number", "summary": "How many of the residents it asks for by name live in the city."},
+      {"name": "calendar.cup.<n>.recruits_needed", "kind": "setting", "value": "number", "summary": "How many of those it asks for; 0 when it asks for none."},
+      {"name": "calendar.cup.<n>.grade_a_needed", "kind": "setting", "value": "boolean", "summary": "Whether it asks for the Grade A cup won."},
+      {"name": "calendar.cup.<n>.grade_a_won", "kind": "setting", "value": "boolean", "summary": "Whether that cup is won."},
+      {"name": "calendar.signed", "kind": "setting", "value": "number", "summary": "The cup the partner is entered in, by its number in the list; -1 for none."},
+      {"name": "calendar.signed_day", "kind": "setting", "value": "number", "summary": "The day of the year of that entry, from 1; 0 for none."},
+      {"name": "calendar.sign_up_until", "kind": "setting", "value": "number", "summary": "The last minute of the day that takes entries for that day's cups; from then on the entered one goes in. The day before takes them at any time."},
+      {"name": "calendar.enter_until", "kind": "setting", "value": "number", "summary": "The last minute of the day the entered one can go in."}
     ],
     "destination_choice": [
       {"name": "choose_destination", "kind": "command", "value": "any", "summary": "The place the player chose to go to."},

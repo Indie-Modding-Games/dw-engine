@@ -7,12 +7,21 @@
 #include <cstddef>
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
 
 namespace dwe::session {
 
 class GameSession;
 class TournamentTables;
+
+// The cup the partner is entered in and its day of the year, from 0.
+struct CupEntry {
+  std::int32_t cup = 0;
+  std::int32_t day = 0;
+
+  friend bool operator==(const CupEntry&, const CupEntry&) = default;
+};
 
 // The registration at the counter (story routine 18: dget/dget.c: initTournamentSchedule) and its
 // reminder each frame (tournament.c: updateTournamentRegistration).
@@ -23,6 +32,7 @@ public:
 
   // Whether the partner is registered already (trigger 37): the routine then ends at once.
   [[nodiscard]] bool registered() const;
+  [[nodiscard]] std::optional<CupEntry> entry(std::int32_t daysPerYear) const;
   // The five days' schedule from today on the active map's script (fillEnabledTournamentTable),
   // with what the partner may enter; clears the cup variable (writePStat(3, 0xFF)).
   core::Result<game::tournament::Schedule> openSchedule(GameSession& session);

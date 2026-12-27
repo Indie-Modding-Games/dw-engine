@@ -26,6 +26,7 @@ constexpr std::string_view RecruitTriggerEndKey = "recruit_trigger_end";
 constexpr std::string_view GradeAWonTriggerKey = "grade_a_won_trigger";
 constexpr std::string_view LocalListSectionKey = "local_list_section";
 constexpr std::string_view CountersKey = "counters";
+constexpr std::string_view ArenaTriggerKey = "arena_trigger";
 constexpr std::string_view CounterScriptKey = "script";
 constexpr std::string_view OwnCounterScriptsKey = "own";
 constexpr std::string_view LinesKey = "lines";
@@ -73,8 +74,8 @@ void readCounters(YamlReader& reader, const YamlNode& schedule, ScheduleRules& r
       !reader.expectKeys(*counters, CountersKey, {CounterScriptKey, OwnCounterScriptsKey})) {
     return;
   }
-  rules.counterScript = integer(reader, *counters, CounterScriptKey);
-  rules.ownCounterScripts = pairs(reader, *counters, OwnCounterScriptsKey);
+  rules.away.counterScript = integer(reader, *counters, CounterScriptKey);
+  rules.away.ownCounterScripts = pairs(reader, *counters, OwnCounterScriptsKey);
 }
 
 } // namespace
@@ -87,7 +88,7 @@ core::Result<ScheduleRules> parseScheduleRules(const ruleset::Section& section) 
                         {DayVariableKey, SpeciesVariableKey, TomorrowFlagKey, RegisteredTriggersKey,
                          OverlevelTriggerKey, LastMinuteTodayKey, CycleDaysKey,
                          RecruitTriggerEndKey, GradeAWonTriggerKey, LocalListSectionKey, LinesKey,
-                         SoundsKey, NoticeKey, CountersKey})) {
+                         SoundsKey, NoticeKey, CountersKey, ArenaTriggerKey})) {
     rules.dayVariable = integer(reader, schedule, DayVariableKey);
     rules.speciesVariable = integer(reader, schedule, SpeciesVariableKey);
     rules.tomorrowFlag = integer(reader, schedule, TomorrowFlagKey);
@@ -101,6 +102,7 @@ core::Result<ScheduleRules> parseScheduleRules(const ruleset::Section& section) 
     rules.recruitTriggerEnd = integer(reader, schedule, RecruitTriggerEndKey);
     rules.gradeAWonTrigger = integer(reader, schedule, GradeAWonTriggerKey);
     rules.localListSection = integer(reader, schedule, LocalListSectionKey);
+    rules.away.arenaTrigger = reader.optionalInteger<std::int32_t>(schedule, ArenaTriggerKey);
     readCounters(reader, schedule, rules);
     const YamlNode& lines = reader.field(schedule, LinesKey);
     if (reader.expectKeys(
