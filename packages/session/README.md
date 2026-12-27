@@ -167,6 +167,7 @@ played and saved.
 - `TournamentArenas.hpp`: the arenas the cups are fought on and the bracket the cup shows before each match.
 - `TournamentLines.hpp`: the tournaments' texts.
 - `TournamentLookups.hpp`: what the tournaments look up in the packs and the session: the map's cups and listing.
+- `TournamentOutlook.hpp`: the cups of the whole cycle away from the counters: their days and what the player knows of each.
 - `TournamentRegistration.hpp`: the registration at the counter and its reminder.
 - `TournamentRun.hpp`: the tournament being fought.
 - `TournamentTables.hpp`: the tournaments' tables and rules as the ruleset and data/stadium give them.
