@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds the weather's sounds (packages/content/packs/game/sound/weather/{rain,wind,thunder}.wav): our own synthesized
-rain hiss with drops, a rising and fading gust and a thunder crack with its rumble, 16-bit mono WAV at 22050 Hz, for
+rain hiss with drops, a long soft gust and a thunder crack with its rumble, 16-bit mono WAV at 22050 Hz, for
 apps/game's WeatherAmbience. Made from seeded noise by this script, so they are ours (CC0, see the folder's
 license.txt) and the output is the same on every run. Standard library only.
 
@@ -72,19 +72,20 @@ def rain(seconds=4.0):
     return normalised([0.75 * h + 1.6 * d for h, d in zip(hiss, drops)], 0.6)
 
 
-def wind(seconds=3.2):
+def wind(seconds=8.0):
+    """A long soft swell: the game plays them over each other, so they join in one breath of air."""
     rng = random.Random(7202)
     count = int(seconds * RATE)
-    band, rumble = BandPass(1.6), OnePole(240.0)
+    band, rumble, soft = BandPass(0.9), OnePole(220.0), OnePole(900.0)
     out = []
     for i in range(count):
         t = i / count
         swell = math.sin(math.pi * t) ** 2
-        flutter = 1.0 + 0.25 * math.sin(2.0 * math.pi * 3.1 * t * seconds) * math.sin(math.pi * t)
-        centre = 320.0 + 520.0 * swell + 60.0 * math.sin(2.0 * math.pi * 0.9 * t * seconds)
+        flutter = 1.0 + 0.1 * math.sin(2.0 * math.pi * 0.7 * t * seconds) * math.sin(math.pi * t)
+        centre = 260.0 + 220.0 * swell + 40.0 * math.sin(2.0 * math.pi * 0.35 * t * seconds)
         noise = rng.uniform(-1.0, 1.0)
-        out.append(swell * flutter * (band.run(noise, centre) + 0.35 * rumble.low(noise)))
-    return normalised(out, 0.6)
+        out.append(swell * flutter * (soft.low(band.run(noise, centre)) + 0.5 * rumble.low(noise)))
+    return normalised(out, 0.15)
 
 
 def thunder(seconds=5.5):

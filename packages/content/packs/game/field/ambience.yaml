@@ -14,16 +14,17 @@ mix:
   call_silence: [8, 26]
   place_silence: [2, 7]
 
-# The loops: gain is their level at full volume, wind what multiplies it in full wind.
+# The loops: gain is their level at full volume, wind what multiplies it in full wind. Wind and leaves stay
+# under the song: 5 dB below the other loops, and at most a fifth louder in full wind.
 sounds:
-  forest_day: { file: sound/nature/forest_day, gain: 0.5, wind: 1.25 }
-  forest_dusk: { file: sound/nature/forest_dusk, gain: 0.5, wind: 1.25 }
-  forest_night: { file: sound/nature/forest_night, gain: 0.45, wind: 1.25 }
-  leaves: { file: sound/nature/leaves, gain: 0.45, wind: 1.7 }
+  forest_day: { file: sound/nature/forest_day, gain: 0.42, wind: 1.1 }
+  forest_dusk: { file: sound/nature/forest_dusk, gain: 0.42, wind: 1.1 }
+  forest_night: { file: sound/nature/forest_night, gain: 0.38, wind: 1.1 }
+  leaves: { file: sound/nature/leaves, gain: 0.28, wind: 1.2 }
   crickets: { file: sound/nature/crickets, gain: 0.4 }
   cave: { file: sound/nature/cave, gain: 0.45 }
-  heights: { file: sound/nature/heights, gain: 0.45, wind: 1.7 }
-  sea_far: { file: sound/nature/sea_far, gain: 0.45, wind: 1.4 }
+  heights: { file: sound/nature/heights, gain: 0.27, wind: 1.2 }
+  sea_far: { file: sound/nature/sea_far, gain: 0.45, wind: 1.2 }
   waterfall: { file: sound/nature/waterfall }
   waterfall_far: { file: sound/nature/waterfall_far, gain: 0.8 }
   stream: { file: sound/nature/stream, gain: 0.8 }
@@ -49,11 +50,11 @@ sounds:
   cicadas: { file: sound/nature/things/cicadas, gain: 0.5 }
   clock: { file: sound/nature/things/clock, gain: 0.65 }
   clockwork: { file: sound/nature/things/clockwork, gain: 0.7 }
-  cloth: { file: sound/nature/things/cloth, gain: 0.7, wind: 1.6 }
-  crackling_leaves: { file: sound/nature/things/crackling_leaves, gain: 0.7, wind: 1.5 }
+  cloth: { file: sound/nature/things/cloth, gain: 0.4, wind: 1.2 }
+  crackling_leaves: { file: sound/nature/things/crackling_leaves, gain: 0.38, wind: 1.2 }
   creaking_metal: { file: sound/nature/things/creaking_metal, gain: 0.7 }
-  creaking_rope: { file: sound/nature/things/creaking_rope, gain: 0.7, wind: 1.3 }
-  creaking_wood: { file: sound/nature/things/creaking_wood, gain: 0.7, wind: 1.3 }
+  creaking_rope: { file: sound/nature/things/creaking_rope, gain: 0.7, wind: 1.15 }
+  creaking_wood: { file: sound/nature/things/creaking_wood, gain: 0.7, wind: 1.15 }
   crystal_chimes: { file: sound/nature/things/crystal_chimes, gain: 0.7 }
   crystal_hum: { file: sound/nature/things/crystal_hum, gain: 0.55 }
   electric_arc: { file: sound/nature/things/electric_arc, gain: 0.5 }
@@ -73,12 +74,12 @@ sounds:
   loom: { file: sound/nature/things/loom, gain: 0.7 }
   machine: { file: sound/nature/things/machine, gain: 0.6 }
   market_crowd: { file: sound/nature/things/market_crowd, gain: 0.6 }
-  mill: { file: sound/nature/things/mill, gain: 0.7, wind: 1.3 }
+  mill: { file: sound/nature/things/mill, gain: 0.7, wind: 1.15 }
   murmurs: { file: sound/nature/things/murmurs, gain: 0.55 }
   music_box: { file: sound/nature/things/music_box, gain: 0.7 }
   paper_rustle: { file: sound/nature/things/paper_rustle, gain: 0.7 }
   pencil_scratch: { file: sound/nature/things/pencil_scratch, gain: 0.6 }
-  pinwheels: { file: sound/nature/things/pinwheels, gain: 0.7, wind: 1.5 }
+  pinwheels: { file: sound/nature/things/pinwheels, gain: 0.45, wind: 1.2 }
   purr: { file: sound/nature/things/purr, gain: 0.6 }
   rain: { file: sound/nature/things/rain, gain: 0.7 }
   sand_slide: { file: sound/nature/things/sand_slide, gain: 0.7 }
@@ -95,9 +96,9 @@ sounds:
   thunder: { file: sound/nature/things/thunder, gain: 0.6 }
   water_wheel: { file: sound/nature/things/water_wheel, gain: 0.7 }
   whirlpool: { file: sound/nature/things/whirlpool, gain: 0.7 }
-  wind_chimes: { file: sound/nature/things/wind_chimes, gain: 0.7, wind: 1.5 }
-  wind_gap: { file: sound/nature/things/wind_gap, gain: 0.7, wind: 1.5 }
-  wind_pipe: { file: sound/nature/things/wind_pipe, gain: 0.7, wind: 1.4 }
+  wind_chimes: { file: sound/nature/things/wind_chimes, gain: 0.7, wind: 1.2 }
+  wind_gap: { file: sound/nature/things/wind_gap, gain: 0.38, wind: 1.2 }
+  wind_pipe: { file: sound/nature/things/wind_pipe, gain: 0.4, wind: 1.2 }
 
 # Other names the maps use for a sound above.
 aliases:
@@ -219,42 +220,44 @@ beds:
     animals: [gull]
 
 # The animals: when they call, and in the rain. fair is silent in it; wet calls in it at any hour.
+# gain keeps an animal's loudest call about 5 dB over the quietest loop it calls in, by the measured
+# loudness of its files.
 animals:
   tit:
     calls: [sound/nature/calls/tit_1, sound/nature/calls/tit_2,
             sound/nature/calls/tit_3, sound/nature/calls/tit_4]
     hours: [day]
-    gain: 0.55
+    gain: 0.105
   chaffinch:
     calls: [sound/nature/calls/chaffinch_1, sound/nature/calls/chaffinch_2,
             sound/nature/calls/chaffinch_3, sound/nature/calls/chaffinch_4]
     hours: [day]
-    gain: 0.55
+    gain: 0.155
   blackbird:
     calls: [sound/nature/calls/blackbird_1, sound/nature/calls/blackbird_2,
             sound/nature/calls/blackbird_3, sound/nature/calls/blackbird_4]
     hours: [day, dusk]
-    gain: 0.6
+    gain: 0.15
   robin:
     calls: [sound/nature/calls/robin_1, sound/nature/calls/robin_2,
             sound/nature/calls/robin_3, sound/nature/calls/robin_4]
     hours: [day, dusk]
-    gain: 0.55
+    gain: 0.11
   chiffchaff:
     calls: [sound/nature/calls/chiffchaff_1, sound/nature/calls/chiffchaff_2,
             sound/nature/calls/chiffchaff_3, sound/nature/calls/chiffchaff_4]
     hours: [day]
-    gain: 0.5
+    gain: 0.19
   cuckoo:
     calls: [sound/nature/calls/cuckoo_1, sound/nature/calls/cuckoo_2,
             sound/nature/calls/cuckoo_3, sound/nature/calls/cuckoo_4]
     hours: [day]
-    gain: 0.5
+    gain: 0.29
   pigeon:
     calls: [sound/nature/calls/pigeon_1, sound/nature/calls/pigeon_2,
             sound/nature/calls/pigeon_3, sound/nature/calls/pigeon_4]
     hours: [day]
-    gain: 0.5
+    gain: 0.185
   woodpecker:
     calls: [sound/nature/calls/woodpecker_1, sound/nature/calls/woodpecker_2,
             sound/nature/calls/woodpecker_3, sound/nature/calls/woodpecker_4]
@@ -264,22 +267,22 @@ animals:
     calls: [sound/nature/calls/gull_1, sound/nature/calls/gull_2,
             sound/nature/calls/gull_3, sound/nature/calls/gull_4]
     hours: [day]
-    gain: 0.45
+    gain: 0.23
   tawny_owl:
     calls: [sound/nature/calls/tawny_owl_1, sound/nature/calls/tawny_owl_2,
             sound/nature/calls/tawny_owl_3, sound/nature/calls/tawny_owl_4]
     hours: [night]
-    gain: 0.5
+    gain: 0.14
   scops_owl:
     calls: [sound/nature/calls/scops_owl_1, sound/nature/calls/scops_owl_2,
             sound/nature/calls/scops_owl_3, sound/nature/calls/scops_owl_4]
     hours: [dusk, night]
-    gain: 0.45
+    gain: 0.21
   tree_frog:
     calls: [sound/nature/calls/tree_frog_1, sound/nature/calls/tree_frog_2,
             sound/nature/calls/tree_frog_3, sound/nature/calls/tree_frog_4]
     hours: [night]
-    gain: 0.4
+    gain: 0.36
     weather: wet
   pond_frog:
     calls: [sound/nature/calls/pond_frog_1, sound/nature/calls/pond_frog_2,
