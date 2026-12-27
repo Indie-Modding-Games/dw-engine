@@ -384,7 +384,7 @@ help.fast_tallies: "Antrenmandan ve savaştan sonraki değer sayımları daha az
 help.frame_tall_partner: "Sahada kamera biraz kayarak büyük bir partnerin ekranda yanına sığmasını sağlar ve orada sabitlenir."
 help.walk_as_rookie: "Sahada partnerin bu hayattaki Çocuk hâliyle yürür; gerçek biçimini savaşlarda, evrimlerde ve mini oyunlarda gösterir."
 help.stream_effects: "İzleyiciler kendi sohbet botun üzerinden partnerine küçük efektler için oy verir ya da öder. Oyun, yayın uygulaman için bir katman sayfası yazar."
-help.hold_to_cancel_evolution: "Zamanın getirdiği bir evrim başladığında iptali yaklaşık bir saniye basılı tutmak onu durdurur. Partnerin olduğu gibi kalır ve bir sonraki uykusundan sonra yeniden evrimleşebilir. Hikâyenin ya da bir eşyanın yol açtığı evrimler durdurulamaz."
+help.hold_to_cancel_evolution: "Zamanın getirdiği bir evrim başladığında iptali yaklaşık iki saniye basılı tutmak onu durdurur. Partnerin olduğu gibi kalır ve bir sonraki uykusundan sonra yeniden evrimleşebilir. Hikâyenin ya da bir eşyanın yol açtığı evrimler durdurulamaz."
 help.random_eligible_evolution: "Birden çok evrim uygun olduğunda, orijinalin seçimi yerine biri rastgele çekilir. Çekiliş kaydına bağlıdır."
 help.evolution_timer_info: "Partnerin sayfası, sayaç yerine bir sonraki evrim kontrolüne kalan saatleri gösterir; ömrü azaldığında kırmızıya döner: bir günden az ya da evrimin hâlâ gerektirdiğinden az kaldığında. Kısa bir bildirim seni sahada günde bir kez uyarır."
 help.roaming_rare_chance: "Mamemon, MetalMamemon ve Piximon'un, haritalarına her girdiğinde ne sıklıkla ortaya çıkacağı. Orijinaldeki olasılık %3."

@@ -294,7 +294,7 @@ help.difficulty: "Normal är originalet. Lätt: din partner slår hårdare, tar 
 help.skip_evolution: "OK eller Avbryt avslutar en utvecklings scen direkt. Den nya formen blir densamma."
 help.fast_tallies: "Värdesummeringarna efter träning och efter en strid väntar mindre och går fortare, och visar tangenten som hoppar över dem."
 help.frame_tall_partner: "Ute i världen flyttar sig kameran lite så att en stor partner får plats på skärmen bredvid dig, och stannar där."
-help.hold_to_cancel_evolution: "När en utveckling som tiden har orsakat börjar, stoppar du den genom att hålla in Avbryt i ungefär en sekund. Din partner förblir som den är och kan utvecklas igen efter nästa sömn. Utvecklingar som berättelsen eller ett föremål orsakar kan inte stoppas."
+help.hold_to_cancel_evolution: "När en utveckling som tiden har orsakat börjar, stoppar du den genom att hålla in Avbryt i ungefär två sekunder. Din partner förblir som den är och kan utvecklas igen efter nästa sömn. Utvecklingar som berättelsen eller ett föremål orsakar kan inte stoppas."
 help.random_eligible_evolution: "När flera utvecklingar är möjliga lottas en av dem i stället för originalets val. Lottningen kommer från din sparfil."
 help.evolution_timer_info: "Partnerns sida visar timmarna kvar till nästa utvecklingskontroll i stället för räknaren, och livslängden blir röd när lite är kvar: under en dag, eller mindre än utvecklingen fortfarande behöver. Ett kort meddelande varnar dig en gång om dagen ute i världen."
 help.roaming_rare_chance: "Hur ofta Mamemon, MetalMamemon och Piximon dyker upp varje gång du går in på deras karta. Originalets chans är 3%."

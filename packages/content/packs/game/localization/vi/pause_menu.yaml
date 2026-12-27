@@ -294,7 +294,7 @@ help.difficulty: "Thường là như bản gốc. Dễ: đồng hành đánh m�
 help.skip_evolution: "Xác nhận hoặc hủy để kết thúc ngay cảnh tiến hóa. Dạng mới vẫn như vậy."
 help.fast_tallies: "Phần đếm chỉ số sau khi tập và sau trận đấu chờ ít hơn, chạy nhanh hơn và hiện phím để bỏ qua."
 help.frame_tall_partner: "Trên bản đồ, camera dịch nhẹ để đồng hành to vừa màn hình bên cạnh bạn, rồi giữ ở đó."
-help.hold_to_cancel_evolution: "Khi một lần tiến hóa do thời gian bắt đầu, giữ nút hủy khoảng một giây sẽ dừng nó. Đồng hành giữ nguyên dạng và có thể tiến hóa lại sau lần ngủ tới. Tiến hóa do cốt truyện hay vật phẩm thì không dừng được."
+help.hold_to_cancel_evolution: "Khi một lần tiến hóa do thời gian bắt đầu, giữ nút hủy khoảng hai giây sẽ dừng nó. Đồng hành giữ nguyên dạng và có thể tiến hóa lại sau lần ngủ tới. Tiến hóa do cốt truyện hay vật phẩm thì không dừng được."
 help.random_eligible_evolution: "Khi có nhiều dạng tiến hóa đủ điều kiện, một dạng được bốc thăm ngẫu nhiên thay vì cách chọn của bản gốc. Lượt bốc thăm dựa trên bản lưu của bạn."
 help.evolution_timer_info: "Trang đồng hành hiện số giờ còn lại đến lần xét tiến hóa tới thay cho bộ đếm, và tuổi thọ chuyển đỏ khi còn ít: dưới một ngày, hoặc ít hơn thời gian tiến hóa còn cần. Mỗi ngày một thông báo ngắn sẽ nhắc bạn trên bản đồ."
 help.roaming_rare_chance: "Mamemon, MetalMamemon và Piximon xuất hiện thường xuyên thế nào mỗi lần bạn vào bản đồ của chúng. Bản gốc là 3%."

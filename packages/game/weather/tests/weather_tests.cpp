@@ -368,6 +368,25 @@ TEST_CASE("a season's look fades in and out, neutral with nothing to show") {
   CHECK(blend.look().neutral());
 }
 
+TEST_CASE("nothing falls from the trees of an area without foliage") {
+  using dwe::game::weather::parseClimateRules;
+  const auto rules = parseClimateRules(
+      "period_hours: 3\nkeep_chance: 0.5\nfade_seconds: 8\nareas:\n"
+      "  - id: snow\n    maps: [x*]\n    weights: { clear: 1 }\n    foliage_falls: false\n"
+      "  - id: wood\n    maps: [y*]\n    weights: { clear: 1 }\n"
+      "seasons:\n  days: 2\n  spring: { petals: 1 }\n  summer: {}\n  autumn: { leaves: 1 }\n"
+      "  winter: {}\n");
+  REQUIRE(rules.has_value());
+  using dwe::game::weather::Season;
+  const auto look = [&](std::size_t area, Season season) {
+    return dwe::game::weather::seasonLookOf(*rules, rules->areas.at(area), season, 1.0F);
+  };
+  CHECK(look(0, Season::Spring).petals == doctest::Approx(0.0F));
+  CHECK(look(0, Season::Autumn).leaves == doctest::Approx(0.0F));
+  CHECK(look(1, Season::Spring).petals == doctest::Approx(1.0F));
+  CHECK(look(1, Season::Autumn).leaves == doctest::Approx(1.0F));
+}
+
 TEST_CASE("bad seasons are refused") {
   using dwe::game::weather::parseClimateRules;
   const std::string head = "period_hours: 3\nkeep_chance: 0.5\nfade_seconds: 8\nareas:\n"

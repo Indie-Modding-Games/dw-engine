@@ -9,6 +9,7 @@
 #include <string>
 #include <variant>
 
+#include "death/death/EggIcon.hpp"
 #include "death/death/EggSkin.hpp"
 
 namespace dwe::app {
@@ -26,7 +27,7 @@ core::Result<assets::Image> skinIcon(const assets::VirtualFileSystem& files,
   return ui::parseImageReference(skin)
       .and_then(
           [&](const ui::ImageReference& reference) { return ui::loadImage(files, reference); })
-      .transform([&](const assets::Image& image) { return paintEggIcon(egg, image); });
+      .transform([&](const assets::Image& image) { return paintEggIconSheet(egg, image); });
 }
 
 } // namespace

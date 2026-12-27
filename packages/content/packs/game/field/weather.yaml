@@ -141,6 +141,7 @@ areas:
     neighbours: [ancient_regions]
     # Always snow: the season only pushes it a little.
     season_strength: 0.4
+    foliage_falls: false
   # Ancient Dino and Speedy Regions.
   - id: ancient_regions
     maps: [koda*]
@@ -152,6 +153,7 @@ areas:
     weights: { clear: 2, cloudy: 2, light_snow: 4, heavy_snow: 3, fog: 1, wind: 2 }
     neighbours: [great_canyon, misty_trees]
     season_strength: 0.4
+    foliage_falls: false
   # Beetle Land: forest.
   - id: beetle_land
     maps: [betl*]

@@ -384,7 +384,7 @@ help.fast_tallies: "Hitungan status setelah latihan dan pertarungan menunggu leb
 help.frame_tall_partner: "Di lapangan kamera bergeser sedikit agar partner besar muat di layar di sampingmu, lalu diam di sana."
 help.walk_as_rookie: "Di lapangan partnermu berjalan sebagai Rookie-nya di hidup ini, dan menunjukkan bentuk aslinya di pertarungan, evolusi dan minigame."
 help.stream_effects: "Penonton memilih atau membayar efek kecil pada partnermu, lewat bot chat milikmu. Game menulis halaman overlay untuk aplikasi siaranmu."
-help.hold_to_cancel_evolution: "Saat evolusi karena waktu dimulai, menahan batal sekitar satu detik menghentikannya. Partnermu tetap seperti itu dan bisa berevolusi lagi setelah tidur berikutnya. Evolusi karena cerita atau item tidak bisa dihentikan."
+help.hold_to_cancel_evolution: "Saat evolusi karena waktu dimulai, menahan batal sekitar dua detik menghentikannya. Partnermu tetap seperti itu dan bisa berevolusi lagi setelah tidur berikutnya. Evolusi karena cerita atau item tidak bisa dihentikan."
 help.random_eligible_evolution: "Jika beberapa evolusi memenuhi syarat, satu diundi acak, bukan pilihan aslinya. Undian berasal dari save-mu."
 help.evolution_timer_info: "Halaman partner menunjukkan jam tersisa sampai cek evolusi berikutnya, bukan penghitungnya, dan umurnya menjadi merah saat tinggal sedikit: kurang dari sehari, atau kurang dari yang masih dibutuhkan evolusi. Notifikasi singkat memperingatkanmu sekali sehari di lapangan."
 help.roaming_rare_chance: "Seberapa sering Mamemon, MetalMamemon dan Piximon muncul tiap kali kamu masuk peta mereka. Peluang aslinya 3%."

@@ -319,7 +319,7 @@ help.fast_tallies: "训练后和战斗后的属性结算等待更短、计数更
 help.frame_tall_partner: "在场景中镜头会稍微移动，让大型伙伴和你一起出现在画面里，然后停稳。"
 help.walk_as_rookie: "在野外，你的伙伴以这一生中的成长期形态行走，在战斗、进化和小游戏中显示真实形态。"
 help.stream_effects: "观众通过你自己的聊天机器人为伙伴投票或付费触发小效果。游戏会为你的直播软件写出叠加页面。"
-help.hold_to_cancel_evolution: "随时间到来的进化开始时，按住取消约一秒即可停止。伙伴保持原样，下次睡觉后可能再次进化。剧情或道具引起的进化无法停止。"
+help.hold_to_cancel_evolution: "随时间到来的进化开始时，按住取消约两秒即可停止。伙伴保持原样，下次睡觉后可能再次进化。剧情或道具引起的进化无法停止。"
 help.random_eligible_evolution: "有多个进化符合条件时，从中随机抽取一个，而不是按原作的选择。抽取结果由存档决定。"
 help.evolution_timer_info: "伙伴页面以距离下次进化判定的剩余小时代替计数器；寿命所剩不多时（不足一天，或少于进化仍需的时间）寿命显示为红色。在场景中每天会有一次简短提醒。"
 help.roaming_rare_chance: "每次进入地图时Mamemon、MetalMamemon和Piximon出现的几率。原版为3%。"

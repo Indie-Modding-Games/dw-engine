@@ -384,7 +384,7 @@ help.fast_tallies: "De waardetellingen na training en na een gevecht wachten kor
 help.frame_tall_partner: "In het veld schuift de camera een beetje zodat een grote partner naast je in beeld past, en blijft daar."
 help.walk_as_rookie: "In het veld loopt je partner als het Kind dat hij in dit leven was, en toont hij zijn echte vorm in gevechten, evoluties en minispellen."
 help.stream_effects: "Kijkers stemmen op of betalen voor kleine effecten op je partner, via je eigen chatbot. Het spel schrijft een overlaypagina voor je streamingapp."
-help.hold_to_cancel_evolution: "Begint een evolutie die door de tijd komt, dan stopt annuleren ongeveer een seconde vasthouden hem. Je partner blijft zoals hij is en kan na zijn volgende slaap weer evolueren. Evoluties door het verhaal of een voorwerp zijn niet te stoppen."
+help.hold_to_cancel_evolution: "Begint een evolutie die door de tijd komt, dan stopt annuleren ongeveer twee seconden vasthouden hem. Je partner blijft zoals hij is en kan na zijn volgende slaap weer evolueren. Evoluties door het verhaal of een voorwerp zijn niet te stoppen."
 help.random_eligible_evolution: "Komen meerdere evoluties in aanmerking, dan wordt er willekeurig één geloot in plaats van de keuze van het origineel. De loting komt uit je opslag."
 help.evolution_timer_info: "De partnerpagina toont de uren tot de volgende evolutiecontrole in plaats van de teller, en de levensduur wordt rood als er weinig over is: minder dan een dag, of minder dan de evolutie nog nodig heeft. Een korte melding waarschuwt je eens per dag in het veld."
 help.roaming_rare_chance: "Hoe vaak Mamemon, MetalMamemon en Piximon verschijnen telkens als je hun kaart betreedt. De kans in het origineel is 3%."

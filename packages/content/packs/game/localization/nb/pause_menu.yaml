@@ -294,7 +294,7 @@ help.difficulty: "Normal er originalen. Lett: partneren slår hardere, tåler me
 help.skip_evolution: "Bekreft eller avbryt avslutter en digivolusjonsscene med en gang. Den nye formen blir den samme."
 help.fast_tallies: "Opptellingen av verdier etter trening og kamp venter mindre og går fortere, og viser tasten som hopper over den."
 help.frame_tall_partner: "I feltet flytter kameraet seg litt så en stor partner får plass på skjermen ved siden av deg, og blir der."
-help.hold_to_cancel_evolution: "Når en digivolusjon som tiden utløste begynner, stopper du den ved å holde inne avbryt i omtrent ett sekund. Partneren blir som den er og kan digivolvere igjen etter neste søvn. Digivolusjoner som historien eller en gjenstand utløser, kan ikke stoppes."
+help.hold_to_cancel_evolution: "Når en digivolusjon som tiden utløste begynner, stopper du den ved å holde inne avbryt i omtrent to sekunder. Partneren blir som den er og kan digivolvere igjen etter neste søvn. Digivolusjoner som historien eller en gjenstand utløser, kan ikke stoppes."
 help.random_eligible_evolution: "Når flere digivolusjoner er mulige, trekkes en av dem tilfeldig i stedet for originalens valg. Trekningen kommer fra lagringen din."
 help.evolution_timer_info: "Partnerens side viser timene som er igjen til neste digivolusjonssjekk i stedet for telleren, og levetiden blir rød når det er lite igjen: under en dag, eller mindre enn digivolusjonen fortsatt trenger. Et kort varsel advarer deg én gang om dagen i feltet."
 help.roaming_rare_chance: "Hvor ofte Mamemon, MetalMamemon og Piximon dukker opp hver gang du går inn på kartet deres. Originalens sjanse er 3%."

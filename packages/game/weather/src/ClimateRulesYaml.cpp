@@ -250,6 +250,36 @@ void joinNeighbours(YamlReader& reader, const YamlNode& node, ClimateRules& rule
   }
 }
 
+ClimateArea readArea(YamlReader& reader, const YamlNode& node) {
+  ClimateArea area;
+  area.id = reader.text(reader.field(node, "id"));
+  area.maps = readMaps(reader, reader.field(node, "maps"), "maps");
+  area.weights = readWeights(reader, reader.field(node, "weights"));
+  if (const YamlNode* strength = node.find("season_strength")) {
+    area.seasonStrength = readUnit(reader, *strength, "the season's strength");
+  }
+  if (const YamlNode* falls = node.find("foliage_falls")) {
+    area.foliageFalls = reader.boolean(*falls);
+  }
+  if (const YamlNode* snow = node.find("snow_from_rain")) {
+    area.snowFromRain = reader.boolean(*snow);
+  }
+  if (const YamlNode* wind = node.find("wind")) {
+    const std::string carries = reader.text(*wind);
+    if (carries == "dust") {
+      area.wind = WindDebris::Dust;
+    } else if (reader.ok() && carries != "leaves") {
+      reader.fail(*wind, "the wind carries leaves or dust");
+    }
+  }
+  if (const YamlNode* neighbours = node.find("neighbours")) {
+    for (const YamlNode& id : reader.sequence(*neighbours, "neighbours")) {
+      area.neighbours.push_back(reader.text(id));
+    }
+  }
+  return area;
+}
+
 } // namespace
 
 core::Result<ClimateRules> parseClimateRules(std::string_view yaml) {
@@ -280,33 +310,12 @@ core::Result<ClimateRules> parseClimateRules(std::string_view yaml) {
     rules.noWeather = readMaps(reader, *none, "no_weather");
   }
   for (const YamlNode& node : reader.sequence(reader.field(*tree, "areas"), "areas")) {
-    if (!reader.expectKeys(node, "an area", {"id", "maps", "weights"},
-                           {"season_strength", "snow_from_rain", "neighbours", "wind"})) {
+    if (!reader.expectKeys(
+            node, "an area", {"id", "maps", "weights"},
+            {"season_strength", "foliage_falls", "snow_from_rain", "neighbours", "wind"})) {
       break;
     }
-    ClimateArea area;
-    area.id = reader.text(reader.field(node, "id"));
-    area.maps = readMaps(reader, reader.field(node, "maps"), "maps");
-    area.weights = readWeights(reader, reader.field(node, "weights"));
-    if (const YamlNode* strength = node.find("season_strength")) {
-      area.seasonStrength = readUnit(reader, *strength, "the season's strength");
-    }
-    if (const YamlNode* snow = node.find("snow_from_rain")) {
-      area.snowFromRain = reader.boolean(*snow);
-    }
-    if (const YamlNode* wind = node.find("wind")) {
-      const std::string carries = reader.text(*wind);
-      if (carries == "dust") {
-        area.wind = WindDebris::Dust;
-      } else if (reader.ok() && carries != "leaves") {
-        reader.fail(*wind, "the wind carries leaves or dust");
-      }
-    }
-    if (const YamlNode* neighbours = node.find("neighbours")) {
-      for (const YamlNode& id : reader.sequence(*neighbours, "neighbours")) {
-        area.neighbours.push_back(reader.text(id));
-      }
-    }
+    ClimateArea area = readArea(reader, node);
     if (reader.ok() && std::ranges::any_of(rules.areas, [&](const ClimateArea& other) {
           return other.id == area.id;
         })) {

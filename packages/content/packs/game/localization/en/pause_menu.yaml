@@ -384,7 +384,7 @@ help.fast_tallies: "The stat counts after training and after a battle wait less 
 help.frame_tall_partner: "In the field the camera shifts a little so a big partner fits on screen beside you, and settles there."
 help.walk_as_rookie: "In the field your partner walks as the Rookie it was in this life, and shows its real form in fights, evolutions and minigames."
 help.stream_effects: "Viewers vote on or pay for small effects on your partner, through your own chat bot. The game writes an overlay page for your streaming app."
-help.hold_to_cancel_evolution: "When an evolution that time brought on begins, holding cancel for about a second stops it. Your partner stays as it is and may evolve again after its next sleep. Evolutions the story or an item causes cannot be stopped."
+help.hold_to_cancel_evolution: "When an evolution that time brought on begins, holding cancel for about two seconds stops it. Your partner stays as it is and may evolve again after its next sleep. Evolutions the story or an item causes cannot be stopped."
 help.random_eligible_evolution: "When several evolutions qualify, one of them is drawn at random instead of the original's pick. The draw comes from your save."
 help.evolution_timer_info: "The partner's page shows the hours left until its next evolution check instead of the counter, and its lifetime turns red when little is left: under a day, or less than the evolution still needs. A short notice warns you once a day on the field."
 help.roaming_rare_chance: "How often Mamemon, MetalMamemon and Piximon show up each time you enter their map. The original's chance is 3%."

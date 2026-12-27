@@ -136,6 +136,7 @@ dwe_add_app_core(game_core
         src/death/death/DeathScene.cpp
         src/death/death/DeathShards.cpp
         src/death/death/DeathStage.cpp
+        src/death/death/EggIcon.cpp
         src/death/death/EggSkin.cpp
         src/death/death/RebirthEgg.cpp
         src/dev_assets_banner.cpp
@@ -504,6 +505,7 @@ dwe_add_app_core(game_core
         src/care/field/CareToasts.cpp
         src/care/field/FarmBubble.cpp
         src/inventory/field_items/FieldItemsScreen.cpp
+        src/inventory/field_items/ItemDrawingsChoice.cpp
         src/field_numbers.cpp
         src/tournament/medals/AwardScreen.cpp
         src/fishing/fishing/FishingCameraView.cpp

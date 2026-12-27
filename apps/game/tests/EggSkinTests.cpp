@@ -7,6 +7,7 @@
 #include <utility>
 #include <vector>
 
+#include "death/death/EggIcon.hpp"
 #include "death/death/EggSkin.hpp"
 
 using dwe::app::BodyFace;
@@ -101,4 +102,26 @@ TEST_CASE("species.md eggs: the box icon of a skin is the egg from the front, ou
     ++edge;
   }
   CHECK(pixelAt(icon, edge, middle) == std::array<std::uint8_t, 4>{0, 0, 0, 255});
+}
+
+TEST_CASE("species.md eggs: the icon sheet has the disc's look, pixel art and a smooth drawing") {
+  const dwe::assets::Image disc = dwe::app::paintEggIcon(diamondEgg(), halvesSkin());
+  const dwe::assets::Image sheet = dwe::app::paintEggIconSheet(diamondEgg(), halvesSkin());
+  REQUIRE(sheet.width == dwe::app::EggIconSheetWidth);
+  REQUIRE(sheet.height == dwe::app::EggIconSheetHeight);
+  CHECK(pixelAt(sheet, 40, 48) == pixelAt(disc, 40, 48));
+  for (const dwe::app::EggIconPlace place : {dwe::app::PixelEggIcon, dwe::app::SmoothEggIcon}) {
+    const std::uint32_t row = place.y + (place.side / 2);
+    const auto left = pixelAt(sheet, place.x + (place.side * 2 / 5), row);
+    const auto right = pixelAt(sheet, place.x + (place.side * 3 / 5), row);
+    CHECK(left[0] > left[2]);
+    CHECK(right[2] > right[0]);
+    CHECK(left[3] == 255);
+    CHECK(pixelAt(sheet, place.x, place.y)[3] == 0);
+  }
+}
+
+TEST_CASE("species.md eggs: an egg without pixels leaves the drawn finishes empty") {
+  const dwe::assets::Image sheet = dwe::app::paintEggIconSheet(diamondEgg(), {});
+  CHECK(pixelAt(sheet, 192, 96)[3] == 0);
 }

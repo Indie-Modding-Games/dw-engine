@@ -384,7 +384,7 @@ help.fast_tallies: "Liczniki statystyk po treningu i po walce czekają krócej, 
 help.frame_tall_partner: "W terenie kamera lekko się przesuwa, by duży partner zmieścił się na ekranie obok ciebie, i tam zostaje."
 help.walk_as_rookie: "W terenie twój partner chodzi jako Dziecko, którym był w tym życiu, a swoją prawdziwą postać pokazuje w walkach, ewolucjach i minigrach."
 help.stream_effects: "Widzowie głosują lub płacą za małe efekty na twoim partnerze przez twojego własnego bota czatu. Gra zapisuje stronę nakładki dla twojej aplikacji do streamowania."
-help.hold_to_cancel_evolution: "Gdy zaczyna się ewolucja wywołana upływem czasu, przytrzymanie anulowania przez około sekundę ją przerywa. Partner zostaje taki, jaki jest, i może ewoluować znowu po kolejnym śnie. Ewolucji wywołanych przez fabułę lub przedmiot nie da się przerwać."
+help.hold_to_cancel_evolution: "Gdy zaczyna się ewolucja wywołana upływem czasu, przytrzymanie anulowania przez około dwie sekundy ją przerywa. Partner zostaje taki, jaki jest, i może ewoluować znowu po kolejnym śnie. Ewolucji wywołanych przez fabułę lub przedmiot nie da się przerwać."
 help.random_eligible_evolution: "Gdy pasuje kilka ewolucji, jedna jest losowana zamiast wyboru z oryginału. Losowanie zależy od twojego zapisu."
 help.evolution_timer_info: "Strona partnera pokazuje godziny do następnego sprawdzenia ewolucji zamiast licznika, a czas życia robi się czerwony, gdy zostaje go mało: poniżej doby lub mniej, niż ewolucja jeszcze potrzebuje. Krótki komunikat ostrzega cię raz dziennie w terenie."
 help.roaming_rare_chance: "Jak często Mamemon, MetalMamemon i Piximon pojawiają się przy każdym wejściu na ich mapę. W oryginale szansa wynosi 3%."

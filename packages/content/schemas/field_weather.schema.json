@@ -121,6 +121,10 @@
             "maximum": 1,
             "description": "How much the seasons move the area (1 fully; less for a climate of its own)."
           },
+          "foliage_falls": {
+            "description": "Whether the seasons' petals and leaves fall in the area (default true).",
+            "type": "boolean"
+          },
           "snow_from_rain": {
             "description": "Whether a cold season turns part of the area's rain into snow (default true).",
             "type": "boolean"

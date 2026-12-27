@@ -387,7 +387,7 @@ help.fast_tallies: "Los recuentos de stats tras entrenar y tras un combate esper
 help.frame_tall_partner: "En el campo la cámara se desplaza un poco para que un compañero grande quepa en pantalla a tu lado, y se asienta ahí."
 help.walk_as_rookie: "En el campo tu compañero camina como el Rookie que fue en esta vida, y muestra su forma real en combates, evoluciones y minijuegos."
 help.stream_effects: "Los espectadores votan o pagan pequeños efectos para tu compañero con tu propio bot de chat. El juego escribe una página de overlay para tu programa de stream."
-help.hold_to_cancel_evolution: "Cuando empieza una evolución que llegó con el tiempo, mantener cancelar cerca de un segundo la detiene. Tu compañero se queda como está y puede volver a evolucionar tras su próximo sueño. Las evoluciones de la historia o de un objeto no se pueden detener."
+help.hold_to_cancel_evolution: "Cuando empieza una evolución que llegó con el tiempo, mantener cancelar cerca de dos segundos la detiene. Tu compañero se queda como está y puede volver a evolucionar tras su próximo sueño. Las evoluciones de la historia o de un objeto no se pueden detener."
 help.random_eligible_evolution: "Si varias evoluciones cumplen, se sortea una de ellas en vez de la que elige el original. El sorteo sale de tu partida."
 help.evolution_timer_info: "La página del compañero muestra las horas que faltan para su próxima comprobación de evolución en vez del contador, y su vida restante se pone roja cuando queda poca: menos de un día, o menos de lo que aún necesita la evolución. Un aviso breve te lo recuerda una vez al día en el campo."
 help.roaming_rare_chance: "Con qué frecuencia aparecen Mamemon, MetalMamemon y Piximon cada vez que entras en su mapa. En el original es un 3%."

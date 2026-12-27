@@ -384,7 +384,7 @@ help.fast_tallies: "I conteggi delle statistiche dopo l'allenamento e la battagl
 help.frame_tall_partner: "Sul campo la telecamera si sposta un po' perché un partner grande stia sullo schermo accanto a te, e resta lì."
 help.walk_as_rookie: "Sul campo il partner cammina come l'Intermedio che era in questa vita, e mostra la sua vera forma in lotta, nelle evoluzioni e nei minigiochi."
 help.stream_effects: "Gli spettatori votano o pagano piccoli effetti sul partner, tramite il tuo bot di chat. Il gioco scrive una pagina overlay per la tua app di streaming."
-help.hold_to_cancel_evolution: "Quando inizia un'evoluzione dovuta al tempo, tenere annulla per circa un secondo la ferma. Il partner resta com'è e può evolvere di nuovo dopo il prossimo sonno. Le evoluzioni della storia o di un oggetto non si possono fermare."
+help.hold_to_cancel_evolution: "Quando inizia un'evoluzione dovuta al tempo, tenere annulla per circa due secondi la ferma. Il partner resta com'è e può evolvere di nuovo dopo il prossimo sonno. Le evoluzioni della storia o di un oggetto non si possono fermare."
 help.random_eligible_evolution: "Se più evoluzioni sono idonee, se ne estrae una a caso invece della scelta dell'originale. L'estrazione dipende dal tuo salvataggio."
 help.evolution_timer_info: "La pagina del partner mostra le ore che mancano al prossimo controllo evolutivo invece del contatore, e la vita residua diventa rossa quando ne resta poca: meno di un giorno, o meno di quanto serve ancora all'evoluzione. Un breve avviso sul campo ti avverte una volta al giorno."
 help.roaming_rare_chance: "Quanto spesso appaiono Mamemon, MetalMamemon e Piximon ogni volta che entri nella loro mappa. La probabilità originale è del 3%."

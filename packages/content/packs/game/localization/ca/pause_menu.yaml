@@ -384,7 +384,7 @@ help.fast_tallies: "Els recomptes d'atributs després d'entrenar i d'un combat e
 help.frame_tall_partner: "Al camp la càmera es desplaça una mica perquè un company gran càpiga a la pantalla al teu costat, i s'hi queda."
 help.walk_as_rookie: "Al camp el teu company camina com el Novell que va ser en aquesta vida, i mostra la seva forma real en combats, evolucions i minijocs."
 help.stream_effects: "Els espectadors voten o paguen petits efectes per al teu company amb el teu propi bot de xat. El joc escriu una pàgina de superposició per al teu programa d'stream."
-help.hold_to_cancel_evolution: "Quan comença una evolució que ha portat el temps, mantenir cancel·lar un segon més o menys l'atura. El teu company es queda com és i pot tornar a evolucionar després del proper son. Les evolucions de la història o d'un objecte no es poden aturar."
+help.hold_to_cancel_evolution: "Quan comença una evolució que ha portat el temps, mantenir cancel·lar uns dos segons l'atura. El teu company es queda com és i pot tornar a evolucionar després del proper son. Les evolucions de la història o d'un objecte no es poden aturar."
 help.random_eligible_evolution: "Quan diverses evolucions compleixen, se'n sorteja una en lloc de la que tria l'original. El sorteig surt de la teva partida."
 help.evolution_timer_info: "La pàgina del company mostra les hores que falten per a la propera revisió d'evolució en lloc del comptador, i la vida restant es posa vermella quan en queda poca: menys d'un dia, o menys del que encara necessita l'evolució. Un avís breu t'ho recorda un cop al dia al camp."
 help.roaming_rare_chance: "Amb quina freqüència surten Mamemon, MetalMamemon i Piximon cada vegada que entres al seu mapa. A l'original és un 3%."

@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <map>
 #include <optional>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -45,6 +46,15 @@ struct FlyingItemSprite {
   std::uint16_t key = 0;
 };
 
+// The drawings that stand in for the items' image: the same cells, each `side` pixels, in full
+// colour.
+struct ItemDrawings {
+  std::string_view image;
+  std::int32_t side = 0;
+
+  bool operator==(const ItemDrawings&) const = default;
+};
+
 struct ItemSpritesState {
   std::vector<GroundItemSprite> groundItems;
   std::optional<HeldItemSprite> heldItem;
@@ -53,6 +63,10 @@ struct ItemSpritesState {
   // The billboard textures of the items' image by palette, and of the shadow (nullopt as the key),
   // or nothing for one that failed to load.
   std::map<std::optional<std::uint8_t>, std::optional<std::size_t>> groundItemTextures;
+  // The drawings asked for, or nothing for the disc's icons, and the billboard textures of those
+  // shown so far.
+  std::optional<ItemDrawings> drawings;
+  std::map<std::string_view, std::optional<std::size_t>> drawnTextures;
 };
 
 class ItemSprites {
@@ -68,6 +82,9 @@ public:
   void setGroundItems(std::vector<GroundItemSprite> items) {
     state_.groundItems = std::move(items);
   }
+  // Draws the items' icons from these drawings; nullopt for the disc's. One that fails to load is
+  // logged and the disc's are drawn.
+  void setDrawings(std::optional<ItemDrawings> drawings) { state_.drawings = drawings; }
   // The item the player holds out, drawn until replaced; nullopt for none.
   void setHeldItem(std::optional<HeldItemSprite> item) { state_.heldItem = item; }
   // The item flying through the air, drawn until replaced; nullopt for none.
@@ -80,6 +97,8 @@ public:
   std::optional<std::size_t> groundItemTexture(std::optional<std::uint8_t> palette);
 
 private:
+  std::optional<std::size_t> drawnTexture();
+
   FieldCore& core_;
   ActorPoses& actorPoses_;
   TechniqueEffects& techniqueEffects_;

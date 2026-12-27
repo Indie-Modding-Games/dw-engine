@@ -294,7 +294,7 @@ help.difficulty: "Normalno je original. Lako: tvoj partner jače udara, prima ma
 help.skip_evolution: "Potvrda ili otkaži odmah završava scenu evolucije. Novi oblik je isti."
 help.fast_tallies: "Brojanje statistika posle treninga i borbe kraće čeka i ide brže, i pokazuje taster koji ga preskače."
 help.frame_tall_partner: "Na terenu se kamera malo pomeri da veliki partner stane na ekran pored tebe, i tu ostane."
-help.hold_to_cancel_evolution: "Kad počne evolucija koju je donelo vreme, držanje otkaži oko sekunde je zaustavlja. Tvoj partner ostaje kakav jeste i može ponovo da digievoluira posle sledećeg spavanja. Evolucije koje izazove priča ili predmet ne mogu da se zaustave."
+help.hold_to_cancel_evolution: "Kad počne evolucija koju je donelo vreme, držanje otkaži oko dve sekunde je zaustavlja. Tvoj partner ostaje kakav jeste i može ponovo da digievoluira posle sledećeg spavanja. Evolucije koje izazove priča ili predmet ne mogu da se zaustave."
 help.random_eligible_evolution: "Kad se kvalifikuje više evolucija, jedna se bira nasumično umesto izbora iz originala. Žreb zavisi od tvog snimka."
 help.evolution_timer_info: "Strana partnera pokazuje sate do sledeće provere evolucije umesto brojača, a životni vek pocrveni kad ga ostane malo: manje od dana, ili manje nego što evoluciji još treba. Kratko obaveštenje te upozori jednom dnevno na terenu."
 help.roaming_rare_chance: "Koliko se često Mamemon, MetalMamemon i Piximon pojave svaki put kad uđeš na njihovu mapu. Šansa u originalu je 3%."

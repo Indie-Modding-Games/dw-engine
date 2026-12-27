@@ -294,7 +294,7 @@ help.difficulty: "Normal é o original. Fácil: o teu parceiro bate com mais for
 help.skip_evolution: "Confirmar ou cancelar termina logo a cena de uma evolução. A nova forma é a mesma."
 help.fast_tallies: "As contagens de atributos depois do treino e de um combate esperam menos, andam mais depressa e mostram a tecla para as saltar."
 help.frame_tall_partner: "No campo, a câmara desloca-se um pouco para que um parceiro grande caiba no ecrã ao teu lado, e fica aí."
-help.hold_to_cancel_evolution: "Quando começa uma evolução trazida pelo tempo, manter cancelar premido durante cerca de um segundo interrompe-a. O teu parceiro fica como está e pode evoluir de novo depois do próximo sono. As evoluções da história ou de um item não se podem interromper."
+help.hold_to_cancel_evolution: "Quando começa uma evolução trazida pelo tempo, manter cancelar premido durante cerca de dois segundos interrompe-a. O teu parceiro fica como está e pode evoluir de novo depois do próximo sono. As evoluções da história ou de um item não se podem interromper."
 help.random_eligible_evolution: "Quando várias evoluções são válidas, uma delas é sorteada em vez da escolha do original. O sorteio vem do teu jogo guardado."
 help.evolution_timer_info: "A página do parceiro mostra as horas que faltam até à próxima verificação de evolução em vez do contador, e o tempo de vida fica vermelho quando resta pouco: menos de um dia, ou menos do que a evolução ainda precisa. Um aviso curto avisa-te uma vez por dia no campo."
 help.roaming_rare_chance: "Com que frequência Mamemon, MetalMamemon e Piximon aparecem cada vez que entras no mapa deles. No original é 3%."

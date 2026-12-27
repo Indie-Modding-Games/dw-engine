@@ -98,10 +98,11 @@ SeasonLook seasonLookOf(const ClimateRules& rules, const ClimateArea& area, Seas
                         float falling) {
   const SeasonRules& of = rules.season(season);
   const float strength = std::clamp(area.seasonStrength, 0.0F, 1.0F);
+  const float fallen = area.foliageFalls ? strength * falling : 0.0F;
   return {.season = season,
           .grade = seasonalGrade(rules, area, season),
-          .petals = of.petals * strength * falling,
-          .leaves = of.leaves * strength * falling};
+          .petals = of.petals * fallen,
+          .leaves = of.leaves * fallen};
 }
 
 void SeasonBlend::advance(const SeasonLook& target, double seconds) {

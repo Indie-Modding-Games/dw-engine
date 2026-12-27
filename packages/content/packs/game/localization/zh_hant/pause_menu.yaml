@@ -384,7 +384,7 @@ help.fast_tallies: "訓練和戰鬥後的能力結算等待更短、更快，並
 help.frame_tall_partner: "在野外鏡頭會稍微移動，讓大型夥伴和你一起出現在畫面中，然後停在那裡。"
 help.walk_as_rookie: "在野外夥伴以這一生的成長期形態行走，在戰鬥、進化和小遊戲中顯示真正的形態。"
 help.stream_effects: "觀眾透過你自己的聊天機器人投票或付費，對夥伴施加小效果。遊戲會為你的直播程式寫出疊加頁面。"
-help.hold_to_cancel_evolution: "時間引發的進化開始時，按住取消約一秒即可停止。夥伴維持原樣，下次睡覺後可能再次進化。劇情或道具引發的進化無法停止。"
+help.hold_to_cancel_evolution: "時間引發的進化開始時，按住取消約兩秒即可停止。夥伴維持原樣，下次睡覺後可能再次進化。劇情或道具引發的進化無法停止。"
 help.random_eligible_evolution: "有多個進化符合條件時，會隨機抽出一個，而不是原版的選擇。抽選取決於你的存檔。"
 help.evolution_timer_info: "夥伴頁面顯示距離下次進化檢查的剩餘小時數，而不是計數器；壽命所剩不多時會變紅：不到一天，或少於進化仍需要的時間。野外每天會有一次簡短提示。"
 help.roaming_rare_chance: "每次進入地圖時Mamemon、MetalMamemon和Piximon出現的機率。原版為3%。"
