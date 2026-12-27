@@ -24,7 +24,9 @@ steps:
   - wait: {shown: dev_menu, seconds: 0.5, timeout: 5}
   - expect_text_fits: all
   - screenshot: quick
-  - expect_setting: {dev_menu.day: "1", dev_menu.year: "1", dev_menu.can_jump: "true"}
+  - expect_setting: {dev_menu.day: "1"}
+  - expect_setting: {dev_menu.year: "1"}
+  - expect_setting: {dev_menu.can_jump: "true"}
   # A day on, twice: the second with the button that repeats.
   - click: {element: dev_menu#quick-day-next}
   - wait: {setting: {dev_menu.day: "2"}, timeout: 3}
@@ -48,7 +50,8 @@ steps:
   # With the switch on, the partner lives the day.
   - click: {element: dev_menu#time-ages}
   - click: {element: dev_menu#time-day-next}
-  - wait: {setting: {dev_menu.day: "20", partner.age: "1"}, timeout: 3}
+  - wait: {setting: {dev_menu.day: "20"}, timeout: 3}
+  - wait: {setting: {partner.age: "1"}, timeout: 3}
   - click: {element: dev_menu#time-ages}
   - screenshot: calendar-aged
   # The items: the first one with the keyboard, then the filter.
