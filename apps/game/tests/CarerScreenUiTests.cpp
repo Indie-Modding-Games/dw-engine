@@ -73,7 +73,7 @@ TEST_CASE("the pause menu's Carer entry shows only with the poop kit") {
 TEST_CASE("the field menu's third row is Carer and Calendar, and Calendar first without the kit") {
   CarerUi menu;
   menu.load(CalendarScreen, "ui/calendar/document");
-  REQUIRE(menu.ui->setSkin("original").has_value());
+  REQUIRE(menu.ui->setSkin("devvago").has_value());
   const auto place = [&menu](std::string_view entry) {
     const auto rect = menu.ui->elementRect(CarerMenu, entry);
     REQUIRE(rect.has_value());
