@@ -220,6 +220,8 @@ dwe_add_app_core(game_core
         src/flow/NewGameFlow.cpp
         src/commands/SharedCommands.cpp
         src/commands/ToolCommands.cpp
+        src/controls/ControlCapture.cpp
+        src/controls/ControlsController.cpp
         src/flow/TitleController.cpp
         src/flow/TitleFlow.cpp
         src/loop/AppLoop.cpp

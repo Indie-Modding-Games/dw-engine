@@ -269,7 +269,7 @@ void DebugUi::Impl::drawInput(const input::InputState& input) {
         std::format("{} ({})", pad.name, input::gamepad::familyInfo(pad.family).label).c_str());
   }
   ImGui::Separator();
-  for (const auto& entry : input.actionMap().entries()) {
+  for (const auto& entry : input.controls().player().entries()) {
     ImGui::ProgressBar(input.value(entry.action), {120, 0}, "");
     ImGui::SameLine();
     ImGui::TextUnformatted(entry.action.c_str());

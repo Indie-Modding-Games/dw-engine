@@ -57,7 +57,8 @@ bool InputFeed::wasPressed(std::string_view action) const {
 DeviceInUse InputFeed::deviceInUse() const {
   return {.device =
               device_ == input::DeviceKind::Gamepad ? UiDevice::Gamepad : UiDevice::KeyboardMouse,
-          .family = gamepadFamilyName(family_)};
+          .family = gamepadFamilyName(family_),
+          .controls = state_ != nullptr ? state_->controls().revision() : 0};
 }
 
 std::string InputFeed::promptLabel(std::string_view action) const {
@@ -76,7 +77,12 @@ PromptGlyph InputFeed::promptGlyph(std::string_view action) const {
 
 const input::ActionMap& InputFeed::actionMap() const {
   static const input::ActionMap defaults = input::defaultActionMap();
-  return state_ != nullptr ? state_->actionMap() : defaults;
+  if (state_ == nullptr) {
+    return defaults;
+  }
+  const bool touch =
+      device_ == input::DeviceKind::Gamepad && family_ == platform::GamepadFamily::Touch;
+  return touch ? state_->controls().touch() : state_->controls().player();
 }
 
 } // namespace dwe::ui

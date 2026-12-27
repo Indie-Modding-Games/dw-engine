@@ -77,6 +77,8 @@ constexpr auto Fields = std::to_array<UserSettingField>({
     {"touch_scale", &AppSettings::touchScale},
     {"touch_opacity", &AppSettings::touchOpacity},
     {"touch_layout", &AppSettings::touchLayout},
+    {"keyboard_controls", &AppSettings::keyboardControls},
+    {"gamepad_controls", &AppSettings::gamepadControls},
     {"online_name", &OnlineSettings::onlineName},
     {"online_icon", &OnlineSettings::onlineIcon},
     {"coop_seat", &OnlineSettings::coopSeat},

@@ -24,6 +24,7 @@ namespace dwe::app {
 
 class CardDeckScreen;
 class CardDuelScreen;
+class ControlsController;
 class CoopLink;
 class MapOverlay;
 class MenuSounds;
@@ -57,6 +58,7 @@ public:
     NewGameFlow& newGame;
     const CardDuelScreen* cardDuel;
     const CardDeckScreen* cardDeck;
+    ControlsController& controls;
   };
 
   MenuTick(const Deps& deps, FrameState& state) : deps_{deps}, state_{state} {}

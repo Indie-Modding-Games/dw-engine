@@ -12,6 +12,7 @@
 
 #include "card_deck/CardDeckScreen.hpp"
 #include "common.hpp"
+#include "controls/ControlsController.hpp"
 #include "core/settings/SettingsApply.hpp"
 #include "flow/NewGameFlow.hpp"
 #include "flow/title/TitleScreen.hpp"
@@ -130,7 +131,11 @@ void EventPump::poll() {
 
 EventPump::Typed EventPump::handleEvents() {
   Typed typed;
+  deps_.controls.advance(deps_.platform.nowSeconds());
   for (const platform::Event& event : events_) {
+    if (deps_.controls.take(event)) {
+      continue;
+    }
     if (const auto* text = std::get_if<platform::TextTyped>(&event)) {
       typed.text += text->text;
       continue;
@@ -154,7 +159,7 @@ EventPump::Typed EventPump::handleEvents() {
     }
     const auto* key = std::get_if<platform::KeyChanged>(&event);
     if (key != nullptr && key->down && deps_.shell.debugUi().capturesKeyboard() &&
-        !togglesConsole(deps_.input.actionMap(), key->key)) {
+        !togglesConsole(deps_.input.controls().player(), key->key)) {
       continue;
     }
     const auto* button = std::get_if<platform::MouseButtonChanged>(&event);

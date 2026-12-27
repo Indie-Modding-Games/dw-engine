@@ -17,6 +17,7 @@ class CommandRouter;
 namespace dwe::app {
 
 class CardDeckScreen;
+class ControlsController;
 class CoopLink;
 class FrameStats;
 class MouseSteering;
@@ -51,6 +52,7 @@ public:
     TitleScreen& title;
     routing::CommandRouter& router;
     CardDeckScreen* cardDeck;
+    ControlsController& controls;
   };
   // The keyboard's text this frame, for a naming box (Window::setTextInput).
   struct Typed {

@@ -164,7 +164,7 @@ struct DevLoop {
 bool takenByOverlay(const DevLoop& loop, const platform::Event& event) {
   const auto* key = std::get_if<platform::KeyChanged>(&event);
   if (key != nullptr && key->down && loop.debugUi.capturesKeyboard() &&
-      !togglesConsole(loop.input.actionMap(), key->key)) {
+      !togglesConsole(loop.input.controls().player(), key->key)) {
     return true;
   }
   const auto* button = std::get_if<platform::MouseButtonChanged>(&event);

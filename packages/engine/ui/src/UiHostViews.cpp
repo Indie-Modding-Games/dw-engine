@@ -219,12 +219,15 @@ bool HostInput::wasPressed(std::string_view action) const {
 }
 
 DeviceInUse HostInput::deviceInUse() const {
+  const HostInputTable& input = *host_->input;
   std::uint32_t length = 0;
-  const char* family = host_->input->gamepad_family(host_->user, &length);
-  return {.device = host_->input->device(host_->user) == HostDeviceGamepad
-                        ? UiDevice::Gamepad
-                        : UiDevice::KeyboardMouse,
-          .family = viewOf(family, length)};
+  const char* family = input.gamepad_family(host_->user, &length);
+  const bool counts =
+      input.size > offsetof(HostInputTable, controls_revision) && input.controls_revision;
+  return {.device = input.device(host_->user) == HostDeviceGamepad ? UiDevice::Gamepad
+                                                                   : UiDevice::KeyboardMouse,
+          .family = viewOf(family, length),
+          .controls = counts ? input.controls_revision(host_->user) : 0};
 }
 
 std::string HostInput::promptLabel(std::string_view action) const {

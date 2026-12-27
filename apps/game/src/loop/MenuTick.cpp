@@ -11,6 +11,7 @@
 #include "card_deck/CardDeckScreen.hpp"
 #include "card_duel/CardDuelScreen.hpp"
 #include "common.hpp"
+#include "controls/ControlsController.hpp"
 #include "debug/MapOverlay.hpp"
 #include "dev/control/RemoteControl.hpp"
 #include "dev_tools.hpp"
@@ -31,7 +32,15 @@ void MenuTick::onTick(modules::TickPhase phase) {
   }
   feedRoute();
   devTools();
-  const MenuState menu = menuState();
+  const bool controlsPage = deps_.controls.visible();
+  MenuState menu = menuState();
+  if (controlsPage) {
+    // The options key and Start are the page's, not the pause menu's under it.
+    if (menu.chordStart || deps_.input.wasPressed("settings")) {
+      deps_.controls.leave();
+    }
+    menu.optionsOpen = menu.settingsPressed = menu.settingsAsked = menu.chordStart = false;
+  }
   if (pause(menu)) {
     state_.tickHeld = true;
     return;

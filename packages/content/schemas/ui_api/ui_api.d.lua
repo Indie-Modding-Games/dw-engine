@@ -133,7 +133,7 @@ function on_action(document, action) end
 ---@param seconds number
 function on_tick(document, seconds) end
 
---- The device in use changed.
+--- The device in use or the player's controls changed.
 ---@param document Element
 function on_device(document) end
 

@@ -22,7 +22,7 @@ extern "C" {
  * The ABI is this header: a major breaks layout or meaning, a minor only appends. The contract's
  * own version (ui_api) is a different axis: what the game publishes, not how it is passed. */
 #define DWE_UI_ABI_MAJOR 1
-#define DWE_UI_ABI_MINOR 6
+#define DWE_UI_ABI_MINOR 7
 #define DWE_UI_ABI_PACK(major, minor) (((uint32_t)(major) << 16) | (uint32_t)(minor))
 #define DWE_UI_ABI DWE_UI_ABI_PACK(DWE_UI_ABI_MAJOR, DWE_UI_ABI_MINOR)
 
@@ -354,6 +354,8 @@ typedef struct dwe_ui_host_input {
   uint32_t (*prompt_label)(void* user, const char* action, uint32_t length, char* out,
                            uint32_t capacity);
   void (*prompt_glyph)(void* user, const char* action, uint32_t length, dwe_ui_prompt_glyph* glyph);
+  /* ABI 1.7: grows when the player changes the controls; the prompts are asked for again. */
+  uint32_t (*controls_revision)(void* user);
 } dwe_ui_host_input;
 
 typedef struct dwe_ui_borrowed_texture {

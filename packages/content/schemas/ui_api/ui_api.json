@@ -32,7 +32,7 @@
       {"name": "on_setting", "kind": "function", "value": "none", "summary": "Called by the interface when a setting changes, with the document visible.", "signature": "(document: Element, name: string)"},
       {"name": "on_action", "kind": "function", "value": "boolean", "summary": "A navigation action (confirm, cancel, menu...); true if the document handles it.", "signature": "(document: Element, action: string): boolean?"},
       {"name": "on_tick", "kind": "function", "value": "none", "summary": "Every frame while the document is visible.", "signature": "(document: Element, seconds: number)"},
-      {"name": "on_device", "kind": "function", "value": "none", "summary": "The device in use changed.", "signature": "(document: Element)"},
+      {"name": "on_device", "kind": "function", "value": "none", "summary": "The device in use or the player's controls changed.", "signature": "(document: Element)"},
       {"name": "on_language", "kind": "function", "value": "none", "summary": "The language changed.", "signature": "(document: Element)"}
     ],
     "Element": [
@@ -1959,6 +1959,26 @@
       {"name": "tamer_look_next", "kind": "command", "value": "text", "summary": "Wears the slot's next part (the slot's id); after the last, the base tamer's."},
       {"name": "tamer_look_previous", "kind": "command", "value": "text", "summary": "Wears the slot's previous part (the slot's id)."},
       {"name": "tamer_look_done", "kind": "command", "value": "none", "summary": "Keeps the look and closes the page."}
+    ],
+    "controls": [
+      {"name": "controls.actions", "kind": "setting", "value": "text", "summary": "The page's rows in order, each as group/action (movement/move_up), separated by spaces."},
+      {"name": "controls.keyboard.<action>", "kind": "setting", "value": "text", "summary": "The action's keys and mouse buttons (key:space mouse:middle), the one the prompts show first; empty for none."},
+      {"name": "controls.gamepad.<action>", "kind": "setting", "value": "text", "summary": "The action's gamepad controls (gamepad:south gamepad:left_stick_up), the one the prompts show first."},
+      {"name": "controls.changed.<action>", "kind": "setting", "value": "boolean", "summary": "Whether the player changed the action's controls."},
+      {"name": "controls.any_changed", "kind": "setting", "value": "boolean", "summary": "Whether any action's controls differ from the game's."},
+      {"name": "controls.capture", "kind": "setting", "value": "text", "summary": "The action waiting for its new control, while the next key or button is taken for it; empty otherwise."},
+      {"name": "controls.capture_side", "kind": "setting", "value": "text", "summary": "The column that waits: keyboard or gamepad."},
+      {"name": "controls.capture_seconds", "kind": "setting", "value": "number", "summary": "The whole seconds left before the wait ends by itself."},
+      {"name": "controls.taken", "kind": "setting", "value": "text", "summary": "The control just pressed that something else has; empty when there is nothing to tell."},
+      {"name": "controls.taken_by", "kind": "setting", "value": "text", "summary": "The actions that have it, separated by spaces; empty for a control the game keeps for itself."},
+      {"name": "controls.can_swap", "kind": "setting", "value": "boolean", "summary": "Whether those actions can take the old control in exchange (controls_swap)."},
+      {"name": "controls_open", "kind": "command", "value": "none", "summary": "Opens the controls page."},
+      {"name": "controls_done", "kind": "command", "value": "none", "summary": "Closes the controls page."},
+      {"name": "controls_capture", "kind": "command", "value": "text", "summary": "Waits for the action's new control: keyboard/care takes a key or a mouse button, gamepad/care a pad's."},
+      {"name": "controls_capture_cancel", "kind": "command", "value": "none", "summary": "Stops waiting, or leaves the taken control where it was."},
+      {"name": "controls_swap", "kind": "command", "value": "none", "summary": "Exchanges the control just pressed with the actions that have it."},
+      {"name": "controls_reset", "kind": "command", "value": "text", "summary": "Gives an action the game's own controls back."},
+      {"name": "controls_reset_all", "kind": "command", "value": "none", "summary": "Gives every action the game's own controls back."}
     ],
     "dev_menu": [
       {"name": "open_dev_menu", "kind": "command", "value": "none", "summary": "Closes the touch console's settings panel and opens the developer menu over the game."},

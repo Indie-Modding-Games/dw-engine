@@ -132,7 +132,7 @@ void feedScene(TouchControls& controls, const TouchFrame& frame) {
                      .battle = scene.battle,
                      .menuOpen = scene.menuOpen,
                      .ownButtons = screenHasOwnButtons(frame),
-                     .menuActions = input::touch::menuActionButtons(frame.input.actionMap(),
+                     .menuActions = input::touch::menuActionButtons(frame.input.controls().touch(),
                                                                     frame.ui.promptActions()),
                      .screenButtons = scene.playing && !scene.menuOpen
                                           ? hudTapTargets(frame.ui)

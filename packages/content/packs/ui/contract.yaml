@@ -51,6 +51,15 @@ id_sets:
   - name: look_slot
     summary: "The slots of the player character's look."
     values: [body, skin, hairstyle, hair_colour, face, shirt, trousers, shoes, backpack]
+  - name: control_action
+    summary: "The actions whose controls the player can change."
+    values: [move_up, move_down, move_left, move_right, walk, sprint, confirm, cancel, menu, pause, settings,
+      tab_previous, tab_next, care, world_map, scoop, alt, extra, help, battle_stance_aggressive,
+      battle_stance_defend, battle_stance_hold, battle_stance_distance, battle_slot_1, battle_slot_2, battle_slot_3,
+      battle_slot_4, battle_target, battle_speed, trade, map_zoom_in, map_zoom_out, map_home, map_goal, map_filters,
+      map_search, map_legend, map_friend, map_back, card_charge, card_redraw, card_look, card_menu, deck_remove,
+      deck_side, deck_filters, deck_complete, deck_rename, deck_menu, deck_page_previous, deck_page_next, screenshot,
+      report_bug]
   - name: option
     summary: "The options of the contract."
     of: Option
@@ -317,6 +326,7 @@ files:
   - contract/ds_settings.yaml
   - contract/touch_layout_editor.yaml
   - contract/tamer_look.yaml
+  - contract/controls.yaml
   - contract/dev_menu.yaml
   - contract/card_duel_hub.yaml
   - contract/card_duel.yaml

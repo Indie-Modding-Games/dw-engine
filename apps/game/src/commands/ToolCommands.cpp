@@ -54,7 +54,10 @@ core::Result<void> ToolCommands::addRoutes(routing::CommandRouter& router) {
   if (auto added = router.add(touchLayout); !added) {
     return added;
   }
-  return router.add(tamerLook);
+  if (auto added = router.add(tamerLook); !added) {
+    return added;
+  }
+  return router.add(controls);
 }
 
 } // namespace dwe::app

@@ -3,16 +3,20 @@
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
 #include <CoreError.hpp>
-#include <InputState.hpp>
 #include <RouteTable.hpp>
 #include <ScriptVm.hpp>
 #include <Ui.hpp>
 
 #include <string_view>
 
+#include "controls/ControlsController.hpp"
 #include "ds_panel/ds_panel_command_context.hpp"
 #include "tamer_look/TamerLookController.hpp"
 #include "touch_hud/TouchLayoutController.hpp"
+
+namespace dwe::input {
+class InputState;
+}
 
 namespace dwe::app {
 
@@ -97,6 +101,7 @@ struct ToolCommands {
   UiAddonReloadController addonReload;
   TouchLayoutController touchLayout;
   TamerLookController tamerLook;
+  ControlsController controls;
 };
 
 } // namespace dwe::app

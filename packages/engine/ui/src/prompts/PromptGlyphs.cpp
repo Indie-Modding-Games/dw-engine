@@ -1,3 +1,4 @@
+#include <ControlName.hpp>
 #include <GamepadFamilies.hpp>
 #include <UiPrompts.hpp>
 
@@ -10,11 +11,12 @@
 #include <string_view>
 #include <utility>
 
-#include "prompts/ControlNames.hpp"
-
 namespace dwe::ui {
 namespace {
 
+using input::GamepadPrefix;
+using input::KeyPrefix;
+using input::MousePrefix;
 using platform::GamepadFamily;
 
 // The shapes of the four face buttons by position, as the original's pad marks them.
@@ -55,6 +57,17 @@ constexpr std::array KeySymbols{
     KeySymbol{.key = "semicolon", .symbol = "@semicolon"},
     KeySymbol{.key = "apostrophe", .symbol = "@apostrophe"},
     KeySymbol{.key = "grave", .symbol = "@grave"},
+    KeySymbol{.key = "angle_bracket", .symbol = "@angle_bracket"},
+    KeySymbol{.key = "print_screen", .symbol = "PRTSC"},
+    KeySymbol{.key = "scroll_lock", .symbol = "SCRLK"},
+    KeySymbol{.key = "pause", .symbol = "PAUSE"},
+    KeySymbol{.key = "num_lock", .symbol = "NUMLK"},
+    KeySymbol{.key = "context_menu", .symbol = "MENU"},
+    KeySymbol{.key = "keypad_multiply", .symbol = "NUMX"},
+    KeySymbol{.key = "keypad_divide", .symbol = "NUMDIV"},
+    KeySymbol{.key = "keypad_period", .symbol = "NUMDEL"},
+    KeySymbol{.key = "keypad_plus", .symbol = "NUM+"},
+    KeySymbol{.key = "keypad_minus", .symbol = "NUM-"},
 };
 
 // The keys whose cap shows the short name printed on the player's keyboard, from the texts
@@ -113,12 +126,16 @@ std::string keySymbol(std::string_view key, std::string_view label,
     }
     break;
   }
+  constexpr std::string_view Keypad = "keypad_";
+  if (key.starts_with(Keypad)) {
+    return std::format("NUM{}", symbolText(key.substr(Keypad.size())));
+  }
   return symbolText(label);
 }
 
 // What the family prints on a button (input::gamepad::FamilyTable), or the fallback.
 std::string printedSymbol(GamepadFamily family, std::string_view button, std::string fallback) {
-  const auto padButton = gamepadButtonNamed(button);
+  const auto padButton = input::gamepadButtonNamed(button);
   const auto printed = padButton ? input::gamepad::buttonSymbol(family, *padButton) : std::nullopt;
   return printed ? std::string{*printed} : std::move(fallback);
 }

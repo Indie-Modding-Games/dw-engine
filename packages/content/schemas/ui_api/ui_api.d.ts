@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0x46021048;
+export type ContractHash = 0xDFBC8FEC;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -2611,6 +2611,28 @@ export interface Settings {
   "tamer_look.part.<slot>": string;
   /** How many looks the slot offers, the base tamer's included. */
   "tamer_look.choices.<slot>": number;
+  /** The page's rows in order, each as group/action (movement/move_up), separated by spaces. */
+  "controls.actions": string;
+  /** The action's keys and mouse buttons (key:space mouse:middle), the one the prompts show first; empty for none. */
+  "controls.keyboard.<action>": string;
+  /** The action's gamepad controls (gamepad:south gamepad:left_stick_up), the one the prompts show first. */
+  "controls.gamepad.<action>": string;
+  /** Whether the player changed the action's controls. */
+  "controls.changed.<action>": boolean;
+  /** Whether any action's controls differ from the game's. */
+  "controls.any_changed": boolean;
+  /** The action waiting for its new control, while the next key or button is taken for it; empty otherwise. */
+  "controls.capture": string;
+  /** The column that waits: keyboard or gamepad. */
+  "controls.capture_side": string;
+  /** The whole seconds left before the wait ends by itself. */
+  "controls.capture_seconds": number;
+  /** The control just pressed that something else has; empty when there is nothing to tell. */
+  "controls.taken": string;
+  /** The actions that have it, separated by spaces; empty for a control the game keeps for itself. */
+  "controls.taken_by": string;
+  /** Whether those actions can take the old control in exchange (controls_swap). */
+  "controls.can_swap": boolean;
   /** Whether a game is open; over the title only the switches show. */
   "dev_menu.game": boolean;
   /** How many entries a list has. */
@@ -3469,6 +3491,20 @@ export interface Commands {
   "tamer_look_previous": string;
   /** Keeps the look and closes the page. */
   "tamer_look_done": null;
+  /** Opens the controls page. */
+  "controls_open": null;
+  /** Closes the controls page. */
+  "controls_done": null;
+  /** Waits for the action's new control: keyboard/care takes a key or a mouse button, gamepad/care a pad's. */
+  "controls_capture": string;
+  /** Stops waiting, or leaves the taken control where it was. */
+  "controls_capture_cancel": null;
+  /** Exchanges the control just pressed with the actions that have it. */
+  "controls_swap": null;
+  /** Gives an action the game's own controls back. */
+  "controls_reset": string;
+  /** Gives every action the game's own controls back. */
+  "controls_reset_all": null;
   /** Closes the touch console's settings panel and opens the developer menu over the game. */
   "open_dev_menu": null;
   /** A console line of the menu's own entries; the game runs only those, and only while the menu is open over a game. */
@@ -6809,6 +6845,24 @@ export interface EntryIds {
   "hud/Setting/hud.care.<n>.slot": 2212;
   "hud/Setting/hud.care.<n>.item": 2213;
   "hud/Setting/hud.care.<n>.item_count": 2214;
+  "controls/Setting/controls.actions": 2215;
+  "controls/Setting/controls.keyboard.<action>": 2216;
+  "controls/Setting/controls.gamepad.<action>": 2217;
+  "controls/Setting/controls.changed.<action>": 2218;
+  "controls/Setting/controls.any_changed": 2219;
+  "controls/Setting/controls.capture": 2220;
+  "controls/Setting/controls.capture_side": 2221;
+  "controls/Setting/controls.capture_seconds": 2222;
+  "controls/Setting/controls.taken": 2223;
+  "controls/Setting/controls.taken_by": 2224;
+  "controls/Setting/controls.can_swap": 2225;
+  "controls/Command/controls_open": 2226;
+  "controls/Command/controls_done": 2227;
+  "controls/Command/controls_capture": 2228;
+  "controls/Command/controls_capture_cancel": 2229;
+  "controls/Command/controls_swap": 2230;
+  "controls/Command/controls_reset": 2231;
+  "controls/Command/controls_reset_all": 2232;
 }
 
 /** The index of every screen (contract.ids), by which a backend is told what to show. */
@@ -6897,4 +6951,5 @@ export interface ScreenIds {
   "card_duel": 81;
   "card_market": 82;
   "card_deck": 83;
+  "controls": 84;
 }

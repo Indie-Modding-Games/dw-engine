@@ -77,11 +77,37 @@ TEST_CASE("a diagonal direction never exceeds length 1") {
 
 TEST_CASE("an action can be rebound") {
   InputState input{defaultActionMap()};
-  input.actionMap().clear("confirm");
-  input.actionMap().bind("confirm", KeyBinding{keys::E});
+  ActionMap map = input.controls().player();
+  map.clear("confirm");
+  map.bind("confirm", KeyBinding{keys::E});
+  map.bind("confirm", GamepadButtonBinding{GamepadButton::North});
+  input.controls().setPlayer(map);
+  CHECK(input.controls().revision() == 1);
   input.handle(KeyChanged{.key = keys::Return, .down = true, .repeat = false});
   CHECK_FALSE(input.isDown("confirm"));
   input.handle(KeyChanged{.key = keys::E, .down = true, .repeat = false});
+  CHECK(input.isDown("confirm"));
+}
+
+TEST_CASE("the touch screen's buttons keep the default controls") {
+  InputState input = withGamepad();
+  constexpr GamepadId Touch = 9;
+  input.handle(GamepadConnected{.id = Touch, .family = GamepadFamily::Touch, .name = "touch"});
+  ActionMap map = input.controls().player();
+  map.clear("confirm");
+  map.bind("confirm", GamepadButtonBinding{GamepadButton::North});
+  input.controls().setPlayer(map);
+
+  input.handle(GamepadButtonChanged{.id = Touch, .button = GamepadButton::South, .down = true});
+  CHECK(input.isDown("confirm"));
+  CHECK(input.wasPressed("confirm"));
+  input.handle(GamepadButtonChanged{.id = Touch, .button = GamepadButton::South, .down = false});
+  input.endTick();
+
+  input.handle(GamepadButtonChanged{.id = Pad, .button = GamepadButton::South, .down = true});
+  CHECK_FALSE(input.isDown("confirm"));
+  CHECK_FALSE(input.wasPressed("confirm"));
+  input.handle(GamepadButtonChanged{.id = Pad, .button = GamepadButton::North, .down = true});
   CHECK(input.isDown("confirm"));
 }
 

@@ -1,6 +1,6 @@
+#include <ControlName.hpp>
+#include <ControlRebinding.hpp>
 #include <GamepadFamilies.hpp>
-#include <InputActionIds.hpp>
-#include <UiGlyphArt.hpp>
 #include <UiPrompts.hpp>
 
 #include <algorithm>
@@ -11,129 +11,25 @@
 #include <string_view>
 #include <utility>
 #include <variant>
-
-#include "prompts/ControlNames.hpp"
+#include <vector>
 
 namespace dwe::ui {
 namespace {
 
-using platform::GamepadAxis;
+using input::GamepadPrefix;
+using input::KeyPrefix;
 using platform::GamepadButton;
 using platform::GamepadFamily;
 using platform::KeyCode;
-using platform::MouseButton;
-
-// USB HID usage ids of the keys whose names are not a single printed character.
-struct NamedKey {
-  KeyCode key;
-  std::string_view name;
-};
-
-constexpr std::array NamedKeys{
-    NamedKey{.key = 40, .name = "enter"},
-    NamedKey{.key = 41, .name = "escape"},
-    NamedKey{.key = 42, .name = "backspace"},
-    NamedKey{.key = 43, .name = "tab"},
-    NamedKey{.key = 44, .name = "space"},
-    NamedKey{.key = 45, .name = "minus"},
-    NamedKey{.key = 46, .name = "equals"},
-    NamedKey{.key = 47, .name = "left_bracket"},
-    NamedKey{.key = 48, .name = "right_bracket"},
-    NamedKey{.key = 49, .name = "backslash"},
-    NamedKey{.key = 51, .name = "semicolon"},
-    NamedKey{.key = 52, .name = "apostrophe"},
-    NamedKey{.key = 53, .name = "grave"},
-    NamedKey{.key = 54, .name = "comma"},
-    NamedKey{.key = 55, .name = "period"},
-    NamedKey{.key = 56, .name = "slash"},
-    NamedKey{.key = 57, .name = "caps_lock"},
-    NamedKey{.key = 73, .name = "insert"},
-    NamedKey{.key = 74, .name = "home"},
-    NamedKey{.key = 75, .name = "page_up"},
-    NamedKey{.key = 76, .name = "delete"},
-    NamedKey{.key = 77, .name = "end"},
-    NamedKey{.key = 78, .name = "page_down"},
-    NamedKey{.key = 79, .name = "right"},
-    NamedKey{.key = 80, .name = "left"},
-    NamedKey{.key = 81, .name = "down"},
-    NamedKey{.key = 82, .name = "up"},
-    NamedKey{.key = 88, .name = "keypad_enter"},
-    NamedKey{.key = 224, .name = "left_ctrl"},
-    NamedKey{.key = 225, .name = "left_shift"},
-    NamedKey{.key = 226, .name = "left_alt"},
-    NamedKey{.key = 228, .name = "right_ctrl"},
-    NamedKey{.key = 229, .name = "right_shift"},
-    NamedKey{.key = 230, .name = "right_alt"},
-};
-
-// The HID ranges of letters, digits and function keys.
-constexpr KeyCode FirstLetter = 4;
-constexpr KeyCode LastLetter = 29;
-constexpr KeyCode FirstDigit = 30; // 1; 0 comes after 9
-constexpr KeyCode LastDigit = 39;
-constexpr KeyCode FirstFunction = 58; // F1 to F12
-constexpr KeyCode LastFunction = 69;
 
 // Where the labels are among the texts (localization/<language>/prompt).
 constexpr std::string_view LabelKeyPrefix = "prompt.";
 constexpr std::string_view FamilyKeyPrefix = "prompt.family.";
 constexpr char ControlSeparator = ':';
 constexpr char KeySeparator = '.';
-
-std::string_view mouseButtonName(MouseButton button) {
-  switch (button) {
-  case MouseButton::Left:
-    return "left";
-  case MouseButton::Middle:
-    return "middle";
-  case MouseButton::Right:
-    return "right";
-  case MouseButton::Back:
-    return "back";
-  case MouseButton::Forward:
-    return "forward";
-  }
-  return "left";
-}
-
-// The control names of the gamepad buttons, in GamepadButton's order.
-constexpr std::array<std::string_view, platform::GamepadButtonCount> GamepadButtonNames{
-    "south",
-    "east",
-    "west",
-    "north",
-    "back",
-    "guide",
-    "start",
-    "left_stick_click",
-    "right_stick_click",
-    "left_shoulder",
-    "right_shoulder",
-    "dpad_up",
-    "dpad_down",
-    "dpad_left",
-    "dpad_right",
-};
-
-std::string_view gamepadButtonName(GamepadButton button) {
-  return GamepadButtonNames[std::to_underlying(button)];
-}
-
-std::string_view axisName(GamepadAxis axis) {
-  switch (axis) {
-  case GamepadAxis::LeftX:
-  case GamepadAxis::LeftY:
-    return "left_stick";
-  case GamepadAxis::RightX:
-  case GamepadAxis::RightY:
-    return "right_stick";
-  case GamepadAxis::LeftTrigger:
-    return "left_trigger";
-  case GamepadAxis::RightTrigger:
-    return "right_trigger";
-  }
-  return "left_stick";
-}
+// A control named for itself, on whatever device is in use (the controls page).
+constexpr std::string_view ControlPrefix = "control:";
+constexpr std::string_view KeypadPrefix = "keypad_";
 
 // A key that shows as its own name in capitals when the labels do not name it: a letter, a digit or
 // F1 to F12.
@@ -154,6 +50,19 @@ std::string capitals(std::string_view text) {
   return upper;
 }
 
+std::string_view afterPrefix(std::string_view control, std::string_view prefix) {
+  return control.starts_with(prefix) ? control.substr(prefix.size()) : std::string_view{};
+}
+
+// What a key of the number pad types: "7", "+".
+std::string_view keypadCharacter(std::string_view key) {
+  constexpr std::array<std::pair<std::string_view, std::string_view>, 5> Signs{
+      {{"plus", "+"}, {"minus", "-"}, {"multiply", "*"}, {"divide", "/"}, {"period", "."}}};
+  const auto* const sign =
+      std::ranges::find(Signs, key, &std::pair<std::string_view, std::string_view>::first);
+  return sign == Signs.end() ? key : sign->second;
+}
+
 // The key of a control's label: "key:enter" is prompt.key.enter.
 std::string labelKey(std::string_view control) {
   std::string key = std::format("{}{}", LabelKeyPrefix, control);
@@ -162,14 +71,6 @@ std::string labelKey(std::string_view control) {
 }
 
 } // namespace
-
-std::optional<GamepadButton> gamepadButtonNamed(std::string_view name) {
-  const auto found = std::ranges::find(GamepadButtonNames, name);
-  if (found == GamepadButtonNames.end()) {
-    return std::nullopt;
-  }
-  return static_cast<GamepadButton>(std::distance(GamepadButtonNames.begin(), found));
-}
 
 std::string controlLabel(std::string_view control, GamepadFamily family,
                          const localization::Catalog& texts) {
@@ -188,6 +89,13 @@ std::string controlLabel(std::string_view control, GamepadFamily family,
   if (auto found = texts.find(labelKey(control))) {
     return localization::formatText(*found, {});
   }
+  if (const std::string_view key = afterPrefix(control, KeyPrefix); key.starts_with(KeypadPrefix)) {
+    if (auto found = texts.find("prompt.key.keypad")) {
+      const std::string_view typed = keypadCharacter(key.substr(KeypadPrefix.size()));
+      return localization::formatText(*found, std::array{localization::TextArgument{
+                                                  .name = "key", .value = std::string{typed}}});
+    }
+  }
   if (control.starts_with(KeyPrefix) && printsItself(control.substr(KeyPrefix.size()))) {
     return capitals(control.substr(KeyPrefix.size()));
   }
@@ -201,25 +109,11 @@ std::string controlLabel(std::string_view control, GamepadFamily family,
 }
 
 std::string keyControl(KeyCode key) {
-  if (key >= FirstLetter && key <= LastLetter) {
-    return std::format("{}{}", KeyPrefix, static_cast<char>('a' + (key - FirstLetter)));
-  }
-  if (key >= FirstDigit && key <= LastDigit) {
-    return std::format("{}{}", KeyPrefix, key == LastDigit ? 0 : key - FirstDigit + 1);
-  }
-  if (key >= FirstFunction && key <= LastFunction) {
-    return std::format("{}f{}", KeyPrefix, key - FirstFunction + 1);
-  }
-  for (const NamedKey& named : NamedKeys) {
-    if (named.key == key) {
-      return std::format("{}{}", KeyPrefix, named.name);
-    }
-  }
-  return std::format("{}{}", KeyPrefix, key);
+  return input::controlName(input::KeyBinding{key});
 }
 
 std::string gamepadButtonControl(GamepadButton button) {
-  return std::format("{}{}", GamepadPrefix, gamepadButtonName(button));
+  return input::controlName(input::GamepadButtonBinding{button});
 }
 
 std::string_view gamepadFamilyName(GamepadFamily family) {
@@ -258,35 +152,38 @@ std::string keyPromptControl(const input::ActionMap& map, std::string_view actio
   return keyControl(key);
 }
 
+// A stick's four directions are one control to the prompts.
+std::string shownControl(const input::Binding& control) {
+  if (const auto* axis = std::get_if<input::GamepadAxisBinding>(&control)) {
+    return std::format("{}{}", GamepadPrefix, input::axisName(axis->axis));
+  }
+  return input::controlName(control);
+}
+
 } // namespace
 
 std::string promptControl(const input::ActionMap& map, input::DeviceKind device,
                           std::string_view action) {
+  if (action.starts_with(ControlPrefix)) {
+    const std::string_view name = action.substr(ControlPrefix.size());
+    const std::optional<input::Binding> control = input::controlNamed(name);
+    return control ? shownControl(*control) : std::string{name};
+  }
   // A key named for itself ("key:enter"): a text field's keys, which no action binds.
   if (action.starts_with(KeyPrefix)) {
     return device == input::DeviceKind::KeyboardMouse ? std::string{action} : std::string{};
   }
-  std::string fallback;
-  for (const input::Binding& binding : map.bindings(action)) {
-    if (device == input::DeviceKind::KeyboardMouse) {
-      if (const auto* key = std::get_if<input::KeyBinding>(&binding)) {
-        return keyPromptControl(map, action, key->key);
-      }
-      if (const auto* mouse = std::get_if<input::MouseBinding>(&binding);
-          mouse != nullptr && fallback.empty()) {
-        fallback = std::format("mouse:{}", mouseButtonName(mouse->button));
-      }
-    } else {
-      if (const auto* button = std::get_if<input::GamepadButtonBinding>(&binding)) {
-        return gamepadButtonControl(button->button);
-      }
-      if (const auto* axis = std::get_if<input::GamepadAxisBinding>(&binding);
-          axis != nullptr && fallback.empty()) {
-        fallback = std::format("{}{}", GamepadPrefix, axisName(axis->axis));
-      }
-    }
+  const std::vector<input::Binding> controls =
+      input::bindingsOf(map, action,
+                        device == input::DeviceKind::Gamepad ? input::ControlSide::Gamepad
+                                                             : input::ControlSide::KeyboardMouse);
+  if (controls.empty()) {
+    return {};
   }
-  return fallback;
+  if (const auto* key = std::get_if<input::KeyBinding>(&controls.front())) {
+    return keyPromptControl(map, action, key->key);
+  }
+  return shownControl(controls.front());
 }
 
 std::string promptLabel(const input::ActionMap& map, input::DeviceKind device, GamepadFamily family,

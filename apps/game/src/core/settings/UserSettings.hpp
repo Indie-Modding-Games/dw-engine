@@ -390,6 +390,9 @@ struct AppSettings {
   // The player's own touch layout (touch_layout: input::touch::tweaksText), from the layout
   // editor; the fixed one when not made yet or unreadable.
   std::optional<std::string> touchLayout = std::nullopt;
+  // The player's changes over the default controls (input::ControlRebinding::changes).
+  std::optional<std::string> keyboardControls = std::nullopt;
+  std::optional<std::string> gamepadControls = std::nullopt;
 };
 
 // What the player chose in the menus and the game keeps between runs, in settings.yaml in the

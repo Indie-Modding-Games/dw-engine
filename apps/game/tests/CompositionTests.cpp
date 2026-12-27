@@ -30,6 +30,7 @@
 #include "care/field/FieldPoop.hpp"
 #include "care/field/FieldToilet.hpp"
 #include "commands/ToolCommands.hpp"
+#include "controls/ControlsController.hpp"
 #include "coop/trades/TradeScreen.hpp"
 #include "core/settings/DisplayApply.hpp"
 #include "core/settings/MapLayersOptions.hpp"
@@ -231,6 +232,7 @@ TEST_CASE("every command of the UI contract has one handler: a route or the chai
   markRoutes<std::type_identity<DevMenuLineController>>(routes);
   markRoutes<std::type_identity<UiAddonReloadController>>(routes);
   markRoutes<std::type_identity<TouchLayoutController>>(routes);
+  markRoutes<std::type_identity<ControlsController>>(routes);
   markRoutes<std::type_identity<TamerLookController>>(routes);
   markRoutes<std::type_identity<DevMenuScreen>>(routes);
   markRoutes<std::type_identity<CardDuelHub>>(routes);

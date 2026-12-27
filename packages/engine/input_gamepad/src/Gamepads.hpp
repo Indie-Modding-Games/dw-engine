@@ -7,10 +7,13 @@
 #include <PadState.hpp>
 #include <PlatformEvents.hpp>
 
+#include <cstdint>
 #include <optional>
 #include <vector>
 
 namespace dwe::input::gamepad {
+
+enum class PadSet : std::uint8_t { All, Pads, Touch };
 
 // The connected gamepads and what each one holds. Every pad drives the same bindings.
 class Gamepads {
@@ -31,8 +34,8 @@ public:
   void releaseAll();
   void endTick();
 
-  [[nodiscard]] float value(const ButtonBinding& binding) const;
-  [[nodiscard]] float value(const AxisBinding& binding) const;
+  [[nodiscard]] float value(const ButtonBinding& binding, PadSet pads = PadSet::All) const;
+  [[nodiscard]] float value(const AxisBinding& binding, PadSet pads = PadSet::All) const;
 
   [[nodiscard]] platform::GamepadFamily lastFamily() const { return lastFamily_; }
   [[nodiscard]] const std::vector<ConnectedGamepad>& connected() const { return connected_; }

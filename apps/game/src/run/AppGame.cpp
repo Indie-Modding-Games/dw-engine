@@ -241,6 +241,9 @@ std::expected<std::unique_ptr<AppGame>, int> AppGame::create(AppCore& core) {
                                         .files = core.shell.content().files(),
                                         .flow = game->flow,
                                         .newGameLook = game->newGame->look()}},
+      .controls =
+          ControlsController{
+              {.ui = core.ui.ui(), .input = game->input.input(), .config = core.config}},
   });
   game->routes.touchOptions = std::make_unique<TouchOptions>(
       TouchOptions::Deps{.ui = core.ui.ui(), .hud = core.touch->hud, .config = core.config});

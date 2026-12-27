@@ -20,8 +20,8 @@ namespace {
 
 using fixture::Screen;
 
-constexpr int Width = 1600;
-constexpr int Height = 720;
+constexpr int PhoneWidth = 1600;
+constexpr int PhoneHeight = 720;
 
 // How far the cut-out reaches in: it is on one side or on the other as the phone is turned.
 struct CutOut {
@@ -40,6 +40,7 @@ constexpr std::string_view Document = "/document";
 // The screens the game shows without taking the input.
 constexpr std::array Plain{std::string_view{"bug_report"},
                            std::string_view{"care_hud"},
+                           std::string_view{"controls"},
                            std::string_view{"coop_duel"},
                            std::string_view{"coop_hud"},
                            std::string_view{"curling_hud"},
@@ -82,12 +83,12 @@ std::vector<std::string> screensOf(const assets::VirtualFileSystem& files) {
 
 // A band from one side of the window to the other is a backdrop, which may go under the cut-out.
 bool isBackdrop(const UiInspection::Rect& rect) {
-  return (rect.left <= 0.0F && rect.right >= static_cast<float>(Width)) ||
-         (rect.top <= 0.0F && rect.bottom >= static_cast<float>(Height));
+  return (rect.left <= 0.0F && rect.right >= static_cast<float>(PhoneWidth)) ||
+         (rect.top <= 0.0F && rect.bottom >= static_cast<float>(PhoneHeight));
 }
 
 bool isClear(const UiInspection::Rect& rect, const CutOut& cut) {
-  const float right = static_cast<float>(Width) - cut.right;
+  const float right = static_cast<float>(PhoneWidth) - cut.right;
   return isBackdrop(rect) || ((cut.left == 0.0F || rect.left >= cut.left - Tolerance) &&
                               (cut.right == 0.0F || rect.right <= right + Tolerance));
 }
@@ -113,7 +114,7 @@ void checkSkin(const CutOut& cut, std::string_view skin) {
   Screen screen{"hud", "en"};
   const std::vector<std::string> names = screensOf(*screen.content.files);
   REQUIRE(names.size() > Plain.size());
-  screen.ui->handleEvent(platform::WindowResized{.width = Width, .height = Height});
+  screen.ui->handleEvent(platform::WindowResized{.width = PhoneWidth, .height = PhoneHeight});
   // The on-screen controls: the screens have a layout for them.
   screen.input.handle(platform::GamepadConnected{
       .id = TouchPad, .family = platform::GamepadFamily::Touch, .name = "touch"});
@@ -121,8 +122,8 @@ void checkSkin(const CutOut& cut, std::string_view skin) {
   screen.ui->setSetting("safe_area.left", static_cast<double>(cut.left));
   screen.ui->setSetting("safe_area.right", static_cast<double>(cut.right));
   // The map's pin follows its picture, so it goes to the middle of it.
-  screen.ui->setSetting("world_map.me_x", static_cast<double>(Width) / 2.0);
-  screen.ui->setSetting("world_map.me_y", static_cast<double>(Height) / 2.0);
+  screen.ui->setSetting("world_map.me_x", static_cast<double>(PhoneWidth) / 2.0);
+  screen.ui->setSetting("world_map.me_y", static_cast<double>(PhoneHeight) / 2.0);
   for (const std::string& name : names) {
     checkScreen(screen, cut, name);
   }
