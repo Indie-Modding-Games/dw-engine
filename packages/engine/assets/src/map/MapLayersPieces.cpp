@@ -203,7 +203,7 @@ MapPiece readPiece(YamlReader& reader, const YamlNode& node) {
                          {FromKey,   DepthKey,  FootKey,   MoveKey,    PivotKey, PieceAmountKey,
                           SpeedKey,  PhaseKey,  FramesKey, ColumnsKey, FacesKey, TriggerKey,
                           ObjectKey, UnlessKey, AfterKey,  BeforeKey,  ShyKey,   JetsKey,
-                          ScaleKey,  RestKey,   RoamKey,   HoursKey,   GlowKey,   PartKey})) {
+                          ScaleKey,  RestKey,   RoamKey,   HoursKey,   GlowKey,  PartKey})) {
     return piece;
   }
   piece.picture = hourNames(reader, node);

@@ -34,10 +34,9 @@ using dwe::assets::MapWaterKind;
 using dwe::assets::MemoryFileSystem;
 using dwe::assets::parseMapLayers;
 using dwe::assets::testing::LayeredMap;
+using dwe::assets::testing::OnlyDay;
 
 namespace {
-
-constexpr std::string_view OnlyDay = "hours: {day: {picture: day}}\n";
 
 constexpr std::string_view Everything = R"(hours:
   day: {picture: day}

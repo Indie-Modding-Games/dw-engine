@@ -4,8 +4,8 @@
 #include <cmath>
 #include <cstddef>
 
-#include "ChipInterpolation.hpp"
 #include "synth_render.hpp"
+#include "voices/ChipInterpolation.hpp"
 
 #define TSF_INTERPOLATE(input, pos, next, alpha, region, looping, loopStart, loopEnd)              \
   dwe::audio::chipInterpolate(                                                                     \

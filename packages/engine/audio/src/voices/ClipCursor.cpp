@@ -2,7 +2,7 @@
 
 #include <cmath>
 
-#include "ChipInterpolation.hpp"
+#include "voices/ChipInterpolation.hpp"
 
 namespace dwe::audio {
 

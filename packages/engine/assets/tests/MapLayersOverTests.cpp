@@ -18,10 +18,10 @@
 using namespace dwe::assets;
 using dwe::assets::testing::LayeredMap;
 using dwe::assets::testing::layerPicture;
+using dwe::assets::testing::OnlyDay;
 
 namespace {
 
-constexpr std::string_view OnlyDay = "hours: {day: {picture: day}}\n";
 constexpr std::byte Games{1};
 constexpr std::byte Arts{2};
 constexpr std::byte Storys{3};

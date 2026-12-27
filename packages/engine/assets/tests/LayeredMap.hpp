@@ -20,6 +20,9 @@
 
 namespace dwe::assets::testing {
 
+// The least a map in layers says.
+inline constexpr std::string_view OnlyDay = "hours: {day: {picture: day}}\n";
+
 inline std::vector<std::byte> layerPicture(std::uint32_t width, std::uint32_t height,
                                            std::byte value = std::byte{200}) {
   Image image{.width = width, .height = height, .pixels = {}};

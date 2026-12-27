@@ -25,6 +25,7 @@ Read [modules/engine/render](https://docs.project-folder.com/modules/engine/rend
 - `MapCutouts.hpp`: which depth-layer sprites are cut-outs of the background
 - `RenderMapLayers.hpp`: a map's depth-layer sprites in the original's ordering table
 - `MapLayerInstances.hpp`: where each depth-layer instance is and whether it is drawn
+- `MapLayerPart.hpp`: `MapLayerPart`, a part of a map's sprite that the story broke up
 - `MapDayLight.hpp`: the light of a renewed map through the day
 - `MapFacings.hpp`: the pieces that turn to face a place
 - `MapGroundLight.hpp`: the light of the ground a character stands on

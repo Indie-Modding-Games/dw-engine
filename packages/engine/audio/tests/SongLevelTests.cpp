@@ -14,9 +14,9 @@
 #include <utility>
 #include <vector>
 
-#include "ChipInterpolation.hpp"
 #include "MixerRig.hpp"
 #include "media_fixtures.hpp"
+#include "voices/ChipInterpolation.hpp"
 
 using namespace dwe::audio;
 using namespace dwe::audio::tests;
