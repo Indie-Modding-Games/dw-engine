@@ -90,7 +90,13 @@ CalendarPage::Moment CalendarPage::moment() const {
              .species = desc_.session->partner().state().species,
              .entry = std::nullopt};
   if (desc_.tournament != nullptr) {
-    now.entry = desc_.tournament->registration().entry(clock.rules().daysPerYear);
+    // An entry is for today or tomorrow. A missed one stays until the notice at noon, but is no
+    // longer one the player holds.
+    const std::int32_t year = clock.rules().daysPerYear;
+    const auto entry = desc_.tournament->registration().entry(year);
+    if (entry && (entry->day - now.day + year) % year <= 1) {
+      now.entry = entry;
+    }
   }
   return now;
 }

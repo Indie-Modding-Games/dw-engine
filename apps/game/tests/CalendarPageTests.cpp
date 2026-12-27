@@ -78,4 +78,13 @@ TEST_CASE("the calendar's page publishes its cups when it opens and when the ent
   const auto row = static_cast<std::int32_t>(made.number("calendar.signed"));
   REQUIRE(row >= 0);
   CHECK(made.number("calendar.cup." + std::to_string(row) + ".index") == 0);
+
+  // Missed yesterday: the registration lasts until the notice, the page tells of none.
+  constexpr std::int32_t DayVariable = 2;
+  constexpr std::int32_t Year = 30;
+  const std::int32_t yesterday = (made.game.game->clock().time().day + Year - 1) % Year;
+  REQUIRE(made.game.story->state().setVariable(DayVariable, yesterday).has_value());
+  made.page.update();
+  CHECK(registration.entry(Year).has_value());
+  CHECK(made.number("calendar.signed") == -1);
 }
