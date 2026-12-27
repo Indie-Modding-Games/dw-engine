@@ -19,6 +19,8 @@ namespace {
 constexpr float CellSide = 8.0F;
 constexpr std::size_t Reads = 4;
 constexpr int Spreads = 2;
+// The share of a cell that must be in sight for its light to count.
+constexpr float LeastOpen = 0.01F;
 // How many times darker by day than most of the map a ground may be for the shadow it lies in.
 constexpr float DeepestShadow = 3.5F;
 // What keeps a black ground from having any light at all.
@@ -78,6 +80,43 @@ glm::vec3 relit(glm::vec3 day, const assets::Image& light, float top, glm::vec2 
                     0.0F, 1.0F);
 }
 
+// Across and down, a quarter to each neighbour.
+void spreadCells(std::vector<glm::vec4>& cells, std::size_t columns) {
+  for (const std::size_t step : {std::size_t{1}, columns}) {
+    const std::vector<glm::vec4> before = cells;
+    const std::size_t length = step == 1 ? columns : cells.size() / columns;
+    for (std::size_t cell = 0; cell < cells.size(); ++cell) {
+      const std::size_t along = (cell / step) % length;
+      const std::size_t low = along > 0 ? cell - step : cell;
+      const std::size_t high = along + 1 < length ? cell + step : cell;
+      cells[cell] = (before[low] + (2.0F * before[cell]) + before[high]) / 4.0F;
+    }
+  }
+}
+
+// Leaves each cell the mean of its open ground, whose share is in w; one with none takes it from
+// the nearest that have some.
+void fillHidden(std::vector<glm::vec4>& cells, std::size_t columns) {
+  const auto settle = [](glm::vec4& cell) {
+    cell = cell.w > LeastOpen ? cell / cell.w : glm::vec4{0.0F};
+  };
+  const auto hidden = [](glm::vec4 cell) { return cell.w == 0.0F; };
+  std::ranges::for_each(cells, settle);
+  if (std::ranges::all_of(cells, hidden)) {
+    return;
+  }
+  while (std::ranges::any_of(cells, hidden)) {
+    std::vector<glm::vec4> wider = cells;
+    spreadCells(wider, columns);
+    for (std::size_t cell = 0; cell < cells.size(); ++cell) {
+      if (hidden(cells[cell])) {
+        cells[cell] = wider[cell];
+        settle(cells[cell]);
+      }
+    }
+  }
+}
+
 } // namespace
 
 MapGroundLight MapGroundLight::of(const assets::MapImages& images,
@@ -93,8 +132,12 @@ MapGroundLight MapGroundLight::of(const assets::MapImages& images,
   light.columns_ = static_cast<std::size_t>(std::ceil(mapSize.x / CellSide));
   light.rows_ = static_cast<std::size_t>(std::ceil(mapSize.y / CellSide));
   if (layers) {
+    if (const auto& cover = layers->layers.cover) {
+      light.cover_ = layers->find(cover->picture);
+    }
     light.takeHours(*layers);
     light.takeLamps(*layers);
+    light.cover_ = nullptr;
   } else {
     light.takeHours(images);
   }
@@ -177,28 +220,23 @@ void MapGroundLight::takeLamps(const assets::MapLayerImages& layers) {
 }
 
 MapGroundLight::Cells MapGroundLight::cellsOf(const Picture& picture) const {
-  Cells cells(columns_ * rows_);
+  std::vector<glm::vec4> sums(columns_ * rows_);
   const glm::vec2 count{columns_, rows_};
-  for (std::size_t cell = 0; cell < cells.size(); ++cell) {
+  for (std::size_t cell = 0; cell < sums.size(); ++cell) {
     const glm::vec2 corner{cell % columns_, cell / columns_};
     for (std::size_t read = 0; read < Reads * Reads; ++read) {
       const glm::vec2 inside = (glm::vec2{read % Reads, read / Reads} + 0.5F) / float{Reads};
-      cells[cell] += toLinear(picture((corner + inside) / count)) / float{Reads * Reads};
+      const glm::vec2 place = (corner + inside) / count;
+      const float open = cover_ == nullptr ? 1.0F : 1.0F - texel(*cover_, place).a;
+      sums[cell] += open * glm::vec4{toLinear(picture(place)), 1.0F} / float{Reads * Reads};
     }
   }
-  // Across and down, a quarter to each neighbour.
   for (int spread = 0; spread < Spreads; ++spread) {
-    for (const std::size_t step : {std::size_t{1}, columns_}) {
-      const Cells before = cells;
-      const std::size_t length = step == 1 ? columns_ : rows_;
-      for (std::size_t cell = 0; cell < cells.size(); ++cell) {
-        const std::size_t along = (cell / step) % length;
-        const std::size_t low = along > 0 ? cell - step : cell;
-        const std::size_t high = along + 1 < length ? cell + step : cell;
-        cells[cell] = (before[low] + (2.0F * before[cell]) + before[high]) / 4.0F;
-      }
-    }
+    spreadCells(sums, columns_);
   }
+  fillHidden(sums, columns_);
+  Cells cells(sums.size());
+  std::ranges::transform(sums, cells.begin(), [](glm::vec4 sum) { return glm::vec3{sum}; });
   return cells;
 }
 

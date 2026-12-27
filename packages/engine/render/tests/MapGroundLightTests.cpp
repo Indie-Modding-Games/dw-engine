@@ -124,6 +124,27 @@ TEST_CASE("the shade of the day is no lighter than the rest at night") {
         doctest::Approx(light.at({20.0F, 40.0F}, hours(0.0F, 1.0F)).x).epsilon(0.05));
 }
 
+TEST_CASE("whoever stands behind a dark rock has the light of the ground beside it") {
+  assets::MapLayerImages layers{.layers = {}, .mapSize = Map};
+  layers.pictures = {{"day", picture(200, 20)}, {"night", picture(60, 5)}};
+  layers.layers.hours[assets::DayHour] = {.picture = "day"};
+  layers.layers.hours[assets::NightHour] = {.picture = "night"};
+  const auto night = [&layers](float x) {
+    return render::MapGroundLight::of({}, layers, Map).at({x, 40.0F}, hours(0.0F, 1.0F)).x;
+  };
+  const float open = night(20.0F);
+  CHECK(night(140.0F) < 0.5F * open);
+
+  assets::Image rock = picture(0, 0);
+  for (std::size_t pixel = 0; pixel < rock.pixels.size() / 4; ++pixel) {
+    const bool hides = pixel % rock.width >= rock.width / 2;
+    rock.pixels[(pixel * 4) + 3] = static_cast<std::byte>(hides ? 255 : 0);
+  }
+  layers.pictures.emplace_back("cover", std::move(rock));
+  layers.layers.cover = assets::MapCover{.picture = "cover"};
+  CHECK(night(140.0F) == doctest::Approx(open).epsilon(0.05));
+}
+
 TEST_CASE("a character is never lost in the dark, nor much brighter than by day") {
   CHECK(render::modelLight(glm::vec3{1.0F}).x == doctest::Approx(1.0F));
   CHECK(render::modelLight(glm::vec3{0.0F}).x > 0.4F);

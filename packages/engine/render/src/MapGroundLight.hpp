@@ -11,6 +11,7 @@
 #include <vector>
 
 namespace dwe::assets {
+struct Image;
 struct MapImages;
 struct MapLayerImages;
 } // namespace dwe::assets
@@ -44,6 +45,9 @@ private:
   void takeHours(const assets::MapImages& images);
   void takeLamps(const assets::MapLayerImages& layers);
 
+  // What stands in front of the ground, only while the pictures are read: whoever walks behind it
+  // has the light of the ground beside it, not that of what hides them.
+  const assets::Image* cover_ = nullptr;
   std::size_t columns_ = 0;
   std::size_t rows_ = 0;
   // How bright most of the ground is by day.
