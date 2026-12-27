@@ -28,6 +28,8 @@ public:
   }
   // Whether `change` may happen now; a closed one is remembered for this tick.
   bool open(const MapChange& change);
+  // Whether the filter lets the current map's player into another one now.
+  [[nodiscard]] bool lets(std::string_view target) const;
   // Whether a map change was kept closed since the last check of the cells.
   [[nodiscard]] bool closedNow() const { return closedNow_; }
   void startCheck() { closedNow_ = false; }

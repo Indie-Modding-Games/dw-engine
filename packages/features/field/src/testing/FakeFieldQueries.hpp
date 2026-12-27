@@ -20,6 +20,10 @@ class FakeFieldQueries final : public FieldQueries {
 public:
   [[nodiscard]] const scene::World& world() const override { return world_; }
   [[nodiscard]] const assets::MapDocument& map() const override { return map_; }
+  [[nodiscard]] const assets::Image& smallPicture() const override {
+    static const assets::Image None;
+    return None;
+  }
   [[nodiscard]] const std::string& mapNameKey() const override { return mapNameKey_; }
   [[nodiscard]] std::string nameKeyOf(std::string_view mapId) const override {
     const auto name = nameKeys_.find(mapId);

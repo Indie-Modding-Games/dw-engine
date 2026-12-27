@@ -36,6 +36,17 @@ void ScriptWarpRouter::refresh() {
   }
 }
 
+std::optional<std::string> ScriptWarpRouter::stepTarget(std::int32_t value) const {
+  if (field_->triggers().exploration().explores()) {
+    const std::vector<const ScriptWarp*> found = places(WarpVia::Step, value);
+    return found.empty() ? std::nullopt : found.front()->targetMap;
+  }
+  const ScriptWarp* warp =
+      warpOnCell(warps_, field_->terrain().mapId(), WarpVia::Step, value, facts_, unknownPolicy_)
+          .warp;
+  return warp == nullptr ? std::nullopt : warp->targetMap;
+}
+
 void ScriptWarpRouter::reload(std::vector<ScriptWarp> warps) {
   warps_ = std::move(warps);
   reports_ = {};

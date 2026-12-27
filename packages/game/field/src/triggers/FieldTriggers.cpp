@@ -57,6 +57,17 @@ bool FieldTriggers::warpsOn(std::int32_t trigger) const {
          std::ranges::contains(warps_.stepExits(), trigger);
 }
 
+std::optional<std::string> triggerTargetOf(const Field& field, std::int32_t trigger) {
+  const FieldTriggers& triggers = field.triggers();
+  std::optional<std::string> target;
+  if (const assets::MapWarp* warp = exitWarpOf(field, trigger)) {
+    target = warp->targetMapId;
+  } else if (std::ranges::contains(triggers.warps().stepExits(), trigger)) {
+    target = triggers.warps().stepTarget(trigger);
+  }
+  return target && triggers.exits().lets(*target) ? target : std::nullopt;
+}
+
 // tamer.c: checkMapInteraction and map_collision.c: getTileTrigger: the exits band (110-119 in the
 // original, field/triggers) warps through exit value - 110; the other values go to later systems.
 // The original tests the cell every frame; this fires on stepping onto it. The cell is the one

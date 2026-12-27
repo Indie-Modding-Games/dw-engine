@@ -22,4 +22,8 @@ bool ExitGate::open(const MapChange& change) {
   return false;
 }
 
+bool ExitGate::lets(std::string_view target) const {
+  return !filter_ || filter_(field_->terrain().mapId(), target);
+}
+
 } // namespace dwe::game::field

@@ -85,4 +85,8 @@ private:
   TalkReach talk_;
 };
 
+// The map a cell with this trigger takes the player to now; none when it takes them nowhere or its
+// way is shut.
+[[nodiscard]] std::optional<std::string> triggerTargetOf(const Field& field, std::int32_t trigger);
+
 } // namespace dwe::game::field
