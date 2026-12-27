@@ -271,7 +271,7 @@ TEST_CASE("without the language box, the boot's skin picker comes before Press S
   title.second();
   CHECK(content.ui->isVisible(SkinPickerDocument));
   CHECK_FALSE(content.ui->isVisible(MainMenuDocument));
-  CHECK(content.ui->elementText(SkinPickerDocument, "title") == "Interface");
+  CHECK(content.ui->elementText(SkinPickerDocument, "title") == "Skin");
   chooseOriginal(content, title);
   CHECK(content.ui->elementShown(MainMenuDocument, "press-start"));
 }
