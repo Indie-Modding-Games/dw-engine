@@ -299,13 +299,12 @@ void listArena(GameSystems& game, const assets::VirtualFileSystem& files,
   auto* packState = add(game, std::make_unique<StoryPackState>());
   game.world.city = add(game, std::make_unique<CityAdapter>(story));
   game.world.city->attachPackState(packState);
-  game.world.storyOrders->attachPackState(packState, game.world.city);
   auto* challenges = add(game, std::make_unique<ResidentChallenges>(
                                    ResidentChallengesDesc{.files = &files,
                                                           .story = &story,
                                                           .city = game.world.city,
                                                           .inventory = raising.inventory}));
-  game.world.storyOrders->attachChallenges(challenges);
+  game.world.storyOrders->attachPackState(packState, game.world.city, challenges);
   raising.battle->setRequestAdjuster(
       [challenges](const GameSession& session, BattleRequest& request) {
         challenges->adjustBattle(session, request);
