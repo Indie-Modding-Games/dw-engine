@@ -300,6 +300,11 @@ TEST_CASE("dget.c isTournamentEnabled: residents, the Grade A cup and the map's 
   CHECK_FALSE(cupOpen(rules, schedule, upTo, opening));
   set.insert(200 + 0x20);
   CHECK(cupOpen(rules, schedule, upTo, opening));
+  // How many it counts and asks for.
+  CHECK(cupProgress(rules, schedule, upTo, opening) ==
+        CupProgress{.rivals = 4, .rivalsNeeded = 1, .recruits = 2, .recruitsNeeded = 2});
+  CHECK(cupProgress(rules, schedule, mapList, opening) ==
+        CupProgress{.rivals = 1, .rivalsNeeded = 1, .recruitsNeeded = 2});
 }
 
 TEST_CASE("dget.c fillEnabledTournamentTable: five days, open cups packed, two days enterable") {

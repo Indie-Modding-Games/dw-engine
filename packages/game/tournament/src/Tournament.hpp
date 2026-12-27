@@ -263,6 +263,24 @@ struct CupOpening {
   std::span<const std::int32_t> localList;
 };
 
+// How far the story is from putting a cup on the schedule: the residents it counts, those of its
+// second list and the Grade A cup, each with what it asks for (0: nothing).
+struct CupProgress {
+  std::int32_t rivals = 0;
+  std::int32_t rivalsNeeded = 0;
+  std::int32_t recruits = 0;
+  std::int32_t recruitsNeeded = 0;
+  bool gradeANeeded = false;
+  bool gradeAWon = false;
+
+  [[nodiscard]] bool open() const {
+    return rivals >= rivalsNeeded && recruits >= recruitsNeeded && (!gradeANeeded || gradeAWon);
+  }
+  friend bool operator==(const CupProgress&, const CupProgress&) = default;
+};
+CupProgress cupProgress(const TournamentRules& rules, const ScheduleRules& schedule,
+                        const CupData& data, const CupOpening& opening);
+
 // dget.c: isTournamentEnabled: whether the cup is on the schedule at all.
 bool cupOpen(const TournamentRules& rules, const ScheduleRules& schedule, const CupData& data,
              const CupOpening& opening);

@@ -178,40 +178,46 @@ core::Result<TournamentTable> parseTournamentTable(const YamlNode& document) {
   return table;
 }
 
-bool cupOpen(const TournamentRules& rules, const ScheduleRules& schedule, const CupData& data,
-             const CupOpening& opening) {
-  const std::int32_t triggersNeeded = requirement(data, TriggersAt);
-  const std::int32_t winsNeeded = requirement(data, WinsAt);
-  const std::int32_t type = requirement(data, TypeAt);
-  if (triggersNeeded == 0) {
-    return true;
+CupProgress cupProgress(const TournamentRules& rules, const ScheduleRules& schedule,
+                        const CupData& data, const CupOpening& opening) {
+  CupProgress progress{.rivalsNeeded = requirement(data, TriggersAt)};
+  if (progress.rivalsNeeded == 0) {
+    return progress;
   }
   // The rivals' residents, or every resident trigger when the cup lists no rivals.
-  std::int32_t residents = 0;
   if (!data.rivals.empty()) {
-    residents = countSet(data.rivals, rules.recruitTriggerBase, opening.trigger);
+    progress.rivals = countSet(data.rivals, rules.recruitTriggerBase, opening.trigger);
   } else {
     for (std::int32_t trigger = rules.recruitTriggerBase; trigger < schedule.recruitTriggerEnd;
          ++trigger) {
-      residents += opening.trigger(trigger) ? 1 : 0;
+      progress.rivals += opening.trigger(trigger) ? 1 : 0;
     }
   }
-  if (residents < triggersNeeded) {
-    return false;
-  }
+  const std::int32_t type = requirement(data, TypeAt);
   switch (static_cast<Requirement>(type)) {
   case Requirement::None:
-    return true;
+    return progress;
   case Requirement::GradeAWon:
-    return opening.trigger(schedule.gradeAWonTrigger);
+    progress.gradeANeeded = true;
+    progress.gradeAWon = opening.trigger(schedule.gradeAWonTrigger);
+    return progress;
   case Requirement::LocalList:
-    return countSet(opening.localList, rules.recruitTriggerBase, opening.trigger) >= winsNeeded;
+    progress.recruitsNeeded = requirement(data, WinsAt);
+    progress.recruits = countSet(opening.localList, rules.recruitTriggerBase, opening.trigger);
+    return progress;
   }
   // Any other type: the rivals up to the first of a higher species number than the type.
   const auto upTo =
       std::ranges::find_if(data.rivals, [&](std::int32_t number) { return number > type; });
   const std::span<const std::int32_t> counted{data.rivals.begin(), upTo};
-  return countSet(counted, rules.recruitTriggerBase, opening.trigger) >= winsNeeded;
+  progress.recruitsNeeded = requirement(data, WinsAt);
+  progress.recruits = countSet(counted, rules.recruitTriggerBase, opening.trigger);
+  return progress;
+}
+
+bool cupOpen(const TournamentRules& rules, const ScheduleRules& schedule, const CupData& data,
+             const CupOpening& opening) {
+  return cupProgress(rules, schedule, data, opening).open();
 }
 
 Schedule buildSchedule(const ScheduleRules& rules, const TournamentTable& table,

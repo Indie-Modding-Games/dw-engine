@@ -1,4 +1,5 @@
 #include <BattleAdapter.hpp>
+#include <CollectionRecord.hpp>
 #include <CollectionsCupList.hpp>
 #include <CoreLog.hpp>
 #include <GameSession.hpp>
@@ -11,21 +12,40 @@
 #include <algorithm>
 #include <cstddef>
 #include <format>
+#include <ranges>
 #include <span>
+#include <string_view>
 #include <utility>
 
 namespace dwe::session {
 namespace {
 
 using game::collections::CupDefinition;
+using game::tournament::CupProgress;
 
-std::int32_t daysHeld(const CupDefinition& cup, std::span<const std::vector<std::int32_t>> schedule,
-                      std::int32_t cycle) {
-  std::int32_t held = 0;
-  for (std::int32_t day = 0; day < cycle; ++day) {
-    held += game::collections::heldOn(cup, schedule, day) ? 1 : 0;
+constexpr std::string_view ClassGrades = "DCBAS";
+
+std::vector<std::int32_t> daysHeld(const CupDefinition& cup,
+                                   std::span<const std::vector<std::int32_t>> schedule,
+                                   std::int32_t cycle) {
+  return std::views::iota(0, cycle) | std::views::filter([&](std::int32_t day) {
+           return game::collections::heldOn(cup, schedule, day);
+         }) |
+         std::ranges::to<std::vector>();
+}
+
+bool isClass(const CupDefinition& cup) {
+  return !cup.added && cup.grade.size() == 1 && ClassGrades.contains(cup.grade);
+}
+
+CupState stateOf(const CupDefinition& cup, const std::optional<CupProgress>& progress, bool won) {
+  if (won) {
+    return CupState::Won;
   }
-  return held;
+  if (progress && progress->open()) {
+    return CupState::Open;
+  }
+  return isClass(cup) || (progress && progress->rivals > 0) ? CupState::Closed : CupState::Unknown;
 }
 
 } // namespace
@@ -54,43 +74,100 @@ void TournamentOutlook::readCounter(const game::tournament::ScheduleRules& sched
   }
 }
 
-bool TournamentOutlook::enterable(const CupDefinition& cup, GameSession& session) {
+bool TournamentOutlook::ready() {
+  const auto* schedule = tables_->scheduleRules();
+  if (schedule == nullptr || tables_->table() == nullptr || tables_->rules() == nullptr ||
+      desc_.story == nullptr || !tournamentSpeciesReady(desc_.battle)) {
+    return false;
+  }
+  readCounter(*schedule);
+  return true;
+}
+
+bool TournamentOutlook::admits(const CupDefinition& cup, GameSession& session) {
   const assets::DigimonRow* partner = tournamentPartnerRow(*desc_.battle, session);
-  const auto known = cups_.find(cup.index);
   if (partner == nullptr) {
     return false;
   }
-  if (cup.added || known == cups_.end()) {
-    return cup.added && (!cup.entry || game::collections::admits(
-                                           *cup.entry, {.species = partner->id,
-                                                        .stage = partner->level,
-                                                        .attribute = partner->type,
-                                                        .specialty = partner->special.front()}));
+  if (cup.added) {
+    return !cup.entry ||
+           game::collections::admits(*cup.entry, {.species = partner->id,
+                                                  .stage = partner->level,
+                                                  .attribute = partner->type,
+                                                  .specialty = partner->special.front()});
+  }
+  const auto known = cups_.find(cup.index);
+  return known != cups_.end() &&
+         (std::ranges::contains(known->second.data->eligible, partner->index) ||
+          std::ranges::contains(known->second.data->overlevel, partner->index));
+}
+
+std::optional<CupProgress> TournamentOutlook::progressOf(const CupDefinition& cup) const {
+  if (cup.added) {
+    return CupProgress{};
+  }
+  const auto known = cups_.find(cup.index);
+  if (known == cups_.end()) {
+    return std::nullopt;
   }
   const auto trigger = [&story = desc_.story->state()](std::int32_t number) {
-    const auto set = story.trigger(number);
-    return set && *set;
+    return story.trigger(number).value_or(false);
   };
-  const CounterCup& counter = known->second;
-  return (std::ranges::contains(counter.data->eligible, partner->index) ||
-          std::ranges::contains(counter.data->overlevel, partner->index)) &&
-         game::tournament::cupOpen(*tables_->rules(), *tables_->scheduleRules(), *counter.data,
-                                   {.trigger = trigger, .localList = counter.localList});
+  return game::tournament::cupProgress(*tables_->rules(), *tables_->scheduleRules(),
+                                       *known->second.data,
+                                       {.trigger = trigger, .localList = known->second.localList});
+}
+
+bool TournamentOutlook::won(const CupDefinition& cup) const {
+  if (cup.added) {
+    return desc_.record != nullptr && desc_.record->cupWon(cup.id);
+  }
+  return desc_.story->state().trigger(tables_->rules()->wonTriggerBase + cup.index).value_or(false);
+}
+
+std::vector<OutlookCup> TournamentOutlook::cups(GameSession& session) {
+  if (!ready()) {
+    return {};
+  }
+  std::vector<OutlookCup> cups;
+  for (const CupDefinition& cup : tables_->cups()) {
+    std::vector<std::int32_t> days =
+        daysHeld(cup, tables_->table()->days, tables_->scheduleRules()->cycleDays);
+    if (days.empty()) {
+      continue;
+    }
+    const auto progress = progressOf(cup);
+    const CupState state = stateOf(cup, progress, won(cup));
+    if (state == CupState::Unknown) {
+      cups.emplace_back().days = std::move(days);
+      continue;
+    }
+    cups.push_back({.name = cup.name,
+                    .index = cup.index,
+                    .grade = cup.grade,
+                    .added = cup.added,
+                    .banner = cup.banner,
+                    .days = std::move(days),
+                    .state = state,
+                    .admitsPartner = admits(cup, session),
+                    .progress = progress.value_or(CupProgress{})});
+  }
+  return cups;
 }
 
 std::vector<OutlookDay> TournamentOutlook::days(GameSession& session) {
-  const auto* schedule = tables_->scheduleRules();
-  const auto* table = tables_->table();
-  if (schedule == nullptr || table == nullptr || tables_->rules() == nullptr ||
-      desc_.story == nullptr || !tournamentSpeciesReady(desc_.battle)) {
+  if (!ready()) {
     return {};
   }
-  readCounter(*schedule);
+  const auto* schedule = tables_->scheduleRules();
+  const auto* table = tables_->table();
   std::vector<OutlookDay> days(static_cast<std::size_t>(schedule->cycleDays));
   std::vector<std::int32_t> rarity(days.size(), schedule->cycleDays + 1);
   for (const CupDefinition& cup : tables_->cups()) {
-    const std::int32_t held = daysHeld(cup, table->days, schedule->cycleDays);
-    const bool open = held > 0 && enterable(cup, session);
+    const auto held =
+        static_cast<std::int32_t>(daysHeld(cup, table->days, schedule->cycleDays).size());
+    const auto progress = progressOf(cup);
+    const bool open = held > 0 && progress && progress->open() && admits(cup, session);
     for (std::size_t day = 0; day < days.size() && held > 0; ++day) {
       OutlookDay& shown = days[day];
       if (!game::collections::heldOn(cup, table->days, static_cast<std::int32_t>(day)) ||
