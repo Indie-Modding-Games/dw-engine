@@ -16,6 +16,7 @@
 #include <string_view>
 #include <utility>
 #include <variant>
+#include <vector>
 
 #include "core/ui/Messages.hpp"
 #include "ds_panel/ds_panel.hpp"
@@ -24,6 +25,7 @@
 #include "platform/android/DeviceSensors.hpp"
 #include "platform/android/Haptics.hpp"
 #include "play/session/PlaySession.hpp"
+#include "touch/HudTapTargets.hpp"
 #include "touch/fan_command_routes.hpp"
 #include "touch/finger_events.hpp"
 #include "touch/touch_action_rules.hpp"
@@ -87,12 +89,7 @@ void checkBattery(TouchControlsDrawer& drawer, std::optional<double>& checkedAt,
 }
 
 void releaseHeldPointer(TouchControls& controls, std::vector<platform::Event>& events) {
-  if (controls.holdsFinger()) {
-    std::erase_if(events, [](const platform::Event& event) {
-      return std::holds_alternative<platform::MouseMoved>(event) ||
-             std::holds_alternative<platform::MouseButtonChanged>(event);
-    });
-  }
+  controls.claimPointer(events);
   if (std::ranges::any_of(events, [](const platform::Event& event) {
         return std::holds_alternative<platform::FocusLost>(event);
       })) {
@@ -136,7 +133,10 @@ void feedScene(TouchControls& controls, const TouchFrame& frame) {
                      .menuOpen = scene.menuOpen,
                      .ownButtons = screenHasOwnButtons(frame),
                      .menuActions = input::touch::menuActionButtons(frame.input.actionMap(),
-                                                                    frame.ui.promptActions())});
+                                                                    frame.ui.promptActions()),
+                     .screenButtons = scene.playing && !scene.menuOpen
+                                          ? hudTapTargets(frame.ui)
+                                          : std::vector<input::touch::ScreenButton>{}});
 }
 
 void sendCommands(TouchControls& controls, const TouchFrame& frame) {

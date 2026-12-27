@@ -169,6 +169,7 @@ dwe_add_app_core(game_core
         src/player_run.cpp
         src/touch/ImGuiTouchScroll.cpp
         src/touch/finger_events.cpp
+        src/touch/HudTapTargets.cpp
         src/touch/minimap_tap.cpp
         src/touch/touch_action_rules.cpp
         src/touch/touch_controls_drawer.cpp

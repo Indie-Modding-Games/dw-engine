@@ -5,6 +5,7 @@ dwe_add_module(input_touch
         src/controls/control_visibility.cpp
         src/controls/HubFan.cpp
         src/controls/IdleFade.cpp
+        src/controls/ScreenTap.cpp
         src/controls/TouchMenuActionButtons.cpp
         src/controls/TouchControls.cpp
         src/controls/TouchLayout.cpp
