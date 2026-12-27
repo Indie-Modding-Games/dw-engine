@@ -202,9 +202,9 @@ TEST_CASE("the rows named after the minimap's options are not the HUD's minimap 
   REQUIRE(screen.ui->loadDocument("hud", *hud));
   screen.ui->show("hud");
   screen.ui->setMinimap(fixture::walkableGrid(4, 2), "Playa");
-  const MinimapMarker player{.x = 1000.0F, .z = 100.0F, .facingX = 0.0F, .facingZ = -1.0F};
+  const MinimapMarker player{.x = 200.0F, .z = 100.0F, .facingX = 0.0F, .facingZ = -1.0F};
   const std::array<MinimapMarker, 1> marks{
-      MinimapMarker{.x = 600.0F, .z = 100.0F, .facingX = 0.0F, .facingZ = -1.0F}};
+      MinimapMarker{.x = 100.0F, .z = 100.0F, .facingX = 0.0F, .facingZ = -1.0F}};
   for (const auto& [tab, row] :
        {std::pair{"game", "minimap-items"}, std::pair{"interface", "minimap-enemies"}}) {
     CAPTURE(row);

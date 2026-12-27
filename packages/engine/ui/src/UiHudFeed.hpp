@@ -20,6 +20,7 @@ public:
                                  const std::optional<MinimapMarker>& partner,
                                  std::span<const MinimapMarker> enemies,
                                  std::span<const MinimapMarker> items) = 0;
+  virtual void setMinimapMarks(std::span<const MinimapMark> marks) = 0;
   virtual std::string setGeneratedImage(std::string_view name, assets::Image image) = 0;
   virtual void setSplit(const ScreenSplit& split) = 0;
   virtual void setPanelHome(std::string_view name) = 0;
@@ -40,6 +41,10 @@ public:
   void setMinimapMarkers(const MinimapMarker& player, const std::optional<MinimapMarker>& partner,
                          std::span<const MinimapMarker> enemies = {},
                          std::span<const MinimapMarker> items = {});
+
+  // The marks of the people and the ways out, in the places they are now (hud::MinimapTalkers,
+  // MinimapShops and MinimapDoors). Called again only when they change.
+  void setMinimapMarks(std::span<const MinimapMark> marks);
 
   // Gives the documents an image the app made (the island map), under a name of letters, digits
   // and underscores, replacing the one it had: returns the source an <img src> or a decorator names

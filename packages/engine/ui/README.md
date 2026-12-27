@@ -61,6 +61,7 @@ Read [the UI architecture](https://docs.project-folder.com/architecture/ui) and 
 - `UiLook.hpp`: the facet of size, scale, skin, fonts and language
 - `UiLookCalls.hpp`: the look calls a backend answers, and the skin setting's name
 - `UiMinimap.hpp`: the minimap's grid, layout and markers
+- `UiMinimapGround.hpp`: the part of a map the minimap shows and the picture of its ground
 - `UiNavigation.hpp`: the menu navigation steps every device produces
 - `UiPlainName.hpp`: the plain names addon, skin and screen ids use, and how a YAML node is read as one
 - `UiPromptGlyph.hpp`: the glyph of a button prompt and its markup

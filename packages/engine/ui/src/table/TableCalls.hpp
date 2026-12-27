@@ -140,6 +140,7 @@ public:
   void setMinimapMarkers(const MinimapMarker& player, const std::optional<MinimapMarker>& partner,
                          std::span<const MinimapMarker> enemies,
                          std::span<const MinimapMarker> items) override;
+  void setMinimapMarks(std::span<const MinimapMark> marks) override;
   std::string setGeneratedImage(std::string_view name, assets::Image image) override;
   void setSplit(const ScreenSplit& split) override;
   void setPanelHome(std::string_view name) override;
@@ -275,6 +276,30 @@ void sendMarkers(MarkerOf markerOf, const MinimapMarker& player,
   send(&playerMarker, partnerMarker ? &*partnerMarker : nullptr, enemyMarkers.data(),
        static_cast<std::uint32_t>(enemyMarkers.size()), itemMarkers.data(),
        static_cast<std::uint32_t>(itemMarkers.size()));
+}
+
+// The map's picture as the C calls take it, borrowing its pixels.
+[[nodiscard]] inline dwe_ui_minimap_picture pictureOf(const MinimapPicture& picture) {
+  dwe_ui_minimap_picture made{
+      .size = sizeof(dwe_ui_minimap_picture),
+      .width = picture.image.width,
+      .height = picture.image.height,
+      .rgba = reinterpret_cast<const std::uint8_t*>(picture.image.pixels.data()),
+      .from_grid = {}};
+  std::ranges::copy(picture.fromGrid, std::begin(made.from_grid));
+  return made;
+}
+
+[[nodiscard]] inline std::vector<dwe_ui_minimap_mark> marksOf(std::span<const MinimapMark> marks) {
+  std::vector<dwe_ui_minimap_mark> made;
+  made.reserve(marks.size());
+  for (const MinimapMark& mark : marks) {
+    made.push_back({.x = mark.x,
+                    .z = mark.z,
+                    .kind = static_cast<std::uint32_t>(mark.kind),
+                    .pinned = mark.pinned ? 1U : 0U});
+  }
+  return made;
 }
 
 // An image as the C calls take it, borrowing its pixels.

@@ -19,9 +19,8 @@
 namespace dwe::ui {
 
 // The marks on the minimap's disc in every document that has one: the player's and the partner's
-// markers and the layers of dots. The disc follows the player, north-up: the player stays in its
-// middle and the partner goes where it stands from the player, pinned to the rim when it is out of
-// view.
+// markers and the layers of dots, each where it stands on the part of the map the disc shows. The
+// partner waits on the rim when it is out of view.
 class MarkerLayer {
 public:
   // The documents changed: the marks' elements are found again before they are placed next.
@@ -32,6 +31,9 @@ public:
              const std::optional<MinimapMarker>& partner, std::span<const MinimapMarker> enemies,
              std::span<const MinimapMarker> items);
 
+  // The marks of the people and the ways out, shown the next time the marks are placed.
+  void setMarks(std::span<const MinimapMark> marks) { marks_.assign_range(marks); }
+
 private:
   struct Slot {
     std::string_view id;
@@ -41,12 +43,12 @@ private:
 
   void find(const DocumentMap& documents);
   static void placeMarker(Slot& slot, const MinimapShown* minimap,
-                          const std::optional<MinimapMarker>& marker, float u, float v,
-                          bool pinned);
+                          const std::optional<MinimapMarker>& marker);
 
   std::array<Slot, 2> slots_{Slot{.id = hud::MinimapPlayer, .elements = {}, .shown = {}},
                              Slot{.id = hud::MinimapPartner, .elements = {}, .shown = {}}};
   std::vector<DotLayer> dotLayers_;
+  std::vector<MinimapMark> marks_;
   bool stale_ = true;
 };
 

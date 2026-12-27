@@ -119,13 +119,15 @@ void TableHud::setMinimap(const MinimapGrid& grid, std::string_view mapNameKey) 
   std::vector<std::uint8_t> cells(grid.cells.size());
   std::ranges::transform(grid.cells, cells.begin(),
                          [](MinimapCell cell) { return static_cast<std::uint8_t>(cell); });
+  const dwe_ui_minimap_picture picture = pictureOf(grid.picture);
   const dwe_ui_minimap_grid made{.size = sizeof(dwe_ui_minimap_grid),
                                  .columns = grid.columns,
                                  .rows = grid.rows,
                                  .cells = cells.data(),
                                  .cell_size_q16 = q16(grid.cellSize),
                                  .origin_x_q16 = q16(grid.originX),
-                                 .origin_z_q16 = q16(grid.originZ)};
+                                 .origin_z_q16 = q16(grid.originZ),
+                                 .picture = grid.picture.empty() ? nullptr : &picture};
   if (const dwe_ui_hud_api* hud = link_->api().hud; hud != nullptr) {
     hud->minimap(link_->backend(), &made,
                  link_->crossing->types().id(DWE_UI_V_TEXTKEY, mapNameKey).value_or(0));
@@ -142,6 +144,15 @@ void TableHud::setMinimapMarkers(const MinimapMarker& player,
   }
   sendMarkers(markerOf, player, partner, enemies, items,
               [&](auto... markers) { hud->markers(link_->backend(), markers...); });
+}
+
+void TableHud::setMinimapMarks(std::span<const MinimapMark> marks) {
+  const dwe_ui_hud_api* hud = link_->api().hud;
+  if (hud != nullptr && hud->size > offsetof(dwe_ui_hud_api, minimap_marks) &&
+      hud->minimap_marks != nullptr) {
+    const std::vector<dwe_ui_minimap_mark> made = marksOf(marks);
+    hud->minimap_marks(link_->backend(), made.data(), static_cast<std::uint32_t>(made.size()));
+  }
 }
 
 std::string TableHud::setGeneratedImage(std::string_view name, assets::Image image) {

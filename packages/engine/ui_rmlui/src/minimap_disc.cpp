@@ -11,14 +11,14 @@
 
 #include <algorithm>
 #include <cmath>
-#include <numbers>
+#include <optional>
+#include <string>
 #include <utility>
+
+#include "markers/MinimapPaintings.hpp"
 
 namespace dwe::ui {
 namespace {
-
-// Segments round the disc: smooth at every size the HUD offers.
-constexpr int Segments = 96;
 
 // The original box's border colours (original_box.cpp), as straight 0xRRGGBBAA.
 constexpr unsigned OriginalBlack = 0x020202FFU;
@@ -29,106 +29,29 @@ constexpr unsigned OriginalDark = 0x4A9FC5FFU;
 constexpr float ShadeWidths = 2.5F;
 constexpr unsigned ShadeAlpha = 0x70U;
 
-Rml::ColourbPremultiplied premultiplied(unsigned rgba, float opacity) {
-  return Rml::Colourb{
-      static_cast<Rml::byte>((rgba >> 24U) & 0xFFU), static_cast<Rml::byte>((rgba >> 16U) & 0xFFU),
-      static_cast<Rml::byte>((rgba >> 8U) & 0xFFU), static_cast<Rml::byte>(rgba & 0xFFU)}
-      .ToPremultiplied(opacity);
-}
-
-unsigned rgbaOf(const Rml::Colourb& colour) {
-  return (unsigned{colour.red} << 24U) | (unsigned{colour.green} << 16U) |
-         (unsigned{colour.blue} << 8U) | unsigned{colour.alpha};
-}
-
-unsigned withAlpha(unsigned rgba, unsigned alpha) {
-  return (rgba & 0xFFFFFF00U) | (alpha & 0xFFU);
-}
-
-Rml::Vector2f onCircle(Rml::Vector2f centre, float radius, int segment) {
-  const float angle =
-      2.0F * std::numbers::pi_v<float> * static_cast<float>(segment) / static_cast<float>(Segments);
-  return {centre.x + (radius * std::cos(angle)), centre.y + (radius * std::sin(angle))};
-}
-
-// A filled disc as a fan round its centre.
-void addDisc(Rml::Mesh& mesh, Rml::Vector2f centre, float radius,
-             Rml::ColourbPremultiplied colour) {
-  const int first = static_cast<int>(mesh.vertices.size());
-  mesh.vertices.push_back({.position = centre, .colour = colour, .tex_coord = {0.0F, 0.0F}});
-  for (int segment = 0; segment < Segments; ++segment) {
-    mesh.vertices.push_back(
-        {.position = onCircle(centre, radius, segment), .colour = colour, .tex_coord = {}});
-  }
-  for (int segment = 0; segment < Segments; ++segment) {
-    mesh.indices.insert(mesh.indices.end(),
-                        {first, first + 1 + segment, first + 1 + ((segment + 1) % Segments)});
-  }
-}
-
-void addBand(Rml::Mesh& mesh, Rml::Vector2f centre, float rim, const MinimapRingBand& band,
-             float opacity) {
-  const float inner = std::max(0.0F, rim + band.inner);
-  const float outer = std::max(inner, rim + band.outer);
-  if (outer <= inner) {
-    return;
-  }
-  const Rml::ColourbPremultiplied innerColour = premultiplied(band.innerColour, opacity);
-  const Rml::ColourbPremultiplied outerColour = premultiplied(band.outerColour, opacity);
-  const int first = static_cast<int>(mesh.vertices.size());
-  for (int segment = 0; segment < Segments; ++segment) {
-    mesh.vertices.push_back(
-        {.position = onCircle(centre, inner, segment), .colour = innerColour, .tex_coord = {}});
-    mesh.vertices.push_back(
-        {.position = onCircle(centre, outer, segment), .colour = outerColour, .tex_coord = {}});
-  }
-  for (int segment = 0; segment < Segments; ++segment) {
-    const int a = first + (2 * segment);
-    const int b = first + (2 * ((segment + 1) % Segments));
-    mesh.indices.insert(mesh.indices.end(), {a, a + 1, b + 1, a, b + 1, b});
-  }
-}
-
-// The map: a disc whose texture coordinates are the view's window on the map image. Outside the
-// image the sampler clamps to its edge cells, which are blocked and so transparent.
-Rml::Mesh mapMesh(Rml::Vector2f centre, float radius, const MinimapDiscView& view, float opacity) {
-  Rml::Mesh mesh;
-  const Rml::ColourbPremultiplied white = Rml::Colourb{255, 255, 255, 255}.ToPremultiplied(opacity);
-  mesh.vertices.push_back(
-      {.position = centre, .colour = white, .tex_coord = {view.centre.u, view.centre.v}});
-  for (int segment = 0; segment < Segments; ++segment) {
-    const float angle = 2.0F * std::numbers::pi_v<float> * static_cast<float>(segment) /
-                        static_cast<float>(Segments);
-    mesh.vertices.push_back({.position = onCircle(centre, radius, segment),
-                             .colour = white,
-                             .tex_coord = {view.centre.u + (view.radiusU * std::cos(angle)),
-                                           view.centre.v + (view.radiusV * std::sin(angle))}});
-  }
-  for (int segment = 0; segment < Segments; ++segment) {
-    mesh.indices.insert(mesh.indices.end(), {0, 1 + segment, 1 + ((segment + 1) % Segments)});
-  }
-  return mesh;
-}
+struct Ring {
+  MinimapRingStyle style = MinimapRingStyle::Plain;
+  unsigned colour = 0;
+  unsigned glow = 0;
+  Rml::NumericValue width;
+  Rml::NumericValue glowWidth;
+};
 
 struct Params {
-  MinimapRingStyle style = MinimapRingStyle::Plain;
   unsigned fill = 0;
-  unsigned ring = 0;
-  unsigned glow = 0;
-  Rml::NumericValue ringWidth;
-  Rml::NumericValue glowWidth;
+  MinimapGroundStyle ground;
+  std::optional<Ring> ring;
 };
 
 struct DiscElementData {
   Rml::Geometry fill;
   Rml::Geometry ring;
-  Rml::Vector2f centre;
-  float radius = 0.0F;
-  // The map's disc, made again when the view, the map or the opacity changes.
+  Disc disc;
+  // The map's disc, made again when the view, the painting or the opacity changes.
   Rml::Geometry map;
   std::string source;
   Rml::Texture texture;
-  MinimapDiscView view;
+  DiscWindow window;
   float opacity = -1.0F;
 };
 
@@ -140,31 +63,27 @@ public:
   Rml::DecoratorDataHandle GenerateElementData(Rml::Element* element,
                                                Rml::BoxArea paintArea) const override {
     Rml::RenderManager* render = element->GetRenderManager();
-    if (render == nullptr) {
+    const std::optional<Disc> disc = discIn(*element, paintArea);
+    if (!disc) {
       return Rml::Decorator::INVALID_DECORATORDATAHANDLE;
     }
-    const Rml::Vector2f origin = element->GetBox().GetPosition(paintArea);
-    const Rml::Vector2f size = element->GetBox().GetSize(paintArea);
-    const float radius = std::min(size.x, size.y) / 2.0F;
-    if (radius <= 0.0F) {
-      return Rml::Decorator::INVALID_DECORATORDATAHANDLE;
-    }
-    const Rml::Vector2f centre{origin.x + (size.x / 2.0F), origin.y + (size.y / 2.0F)};
     const float opacity = element->GetComputedValues().opacity();
     Rml::Mesh fill;
-    addDisc(fill, centre, radius, premultiplied(params_.fill, opacity));
+    addDisc(fill, *disc, params_.fill, opacity);
     Rml::Mesh ring;
-    for (const MinimapRingBand& band :
-         minimapRingBands(params_.style, params_.ring, params_.glow,
-                          std::max(1.0F, std::round(element->ResolveLength(params_.ringWidth))),
-                          std::max(0.0F, element->ResolveLength(params_.glowWidth)))) {
-      addBand(ring, centre, radius, band, opacity);
+    if (params_.ring) {
+      const Ring& made = *params_.ring;
+      for (const DiscBand& band :
+           minimapRingBands(made.style, made.colour, made.glow,
+                            std::max(1.0F, std::round(element->ResolveLength(made.width))),
+                            std::max(0.0F, element->ResolveLength(made.glowWidth)))) {
+        addBand(ring, *disc, band, opacity);
+      }
     }
     auto* data = new DiscElementData{};
     data->fill = render->MakeGeometry(std::move(fill));
     data->ring = render->MakeGeometry(std::move(ring));
-    data->centre = centre;
-    data->radius = radius;
+    data->disc = *disc;
     return reinterpret_cast<Rml::DecoratorDataHandle>(data);
   }
 
@@ -176,38 +95,44 @@ public:
     auto* data = reinterpret_cast<DiscElementData*>(handle);
     const Rml::Vector2f offset = element->GetAbsoluteOffset(Rml::BoxArea::Border);
     data->fill.Render(offset);
-    if (!state_->source.empty()) {
-      if (Rml::RenderManager* render = element->GetRenderManager(); render != nullptr) {
-        if (data->source != state_->source) {
-          data->source = state_->source;
-          data->texture = render->LoadTexture(data->source);
-          data->opacity = -1.0F;
-        }
-        const float opacity = element->GetComputedValues().opacity();
-        const MinimapDiscView& view = state_->view;
-        if (opacity != data->opacity || view.centre.u != data->view.centre.u ||
-            view.centre.v != data->view.centre.v || view.radiusU != data->view.radiusU ||
-            view.radiusV != data->view.radiusV) {
-          data->opacity = opacity;
-          data->view = view;
-          data->map = render->MakeGeometry(mapMesh(data->centre, data->radius, view, opacity));
-        }
-        data->map.Render(offset, data->texture);
-      }
+    renderMap(*element, *data, offset);
+    if (params_.ring) {
+      data->ring.Render(offset);
     }
-    data->ring.Render(offset);
   }
 
 private:
+  void renderMap(Rml::Element& element, DiscElementData& data, Rml::Vector2f offset) const {
+    Rml::RenderManager* render = element.GetRenderManager();
+    const std::string& source = state_->paintings->source(params_.ground, data.disc.radius);
+    if (render == nullptr || source.empty()) {
+      return;
+    }
+    if (data.source != source) {
+      data.source = source;
+      data.texture = render->LoadTexture(data.source);
+      data.opacity = -1.0F;
+    }
+    const float opacity = element.GetComputedValues().opacity();
+    const DiscWindow window{.centre = {state_->view.centre.u, state_->view.centre.v},
+                            .radius = {state_->view.radiusU, state_->view.radiusV}};
+    if (opacity != data.opacity || window != data.window) {
+      data.opacity = opacity;
+      data.window = window;
+      data.map = render->MakeGeometry(discOfPicture(data.disc, window, opacity));
+    }
+    data.map.Render(offset, data.texture);
+  }
+
   const MinimapDiscState* state_;
   Params params_;
 };
 
 } // namespace
 
-std::vector<MinimapRingBand> minimapRingBands(MinimapRingStyle style, unsigned ring, unsigned glow,
-                                              float ringWidth, float glowWidth) {
-  std::vector<MinimapRingBand> bands;
+std::vector<DiscBand> minimapRingBands(MinimapRingStyle style, unsigned ring, unsigned glow,
+                                       float ringWidth, float glowWidth) {
+  std::vector<DiscBand> bands;
   if (style == MinimapRingStyle::Original) {
     // From the inside out, as the original box's left edge from its inside: black, light, dark,
     // black.
@@ -266,13 +191,52 @@ MinimapDiscInstancer::InstanceDecorator(const Rml::String& /*name*/,
     return nullptr;
   }
   return Rml::MakeShared<MinimapDisc>(
-      *state_,
-      Params{.style = style->Get<int>() == 1 ? MinimapRingStyle::Original : MinimapRingStyle::Plain,
-             .fill = rgbaOf(fill->Get<Rml::Colourb>()),
-             .ring = rgbaOf(ring->Get<Rml::Colourb>()),
-             .glow = rgbaOf(glow->Get<Rml::Colourb>()),
-             .ringWidth = ringWidth->GetNumericValue(),
-             .glowWidth = glowWidth->GetNumericValue()});
+      *state_, Params{.fill = rgbaOf(fill->Get<Rml::Colourb>()),
+                      .ground = {},
+                      .ring = Ring{.style = style->Get<int>() == 1 ? MinimapRingStyle::Original
+                                                                   : MinimapRingStyle::Plain,
+                                   .colour = rgbaOf(ring->Get<Rml::Colourb>()),
+                                   .glow = rgbaOf(glow->Get<Rml::Colourb>()),
+                                   .width = ringWidth->GetNumericValue(),
+                                   .glowWidth = glowWidth->GetNumericValue()}});
+}
+
+MinimapGroundInstancer::MinimapGroundInstancer(const MinimapDiscState& state) : state_{&state} {
+  back_ = RegisterProperty("back", "#0d121ad0").AddParser("color").GetId();
+  floor_ = RegisterProperty("floor", "#86bce2").AddParser("color").GetId();
+  edge_ = RegisterProperty("edge", "#e8f6ff").AddParser("color").GetId();
+  exit_ = RegisterProperty("exit", "#ffb547").AddParser("color").GetId();
+  picture_ = RegisterProperty("picture", "0").AddParser("number").GetId();
+  around_ = RegisterProperty("around", "0").AddParser("number").GetId();
+  dim_ = RegisterProperty("dim", "0.4").AddParser("number").GetId();
+  gain_ = RegisterProperty("gain", "1").AddParser("number").GetId();
+  RegisterShorthand("decorator", "back, floor, edge, exit, picture, around, dim, gain",
+                    Rml::ShorthandType::FallThrough);
+}
+
+Rml::SharedPtr<Rml::Decorator>
+MinimapGroundInstancer::InstanceDecorator(const Rml::String& /*name*/,
+                                          const Rml::PropertyDictionary& properties,
+                                          const Rml::DecoratorInstancerInterface& /*instancer*/) {
+  const auto colour = [&](Rml::PropertyId id, unsigned otherwise) {
+    const Rml::Property* property = properties.GetProperty(id);
+    return property == nullptr ? otherwise : rgbaOf(property->Get<Rml::Colourb>());
+  };
+  const auto number = [&](Rml::PropertyId id, float otherwise) {
+    const Rml::Property* property = properties.GetProperty(id);
+    return property == nullptr ? otherwise : property->Get<float>();
+  };
+  const MinimapGroundStyle usual;
+  return Rml::MakeShared<MinimapDisc>(*state_,
+                                      Params{.fill = colour(back_, 0),
+                                             .ground = {.floor = colour(floor_, usual.floor),
+                                                        .edge = colour(edge_, usual.edge),
+                                                        .exit = colour(exit_, usual.exit),
+                                                        .picture = number(picture_, usual.picture),
+                                                        .around = number(around_, usual.around),
+                                                        .gain = number(gain_, usual.gain),
+                                                        .dim = number(dim_, usual.dim)},
+                                             .ring = std::nullopt});
 }
 
 } // namespace dwe::ui

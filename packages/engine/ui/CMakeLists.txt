@@ -36,6 +36,7 @@ dwe_add_module(ui
         src/UiInspection.cpp
         src/UiLook.cpp
         src/UiMinimap.cpp
+        src/UiMinimapGround.cpp
         src/UiNavigation.cpp
         src/UiPlainName.cpp
         src/UiPrompts.cpp
@@ -58,6 +59,7 @@ dwe_add_module(ui
         src/host/HostBindingsRuntime.cpp
         src/images/ImageFile.cpp
         src/images/ImageReplacement.cpp
+        src/minimap/MinimapGroundPaint.cpp
         src/minimap/MinimapMarkerImages.cpp
         src/prompts/PromptGlyphs.cpp
         src/prompts/PromptMarkup.cpp

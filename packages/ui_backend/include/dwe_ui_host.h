@@ -22,7 +22,7 @@ extern "C" {
  * The ABI is this header: a major breaks layout or meaning, a minor only appends. The contract's
  * own version (ui_api) is a different axis: what the game publishes, not how it is passed. */
 #define DWE_UI_ABI_MAJOR 1
-#define DWE_UI_ABI_MINOR 7
+#define DWE_UI_ABI_MINOR 8
 #define DWE_UI_ABI_PACK(major, minor) (((uint32_t)(major) << 16) | (uint32_t)(minor))
 #define DWE_UI_ABI DWE_UI_ABI_PACK(DWE_UI_ABI_MAJOR, DWE_UI_ABI_MINOR)
 
@@ -202,13 +202,29 @@ typedef struct dwe_ui_draw_list {
   const dwe_ui_draw* draws;
 } dwe_ui_draw_list;
 
+/* ABI 1.8: the map's own picture, small and opaque. A place of the grid (column, row, 1) times the
+ * rows of `from_grid` gives u * w, v * w and w, with u and v from 0 to 1 over the picture. */
+typedef struct dwe_ui_minimap_picture {
+  uint32_t size;
+  uint32_t width, height;
+  const uint8_t* rgba;
+  float from_grid[9];
+} dwe_ui_minimap_picture;
 typedef struct dwe_ui_minimap_grid {
   uint32_t size;
   int32_t columns, rows;
   const uint8_t* cells; /* 0 blocked, 1 walkable, 2 exit */
   int32_t cell_size_q16;
   int32_t origin_x_q16, origin_z_q16;
+  const dwe_ui_minimap_picture* picture; /* ABI 1.8; NULL when there is none */
 } dwe_ui_minimap_grid;
+/* ABI 1.8: who there is to talk to on the map and the ways out of it. */
+enum { DWE_UI_MARK_TALKER = 0, DWE_UI_MARK_SHOP = 1, DWE_UI_MARK_DOOR = 2 };
+typedef struct dwe_ui_minimap_mark {
+  float x, z;
+  uint32_t kind;
+  uint32_t pinned; /* out of view it waits on the rim, and is not hidden */
+} dwe_ui_minimap_mark;
 typedef struct dwe_ui_marker {
   int32_t x_q16, z_q16, facing_x_q16, facing_z_q16;
 } dwe_ui_marker;

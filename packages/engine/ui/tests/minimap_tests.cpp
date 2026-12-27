@@ -3,6 +3,7 @@
 #include <MapDocument.hpp>
 #include <TestSupportUserAssets.hpp>
 #include <UiMinimap.hpp>
+#include <UiMinimapGround.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
@@ -15,6 +16,7 @@
 #include <filesystem>
 #include <numbers>
 #include <optional>
+#include <stop_token>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -57,63 +59,161 @@ std::uint32_t minimapPixelAt(const assets::Image& image, std::uint32_t x, std::u
 
 } // namespace
 
-TEST_CASE("the minimap is cropped to the walkable area with a margin") {
-  const MinimapGrid grid = gridOf({
+TEST_CASE("a room stands still in the disc, whole and centred") {
+  const std::optional<MinimapStage> made = minimapStageOf(gridOf({
       "##########",
+      "##........",
+      "##.......E",
       "##########",
-      "###...####",
-      "###..E####",
-      "##########",
-      "##########",
-  });
-  const MinimapStyle style{.pixelsPerCell = 4, .margin = 1};
-  const auto built = buildMinimap(grid, style);
-  REQUIRE(built.has_value());
-  const MinimapImage minimap = built.value_or(MinimapImage{});
-  const MinimapLayout& layout = minimap.layout;
-  CHECK(layout.firstColumn == 2);
-  CHECK(layout.firstRow == 1);
-  CHECK(layout.columns == 5);
-  CHECK(layout.rows == 4);
-  CHECK(minimap.image.width == 20);
-  CHECK(minimap.image.height == 16);
-  CHECK(minimap.image.pixels.size() == std::size_t{20} * 16 * 4);
-
-  // The margin is transparent; the inside of a walkable cell is filled; its sides along walls are
-  // edged.
-  CHECK(minimapPixelAt(minimap.image, 0, 0) == 0);
-  // Cell (c, r) of the grid is at ((c - 2) * 4, (r - 1) * 4) on the image.
-  CHECK(minimapPixelAt(minimap.image, 4, 5) ==
-        style.edge); // cell (3, 2), left side: a wall to its left
-  CHECK(minimapPixelAt(minimap.image, 5, 5) == style.walkable); // cell (3, 2), inside
-  CHECK(minimapPixelAt(minimap.image, 9, 4) == style.edge); // cell (4, 2), top side: a wall above
-  CHECK(minimapPixelAt(minimap.image, 9, 9) == style.walkable); // cell (4, 3), inside
-  CHECK(minimapPixelAt(minimap.image, 14, 10) == style.exit);   // cell (5, 3) is the exit
+  }));
+  REQUIRE(made.has_value());
+  const MinimapStage stage = made.value_or(MinimapStage{});
+  CHECK(stage.still);
+  // Columns 2 to 9 and rows 1 and 2: the middle is column 6, row 2, wherever the player is.
+  CHECK(stage.centreX(-5000.0F) == doctest::Approx(100.0F));
+  CHECK(stage.centreX(5000.0F) == doctest::Approx(100.0F));
+  CHECK(stage.centreZ(0.0F) == doctest::Approx(-100.0F));
+  // A small room is not blown up past the closest view.
+  CHECK(stage.viewRadius == doctest::Approx(500.0F));
+  // The painting has all the disc shows.
+  CHECK(stage.layout.firstColumn == 1);
+  CHECK(stage.layout.columns == 10);
+  CHECK(stage.layout.firstRow == -3);
+  CHECK(stage.layout.rows == 10);
 }
 
-TEST_CASE("a map without walkable cells has no minimap") {
-  CHECK_FALSE(buildMinimap(gridOf({"###", "###"})).has_value());
-  CHECK_FALSE(buildMinimap(MinimapGrid{}).has_value());
+TEST_CASE("a wide map follows the player and stops near the ground's edges") {
+  const std::string open(60, '.');
+  const std::vector<std::string_view> rows(12, open);
+  const MinimapStage stage = minimapStageOf(gridOf(rows)).value_or(MinimapStage{});
+  CHECK_FALSE(stage.still);
+  CHECK(stage.viewRadius == doctest::Approx(1800.0F));
+  // Along the long side it goes with the player; across the short one it stays in the middle.
+  CHECK(stage.centreX(2000.0F) == doctest::Approx(2000.0F));
+  CHECK(stage.centreX(-500.0F) == doctest::Approx(-500.0F + 1350.0F));
+  CHECK(stage.centreZ(-300.0F) == doctest::Approx(300.0F));
+  CHECK(stage.centreZ(900.0F) == doctest::Approx(300.0F));
+}
+
+TEST_CASE("a map without open ground has no stage") {
+  CHECK_FALSE(minimapStageOf(gridOf({"###", "###"})).has_value());
+  CHECK_FALSE(minimapStageOf(MinimapGrid{}).has_value());
+}
+
+TEST_CASE("scraps of open ground are left out unless a way out touches them") {
+  std::vector<std::string> rows(20, std::string(40, '#'));
+  for (std::size_t row = 1; row < 15; ++row) {
+    rows[row].replace(1, 20, 20, '.');
+  }
+  rows[3][30] = '.'; // a cell nobody reaches
+  rows[8][30] = '.'; // one with an exit beside it
+  rows[8][31] = 'E';
+  rows[18][38] = 'E'; // an exit away from any ground
+  rows[10][5] = '#';  // a post
+  for (std::size_t row = 4; row < 9; ++row) {
+    rows[row].replace(12, 5, 5, '#'); // a house
+  }
+  const MinimapGrid ground =
+      minimapGroundOf(gridOf(std::vector<std::string_view>{rows.begin(), rows.end()}));
+  const auto at = [&](std::size_t column, std::size_t row) {
+    return ground.cells[(row * 40U) + column];
+  };
+  CHECK(at(5, 5) == MinimapCell::Walkable);
+  CHECK(at(30, 3) == MinimapCell::Blocked);
+  CHECK(at(30, 8) == MinimapCell::Walkable);
+  CHECK(at(31, 8) == MinimapCell::Exit);
+  CHECK(at(38, 18) == MinimapCell::Blocked);
+  CHECK(at(5, 10) == MinimapCell::Walkable);
+  CHECK(at(14, 6) == MinimapCell::Blocked);
+}
+
+namespace {
+
+// The alpha of a painting at a place of the grid, in cells.
+std::uint32_t paintedAt(const assets::Image& image, const MinimapStage& stage, int pixels,
+                        float column, float row) {
+  const auto x = static_cast<std::uint32_t>(
+      (column - static_cast<float>(stage.layout.firstColumn)) * static_cast<float>(pixels));
+  const auto y = static_cast<std::uint32_t>((row - static_cast<float>(stage.layout.firstRow)) *
+                                            static_cast<float>(pixels));
+  return minimapPixelAt(image, x, y);
+}
+
+} // namespace
+
+TEST_CASE("the ground is painted with a smooth outline and its ways out") {
+  constexpr int Pixels = 8;
+  const MinimapGrid grid = gridOf({
+      "##########",
+      "#......###",
+      "#......###",
+      "#.......EE",
+      "#.......EE",
+      "##########",
+  });
+  const MinimapStage stage = minimapStageOf(grid).value_or(MinimapStage{});
+  const MinimapGroundStyle style{
+      .floor = 0x204060FF, .edge = 0xFFFFFFFF, .exit = 0xFF8000FF, .picture = 0.0F};
+  const assets::Image image = paintMinimapGround(grid, stage, style, Pixels);
+  REQUIRE(image.width == static_cast<std::uint32_t>(stage.layout.columns * Pixels));
+  CHECK(paintedAt(image, stage, Pixels, 3.5F, 2.5F) == 0x204060FF);
+  CHECK(paintedAt(image, stage, Pixels, 9.0F, 4.0F) == 0xFF8000FF);
+  CHECK((paintedAt(image, stage, Pixels, 0.2F, 2.5F) & 0xFFU) == 0);
+  // The outline is on the wall's side of the ground, and cuts the corners.
+  CHECK((paintedAt(image, stage, Pixels, 1.1F, 2.5F) >> 24U) > 0x80U);
+  CHECK((paintedAt(image, stage, Pixels, 1.05F, 1.05F) & 0xFFU) < 0x80U);
+}
+
+TEST_CASE("the map's picture lies on the ground, and dimmed round it") {
+  constexpr int Pixels = 4;
+  MinimapGrid grid = gridOf({
+      "########",
+      "#......#",
+      "#......#",
+      "########",
+  });
+  // Two texels, red on the left half of the grid and green on the right one.
+  grid.picture.image = {.width = 2,
+                        .height = 1,
+                        .pixels = {std::byte{0xFF}, std::byte{0}, std::byte{0}, std::byte{0xFF},
+                                   std::byte{0}, std::byte{0xFF}, std::byte{0}, std::byte{0xFF}}};
+  grid.picture.fromGrid = {1.0F / 8.0F, 0.0F, 0.0F, 0.0F, 1.0F / 4.0F, 0.0F, 0.0F, 0.0F, 1.0F};
+  const MinimapStage stage = minimapStageOf(grid).value_or(MinimapStage{});
+  const MinimapGroundStyle style{
+      .floor = 0x000000FF, .edge = 0, .picture = 1.0F, .around = 1.0F, .gain = 1.0F, .dim = 0.5F};
+  const assets::Image image = paintMinimapGround(grid, stage, style, Pixels);
+  CHECK(paintedAt(image, stage, Pixels, 1.8F, 2.0F) == 0xFF0000FF);
+  CHECK(paintedAt(image, stage, Pixels, 6.2F, 2.0F) == 0x00FF00FF);
+  CHECK((paintedAt(image, stage, Pixels, 0.3F, 0.3F) >> 24U) == 0x80U);
+  // Past the picture there is nothing.
+  CHECK(paintedAt(image, stage, Pixels, 4.0F, -1.0F) == 0);
+}
+
+TEST_CASE("a painting nobody waits for any more gives up") {
+  std::stop_source stop;
+  stop.request_stop();
+  const MinimapGrid grid = gridOf({"....", "...."});
+  const MinimapStage stage = minimapStageOf(grid).value_or(MinimapStage{});
+  CHECK(paintMinimapGround(grid, stage, {}, 4, stop.get_token()).width == 0);
 }
 
 TEST_CASE("world positions land on the minimap image") {
-  const MinimapGrid grid = gridOf({
-      "#####",
-      "#...#",
-      "#...#",
-      "#####",
-  });
-  const auto built = buildMinimap(grid, MinimapStyle{.pixelsPerCell = 2, .margin = 0});
-  REQUIRE(built.has_value());
-  const MinimapImage minimap = built.value_or(MinimapImage{});
+  const MinimapLayout layout{.firstColumn = 1,
+                             .firstRow = 1,
+                             .columns = 3,
+                             .rows = 2,
+                             .pixelsPerCell = 2,
+                             .cellSize = 100.0F,
+                             .originX = -500.0F,
+                             .originZ = -300.0F};
   // Columns 1-3 and rows 1-2: x from -400 to -100, z from -200 to 0.
-  const MinimapPoint corner = locateOnMinimap(minimap.layout, -400.0F, -200.0F);
+  const MinimapPoint corner = locateOnMinimap(layout, -400.0F, -200.0F);
   CHECK(corner.u == doctest::Approx(0.0F));
   CHECK(corner.v == doctest::Approx(0.0F));
-  const MinimapPoint center = locateOnMinimap(minimap.layout, -250.0F, -100.0F);
+  const MinimapPoint center = locateOnMinimap(layout, -250.0F, -100.0F);
   CHECK(center.u == doctest::Approx(0.5F));
   CHECK(center.v == doctest::Approx(0.5F));
-  const MinimapPoint outside = locateOnMinimap(minimap.layout, 1000.0F, -1000.0F);
+  const MinimapPoint outside = locateOnMinimap(layout, 1000.0F, -1000.0F);
   CHECK(outside.u > 1.0F);
   CHECK(outside.v < 0.0F);
 }
@@ -123,23 +223,6 @@ TEST_CASE("markers turn with the facing direction, clockwise from up (-Z)") {
   CHECK(minimapHeading(1.0F, 0.0F) == doctest::Approx(90.0F));
   CHECK(minimapHeading(0.0F, 1.0F) == doctest::Approx(180.0F));
   CHECK(minimapHeading(-1.0F, 0.0F) == doctest::Approx(-90.0F));
-}
-
-TEST_CASE("the round minimap's view is the map's half side, kept between its limits") {
-  MinimapLayout layout{.firstColumn = 0,
-                       .firstRow = 0,
-                       .columns = 30,
-                       .rows = 20,
-                       .pixelsPerCell = 6,
-                       .cellSize = 100.0F,
-                       .originX = 0.0F,
-                       .originZ = 0.0F};
-  CHECK(minimapViewRadius(layout) == doctest::Approx(1500.0F));
-  layout.columns = 6;
-  layout.rows = 4;
-  CHECK(minimapViewRadius(layout) == doctest::Approx(MinimapMinViewRadius));
-  layout.columns = 90;
-  CHECK(minimapViewRadius(layout) == doctest::Approx(MinimapMaxViewRadius));
 }
 
 TEST_CASE("the round minimap's window is centred on the player, north-up") {
@@ -181,45 +264,34 @@ TEST_CASE("a marker lands on the disc from the player, and out of view it waits 
   CHECK(std::hypot(far.x, far.y) == doctest::Approx(0.9F));
 }
 
-TEST_CASE("the marker is an opaque arrow in a transparent square") {
-  const assets::Image marker = buildMinimapMarker(32);
-  CHECK(marker.width == 32);
-  CHECK(marker.height == 32);
-  CHECK(minimapPixelAt(marker, 0, 0) == 0);                  // a corner is outside the arrow
-  CHECK(minimapPixelAt(marker, 16, 16) == 0xFFFFFFFF);       // its middle is filled white
-  CHECK((minimapPixelAt(marker, 16, 2) & 0xFFU) > 0);        // the tip is drawn
-  CHECK((minimapPixelAt(marker, 16, 2) >> 8U) != 0xFFFFFFU); // in the outline colour
-}
-
-TEST_CASE(
-    "the enemies' marker is a round dot, white inside a dark outline, in a transparent square") {
-  const assets::Image dot = buildMinimapDot(32);
-  CHECK(dot.width == 32);
-  CHECK(dot.height == 32);
-  CHECK(minimapPixelAt(dot, 0, 0) == 0); // a corner is outside the dot
-  CHECK(minimapPixelAt(dot, 16, 16) ==
-        0xFFFFFFFF); // its middle is filled white, so a tint colours it
-  CHECK((minimapPixelAt(dot, 16, 2) & 0xFFU) > 0);                  // its edge is drawn
-  CHECK((minimapPixelAt(dot, 16, 2) >> 8U) != 0xFFFFFFU);           // in the outline colour
-  CHECK(minimapPixelAt(dot, 2, 16) == minimapPixelAt(dot, 29, 16)); // round: the same on both sides
-}
-
-TEST_CASE(
-    "the ground items' marker is a diamond, white inside a dark outline, apart from the dot") {
-  const assets::Image diamond = buildMinimapDiamond(32);
-  CHECK(diamond.width == 32);
-  CHECK(diamond.height == 32);
-  CHECK(minimapPixelAt(diamond, 0, 0) == 0); // a corner is outside the diamond
-  CHECK(minimapPixelAt(diamond, 16, 16) ==
-        0xFFFFFFFF); // its middle is filled white, so a tint colours it
-  CHECK((minimapPixelAt(diamond, 16, 2) & 0xFFU) > 0);        // its top corner is drawn
-  CHECK((minimapPixelAt(diamond, 16, 2) >> 8U) != 0xFFFFFFU); // in the outline colour
-  CHECK(minimapPixelAt(diamond, 2, 16) == minimapPixelAt(diamond, 29, 16));
-  // Where the dot is round the diamond is cut: half way to a corner of the square, on the
-  // diagonal, the dot is drawn and the diamond is not.
-  const assets::Image dot = buildMinimapDot(32);
-  CHECK((minimapPixelAt(dot, 7, 7) & 0xFFU) > 0);
-  CHECK(minimapPixelAt(diamond, 7, 7) == 0);
+TEST_CASE("the marks are white shapes with a dark outline, each its own") {
+  constexpr std::array Shapes{MinimapShape::Player, MinimapShape::Partner, MinimapShape::Enemy,
+                              MinimapShape::Item,   MinimapShape::Talker,  MinimapShape::Shop,
+                              MinimapShape::Door,   MinimapShape::North,   MinimapShape::Sun,
+                              MinimapShape::Moon};
+  std::vector<assets::Image> made;
+  for (const MinimapShape shape : Shapes) {
+    CAPTURE(static_cast<int>(shape));
+    const assets::Image mark = buildMinimapMark(shape, 64);
+    REQUIRE(mark.width == 64);
+    REQUIRE(mark.height == 64);
+    CHECK(minimapPixelAt(mark, 0, 0) == 0);
+    std::size_t white = 0;
+    std::size_t dark = 0;
+    for (std::uint32_t y = 0; y < mark.height; ++y) {
+      for (std::uint32_t x = 0; x < mark.width; ++x) {
+        const std::uint32_t pixel = minimapPixelAt(mark, x, y);
+        white += pixel == 0xFFFFFFFFU ? 1U : 0U;
+        dark += (pixel & 0xFFU) == 0xFFU && (pixel >> 24U) < 0x20U ? 1U : 0U;
+      }
+    }
+    CHECK(white > 200);
+    CHECK(dark > 100);
+    for (const assets::Image& other : made) {
+      CHECK(other.pixels != mark.pixels);
+    }
+    made.push_back(mark);
+  }
 }
 
 TEST_CASE("a map's collision becomes a minimap grid") {
@@ -277,12 +349,13 @@ TEST_CASE("the user's disc, extracted: every map with a file gives a minimap") {
   REQUIRE(vfs.has_value());
   const auto map = assets::loadMapDocument(*vfs, "twna01");
   REQUIRE(map.has_value());
-  const auto minimap = buildMinimap(minimapGridOf(*map));
-  REQUIRE(minimap.has_value());
-  const MinimapImage image = minimap.value_or(MinimapImage{});
-  MESSAGE("twna01: " << image.image.width << " x " << image.image.height);
-  CHECK(image.image.width > 60);
-  CHECK(image.image.height > 60);
+  const MinimapGrid ground = minimapGroundOf(minimapGridOf(*map));
+  const std::optional<MinimapStage> stage = minimapStageOf(ground);
+  REQUIRE(stage.has_value());
+  const assets::Image image = paintMinimapGround(ground, *stage, {}, 4);
+  MESSAGE("twna01: " << image.width << " x " << image.height);
+  CHECK(image.width > 60);
+  CHECK(image.height > 60);
   // Warps of twna01 lead to other maps, so the minimap shows exits.
   int exits = 0;
   for (const MinimapCell cell : minimapGridOf(*map).cells) {

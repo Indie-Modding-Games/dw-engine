@@ -8,6 +8,7 @@
 #include <string>
 #include <tuple>
 
+#include "table/MinimapCalls.hpp"
 #include "table/RmlUiTable.hpp"
 
 // The core groups of the RmlUi backend's C table (dwe_ui_backend.h): screens by their contract
@@ -203,7 +204,8 @@ void minimap(dwe_ui_backend* backend, const dwe_ui_minimap_grid* grid,
                    .cells = {},
                    .cellSize = fromQ16(grid->cell_size_q16),
                    .originX = fromQ16(grid->origin_x_q16),
-                   .originZ = fromQ16(grid->origin_z_q16)};
+                   .originZ = fromQ16(grid->origin_z_q16),
+                   .picture = minimapPictureOf(*grid)};
   const auto cells = static_cast<std::size_t>(std::max(grid->columns, 0)) *
                      static_cast<std::size_t>(std::max(grid->rows, 0));
   for (const std::uint8_t cell : std::span{grid->cells, grid->cells == nullptr ? 0 : cells}) {
@@ -248,7 +250,8 @@ constexpr dwe_ui_hud_api Hud{
           HudFeedCalls& hud = self(backend).backend().hudFeed();
           hud.setPanelHome(screenOf(backend, home));
           hud.setTouchFan(fan != 0);
-        }};
+        },
+    .minimap_marks = minimapMarks};
 
 int create(const dwe_ui_host* host, const dwe_ui_create* config, dwe_ui_backend** out, char* error,
            std::uint32_t cap) {

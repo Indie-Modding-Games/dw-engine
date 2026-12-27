@@ -144,6 +144,10 @@ void hudMarkers(dwe_ui_backend* backend, const dwe_ui_marker* /*player*/,
   note(backend, StepKind::Markers, enemyCount + itemCount);
 }
 
+void hudMarks(dwe_ui_backend* backend, const dwe_ui_minimap_mark* /*marks*/, std::uint32_t count) {
+  note(backend, StepKind::MinimapMarks, count);
+}
+
 std::uint32_t setImage(dwe_ui_backend* backend, const char* name, std::uint32_t length,
                        const dwe_ui_image* /*image*/) {
   note(backend, StepKind::Image, 0, viewOf(name, length));
@@ -234,7 +238,8 @@ constexpr dwe_ui_hud_api Hud{.size = sizeof(dwe_ui_hud_api),
                              .minimap = hudMinimap,
                              .markers = hudMarkers,
                              .set_image = setImage,
-                             .set_split = setSplit};
+                             .set_split = setSplit,
+                             .minimap_marks = hudMarks};
 
 constexpr dwe_ui_addon_api Addons{
     .size = sizeof(dwe_ui_addon_api), .use = useAddon, .use_default = useDefault};

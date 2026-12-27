@@ -36,8 +36,9 @@ typedef struct dwe_ui_rect_f {
 enum { DWE_UI_DOC_EV_RESIZE = 100 };
 typedef struct dwe_ui_doc_event {
   uint32_t size;
-  uint32_t type; /* DWE_UI_EV_POINTER_MOVE, _DOWN, _UP, _WHEEL, _FOCUS_LOST or DWE_UI_DOC_EV_RESIZE */
-  float x, y;    /* pointer position, or wheel steps */
+  uint32_t
+      type;   /* DWE_UI_EV_POINTER_MOVE, _DOWN, _UP, _WHEEL, _FOCUS_LOST or DWE_UI_DOC_EV_RESIZE */
+  float x, y; /* pointer position, or wheel steps */
   uint32_t button;
   int32_t width, height;
 } dwe_ui_doc_event;
@@ -94,6 +95,7 @@ typedef struct dwe_ui_minimap_f {
   int32_t columns, rows;
   const uint8_t* cells; /* 0 blocked, 1 walkable, 2 exit */
   float cell_size, origin_x, origin_z;
+  const dwe_ui_minimap_picture* picture; /* ABI 1.8; NULL when there is none */
 } dwe_ui_minimap_f;
 typedef struct dwe_ui_marker_f {
   float x, z, facing_x, facing_z;
@@ -111,6 +113,8 @@ typedef struct dwe_ui_doc_hud_api {
                 int32_t panel_height);
   void (*panel_home)(dwe_ui_backend* backend, dwe_ui_slice name);
   void (*touch_fan)(dwe_ui_backend* backend, int open);
+  /* ABI 1.8 */
+  void (*minimap_marks)(dwe_ui_backend* backend, const dwe_ui_minimap_mark* marks, uint32_t count);
 } dwe_ui_doc_hud_api;
 
 /* An addon.yaml as the host read it: a whole UI (type 0) with a document per screen, or a plugin

@@ -179,7 +179,7 @@ TEST_CASE("the field clock shows the night and the part of the day the game publ
     ui->setSetting("hud.clock.phase", std::string{phase});
     bumpFieldRevision(*ui);
     CHECK(ui->elementHasClass("hud", "field-clock", "night") == night);
-    CHECK(ui->elementHasClass("hud", "minimap-phase", std::string{"phase-"} + phase));
+    CHECK(ui->elementHasClass("hud", "minimap", "night") == night);
   }
 }
 
