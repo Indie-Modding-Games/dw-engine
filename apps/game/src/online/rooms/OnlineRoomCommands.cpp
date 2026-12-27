@@ -63,9 +63,7 @@ bool coopReady(OnlineRoomsState& s, const RoomCommandArgs& /*args*/) {
 }
 
 bool coopStart(OnlineRoomsState& s, const RoomCommandArgs& /*args*/) {
-  if (auto refused = backendOf(s).start()) {
-    s.notice = std::move(*refused);
-  }
+  s.notice = backendOf(s).start().value_or(std::string{});
   return true;
 }
 

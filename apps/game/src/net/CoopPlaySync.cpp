@@ -15,6 +15,7 @@
 #include "coop/trades/CoopTrades.hpp"
 #include "coop/training/CoopTraining.hpp"
 #include "coop/world/CoopSync.hpp"
+#include "net/CoopSpeciesSync.hpp"
 #include "play/session/PlaySession.hpp"
 #include "routes/RouteRun.hpp"
 
@@ -51,7 +52,7 @@ CoopPlaySync::before(PlaySession* play, const PlayerCommands& commands, std::uin
            .input = ctx_.players.next(peer.id, ticksRun).value_or(PlayerCommands{}).field});
     }
   }
-  linked_ = !ctx_.state.peers.empty() && ctx_.lobby.connected();
+  linked_ = !ctx_.state.peers.empty() && ctx_.lobby.connection().connected();
   if (linked_ && !ctx_.lobby.isHost()) {
     if (auto sent = bridgeOf(ctx_.state)->sendLocalField(commands); !sent) {
       core::logWarning("coop: could not send field input: {}", sent.error().message);
@@ -77,6 +78,7 @@ void CoopPlaySync::after(PlaySession* play, std::uint64_t ticksRun) {
 
 void CoopPlaySync::share(PlaySession* play, std::uint64_t ticksRun) {
   if (linked_) {
+    shareCoopSpecies(ctx_, *play);
     std::vector<CoopOutgoing> outgoing;
     if (ctx_.state.hostWorld) {
       ctx_.state.hostWorld->setPartner(game::coop::HostPlayerId,
@@ -268,6 +270,8 @@ void CoopPlaySync::shareBattles(PlaySession* play) {
       ctx_.state.guestWorld && ctx_.lobby.options().coopDifficulty()
           ? std::optional{coopLevelOf(*ctx_.lobby.options().coopDifficulty())}
           : std::nullopt);
+  ctx_.battles.host().setApart(linked_ ? battlesApart(ctx_, leadPart == CoopLeadBattles::Part::Lead)
+                                       : BattlesApart{});
   const auto peers = [&] {
     return leadPart != CoopLeadBattles::Part::None ? ctx_.leadBattles.peers()
                                                    : battlePeersOf(ctx_.state);
@@ -328,12 +332,17 @@ void CoopPlaySync::shareTrades(PlaySession* play) {
   }
   // The duels: on the host, what keeps each player of the session from one. A guest's own
   // game judges its sleep and rebirth; the host sees its battles and gym courses.
+  const game::coop::PlayerId self =
+      ctx_.state.guestWorld ? ctx_.state.guestWorld->self() : game::coop::HostPlayerId;
+  const game::coop::SpeciesDesk& species = ctx_.lobby.species().desk();
+  ctx_.duels.setApart(linked_ && species.apart(self));
   std::vector<game::coop::DuelPlace> duelWorld;
   for (const game::coop::TradePlace& place : tradeWorld) {
     duelWorld.push_back(
         {.player = place.player,
          .map = place.map,
-         .block = place.player == game::coop::HostPlayerId ? CoopDuels::localBlock(*play)
+         .block = place.player == game::coop::HostPlayerId ? ctx_.duels.localBlock(*play)
+                  : species.apart(place.player)            ? game::coop::DuelBlock::Species
                   : place.busy && ctx_.training.training(place.player) ? game::coop::DuelBlock::Busy
                   : place.busy ? game::coop::DuelBlock::Battling
                                : game::coop::DuelBlock::None});

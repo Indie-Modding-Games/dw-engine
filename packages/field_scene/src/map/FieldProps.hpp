@@ -1,7 +1,6 @@
 #pragma once
 
 #include <AssetId.hpp>
-#include <ModelRenderer.hpp>
 
 #include <glm/mat4x4.hpp>
 #include <glm/vec2.hpp>
@@ -14,7 +13,7 @@
 #include <string>
 #include <vector>
 
-#include "map/PropCrown.hpp"
+#include "map/PropModels.hpp"
 
 namespace dwe::app {
 
@@ -32,10 +31,9 @@ struct PropPlace {
   // Moves its texel coordinates (render::ModelInstance::texelOffset).
   glm::vec2 texelOffset{0.0F};
 };
-// setProps: each model asked for, its handle once loaded (none when it failed), and the copies.
+// setProps: a model asked for, and the copies.
 struct PropSet {
-  std::optional<render::ModelHandle> model;
-  std::optional<PropCrown> crown;
+  assets::AssetId id;
   std::vector<PropPlace> places;
 };
 
@@ -46,7 +44,8 @@ public:
   // Copies of a model of the packs drawn on the map at these world transforms until replaced for
   // that model (the partner's poop piles: partner_impl.c: renderPoop; the story's props:
   // field_story_props.hpp); no places draws none of it. A model loads the first time it has
-  // places; one that fails is logged once and not drawn.
+  // places; one that fails is logged once and not drawn. On a
+  // renewed map it is the renewed art's, if that has one (PropModels).
   void setProps(const assets::AssetId& model, std::vector<glm::mat4> places);
   void setPosedProps(const assets::AssetId& model, std::vector<PropPlace> places);
   // The corners of the top of the copy of a model that stands at a ground point; nothing when none
@@ -69,8 +68,11 @@ private:
   // Draws these, and none of the ones in `last` that are not among them; `last` becomes these.
   void replaceProps(std::vector<std::string>& last, PlacesByModel shown);
 
+  const PropModel& modelOf(const assets::AssetId& id);
+
   FieldCore& core_;
   TimeOfDayLight& timeOfDayLight_;
+  PropModels models_;
   std::map<std::string, PropSet> props_;
   // The models showExtraToilets last drew, emptied the next time.
   std::vector<std::string> extraToiletModels_;

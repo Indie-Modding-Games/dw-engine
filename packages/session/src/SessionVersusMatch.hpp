@@ -1,7 +1,7 @@
 #pragma once
 
 #include <Battle.hpp>
-#include <CoreError.hpp>
+#include <ContentPrints.hpp>
 #include <VersusProtocol.hpp>
 #include <VersusSeries.hpp>
 
@@ -9,16 +9,9 @@
 #include <cstdint>
 #include <string>
 
-namespace dwe::assets {
-class VirtualFileSystem;
-} // namespace dwe::assets
-
-namespace dwe::ruleset {
-class Ruleset;
-} // namespace dwe::ruleset
-
 namespace dwe::session {
 
+struct OnlineContent;
 struct RegisteredPartner;
 
 // The glue between a versus series over the network (game::versus) and the battles it plays: what a
@@ -26,19 +19,14 @@ struct RegisteredPartner;
 // how a tick's two inputs and a battle's end become the lockstep's and the series' terms.
 
 // A registered partner as it travels to the other machine (main_menu.c: registerBattleData's
-// record, ids instead of numbers).
-[[nodiscard]] game::versus::VersusFighter versusFighterOf(const RegisteredPartner& partner);
-
-// What the battles read, hashed (SHA-1, in hex): the ruleset's id, version and chain, every
-// section's YAML and every table's bytes. Two machines whose hashes differ would not play the
-// same battles, so the host refuses the guest.
-core::Result<std::string> versusContentHash(const ruleset::Ruleset& rules,
-                                            const assets::VirtualFileSystem& files);
+// record, ids instead of numbers), with what its species is on this machine when it is an installed
+// one.
+[[nodiscard]] game::versus::VersusFighter versusFighterOf(const RegisteredPartner& partner,
+                                                          const net::ContentPrints& species = {});
 
 // This machine's identity for the versus protocol.
-core::Result<game::versus::Identity> versusIdentity(std::string gameVersion,
-                                                    const ruleset::Ruleset& rules,
-                                                    const assets::VirtualFileSystem& files);
+[[nodiscard]] game::versus::Identity versusIdentity(std::string gameVersion,
+                                                    const OnlineContent& content);
 
 // A tick's input of one side: the command it gives (none: 0).
 [[nodiscard]] std::uint32_t versusInputOf(game::battle::Command command);

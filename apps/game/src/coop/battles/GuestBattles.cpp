@@ -43,15 +43,25 @@ void forgetShown(GuestBattleState& s) {
   s.followed.target.reset();
 }
 
-void receive(GuestBattleState& s, CoopBattleLink& link) {
+// The battle as this game draws it: a species it lacks shows its stand-in.
+coop::BattleBegin drawable(coop::BattleBegin begin, const PlaySession& play) {
+  const SpeciesLooks& looks = play.scene().parts().actors.speciesModels.looks();
+  for (std::string& species : begin.species) {
+    species = looks.shownOf(species);
+  }
+  return begin;
+}
+
+void receive(GuestBattleState& s, const PlaySession& play, CoopBattleLink& link) {
   while (auto message = link.receiveBattle()) {
     std::visit(
         [&](const auto& received) {
           using Received = std::decay_t<decltype(received)>;
-          if constexpr (std::is_same_v<Received, coop::BattleBegin> ||
-                        std::is_same_v<Received, coop::BattleRefused> ||
-                        std::is_same_v<Received, coop::BattleFrame> ||
-                        std::is_same_v<Received, coop::BattleEnd>) {
+          if constexpr (std::is_same_v<Received, coop::BattleBegin>) {
+            s.followed.mirror.receive(drawable(received, play));
+          } else if constexpr (std::is_same_v<Received, coop::BattleRefused> ||
+                               std::is_same_v<Received, coop::BattleFrame> ||
+                               std::is_same_v<Received, coop::BattleEnd>) {
             s.followed.mirror.receive(received);
           }
         },
@@ -300,7 +310,7 @@ void showRunning(GuestBattleState& s, PlaySession& play) {
 }
 
 void followBattle(GuestBattleState& s, PlaySession& play, CoopBattleLink& link) {
-  receive(s, link);
+  receive(s, play, link);
   askForHanded(s, play, link);
   sendOffer(s, play, link);
   followRefusal(s, play);

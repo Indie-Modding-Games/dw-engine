@@ -9,6 +9,7 @@
 #include <doctest/doctest.h>
 #include <lodepng.h>
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -17,6 +18,7 @@
 #include <vector>
 
 #include "BridgeOverPacks.hpp"
+#include "packages/engine/assets/tests/PalettePng.hpp"
 #include "rendering/RenderBridge.hpp"
 #include "rml_interfaces.hpp"
 
@@ -25,21 +27,8 @@ namespace {
 
 // An indexed PNG of `side` x `side`, every pixel index 1.
 std::vector<std::byte> replacementIndexedPng(unsigned side) {
-  lodepng::State state;
-  for (unsigned entry = 0; entry < 2; ++entry) {
-    REQUIRE(lodepng_palette_add(&state.info_png.color, 9, 9, 9, 255) == 0);
-    REQUIRE(lodepng_palette_add(&state.info_raw, 9, 9, 9, 255) == 0);
-  }
-  state.info_png.color.colortype = LCT_PALETTE;
-  state.info_png.color.bitdepth = 8;
-  state.info_raw.colortype = LCT_PALETTE;
-  state.info_raw.bitdepth = 8;
-  state.encoder.auto_convert = 0;
-  std::vector<unsigned char> png;
-  REQUIRE(lodepng::encode(png, std::vector<unsigned char>(std::size_t{side} * side, 1), side, side,
-                          state) == 0);
-  const auto* begin = reinterpret_cast<const std::byte*>(png.data());
-  return {begin, begin + png.size()};
+  constexpr std::array<assets::testing::PaletteColor, 2> Greys{{{9, 9, 9}, {9, 9, 9}}};
+  return assets::testing::flatPalettePng(side, side, 1, Greys);
 }
 
 // An RGBA PNG of one colour whose green is `green`.

@@ -263,6 +263,24 @@ TEST_CASE("in free roam an ask from another map is the guest's own even while th
             .refusal == BattleRefusal::Busy);
 }
 
+TEST_CASE("a guest whose species is not alike in every game fights on its own") {
+  BattleReferee referee;
+  referee.guestJoined(GuestPlayerId);
+  const BattleAsk ask{.ask = 4, .mapId = "forest", .enemyNpcs = {2}, .fighter = fighter()};
+  HostMoment moment{.map = "forest", .guestHere = true, .apart = true};
+  const BattleAskVerdict verdict = referee.judge(ask, moment);
+  CHECK(verdict.refusal == BattleRefusal::Apart);
+  CHECK_FALSE(verdict.waits);
+  // The host busy does not matter to a battle that is not its own.
+  moment.battling = true;
+  CHECK(referee.judge(ask, moment).refusal == BattleRefusal::Apart);
+  // An enemy that another player fights is not fought twice.
+  moment.enemiesTaken = true;
+  CHECK(referee.judge(ask, moment).refusal == BattleRefusal::Busy);
+  // Alike again: the host runs it.
+  CHECK(referee.judge(ask, HostMoment{.map = "forest", .guestHere = true}).starts());
+}
+
 TEST_CASE("a map lead's battle shows its partner as that lead's to the others") {
   constexpr PlayerId lead = 2;
   LeadBattleMessage begin = BattleBegin{.battle = 1,

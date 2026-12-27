@@ -113,7 +113,7 @@ bool valid(const PileAnswer& answer) {
 
 bool valid(const DuelAnswer& answer) {
   return answer.reason == DuelOutcome::Refused ||
-         (answer.reason >= DuelOutcome::Battling && answer.reason <= DuelOutcome::Reborn);
+         (answer.reason >= DuelOutcome::Battling && answer.reason <= DuelOutcome::Species);
 }
 
 bool valid(const Lobby& lobby) {

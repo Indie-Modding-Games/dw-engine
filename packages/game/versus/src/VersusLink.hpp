@@ -1,5 +1,6 @@
 #pragma once
 
+#include <ContentPrints.hpp>
 #include <PeerLink.hpp>
 #include <VersusHandshake.hpp>
 #include <VersusProtocol.hpp>
@@ -14,22 +15,26 @@ namespace dwe::game::versus {
 
 // The versus protocol between two machines over a peer link (net::PeerLink): the guest says hello,
 // the host checks the protocol, the game version and the content hash and welcomes it with the
-// series, both send their lineups, and then each battle runs in lockstep (net::Lockstep, its
-// inputs on the unreliable lane, sent again every InputsEvery until acknowledged) and ends with
-// both sides telling each other its result, which must agree. Everything else goes on the reliable
-// lane. A connection that fails, leaving, silence and any disagreement end it with a reason the
-// screens can tell the player. It never touches a save.
+// series, both send their lineups, whose installed species must be alike on both machines, and then
+// each battle runs in lockstep (net::Lockstep, its inputs on the unreliable lane, sent again every
+// InputsEvery until acknowledged) and ends with both sides telling each other its result, which
+// must agree. Everything else goes on the reliable lane. A connection that fails, leaving, silence
+// and any disagreement end it with a reason the screens can tell the player. It never touches a
+// save.
 class VersusLink : private VersusHandshake, private VersusRounds {
 public:
   using VersusRounds::InputsEvery;
 
   // The host offers `setup`; the guest learns it from the welcome. The link must outlive this.
+  // `species`: this machine's installed species, which the other side's lineup is checked against.
   static VersusLink host(net::PeerLink& link, Identity identity, SeriesSetup setup,
-                         LinkTimeouts timeouts = {});
-  static VersusLink guest(net::PeerLink& link, Identity identity, LinkTimeouts timeouts = {});
+                         LinkTimeouts timeouts = {}, net::ContentPrints species = {});
+  static VersusLink guest(net::PeerLink& link, Identity identity, LinkTimeouts timeouts = {},
+                          net::ContentPrints species = {});
 
   // Moves the link on, reads what arrived, sends what is due and checks the timeouts.
   void poll(net::Millis now);
+  using VersusRounds::failedSpecies;
   using VersusRounds::failure;
   using VersusRounds::peerLink;
   using VersusRounds::phase;
@@ -58,14 +63,17 @@ public:
   void leave(LeaveReason reason = LeaveReason::Quit);
 
 private:
-  VersusLink(net::PeerLink& link, Side side, Identity identity, LinkTimeouts timeouts);
+  VersusLink(net::PeerLink& link, Side side, Identity identity, LinkTimeouts timeouts,
+             net::ContentPrints species);
   void take(const net::Bytes& message);
   void handle(const Message& message);
   // Meets the other side; false when they disagree and the link failed.
   bool greet(const Identity& other);
+  void takeLineup(const Lineup& lineup);
   void beginPlayingIfReady();
 
   std::array<std::optional<std::vector<VersusFighter>>, 2> lineups_;
+  net::ContentPrints species_;
 };
 
 } // namespace dwe::game::versus

@@ -1,4 +1,7 @@
+#include <CoreLog.hpp>
+#include <CoreMessage.hpp>
 #include <ModelData.hpp>
+#include <PackManifest.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <cgltf.h>
@@ -13,6 +16,7 @@
 #include <utility>
 #include <vector>
 
+#include "messages.hpp"
 #include "model/ModelReader.hpp"
 
 namespace dwe::assets {
@@ -98,6 +102,23 @@ core::Result<ModelData> loadModel(const VirtualFileSystem& vfs, const AssetId& i
     return core::fail(std::format("model {}: {}", id.str(), model.error().message));
   }
   return model;
+}
+
+bool hasRenewedModel(const VirtualFileSystem& vfs, const AssetId& id) {
+  return vfs.styled(id, MapArtStyle) != nullptr;
+}
+
+core::Result<ModelData> loadMapModel(const VirtualFileSystem& vfs, const AssetId& id,
+                                     bool renewed) {
+  if (const AssetSource* source = renewed ? vfs.styled(id, MapArtStyle) : nullptr) {
+    auto model = vfs.read(*source).and_then(parseModel);
+    if (model) {
+      return model;
+    }
+    core::logWarning(
+        "{}", core::formatMessage(messages::RenewedModelNotUsed, id.str(), model.error().message));
+  }
+  return loadModel(vfs, id);
 }
 
 core::Result<ModelData> loadModelById(const VirtualFileSystem& vfs, std::string_view assetId) {

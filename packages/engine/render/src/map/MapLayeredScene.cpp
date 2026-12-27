@@ -18,7 +18,7 @@ core::Result<void> MapLayeredScene::load(const assets::MapLayerImages& images,
     const std::string& name = layers.cover->picture;
     cover.load(*layers.cover, *images.find(name), textures.find(name), mapSize);
   }
-  pieces.load(layers.pieces, textures, camera, static_cast<float>(images.scale));
+  pieces.load(layers, textures, camera, static_cast<float>(images.scale));
   far.load(layers.far, textures, images);
   front.load(layers.front, textures, images);
   points.load(layers.points);

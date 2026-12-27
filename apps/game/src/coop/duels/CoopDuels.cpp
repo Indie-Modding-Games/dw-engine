@@ -163,10 +163,19 @@ std::optional<coop::PlayerId> nearestDuel(const CoopDuelState& s, const PlaySess
   return nearestDuelist(scene.field().actors().host().state().position, others);
 }
 
+coop::DuelBlock localBlockOf(const CoopDuelState& s, const PlaySession& play) {
+  return duelBlockOf(
+      {.apart = s.apart,
+       .battling = play.battleScreen().active() || play.heldForCoopBattle(),
+       .asleep = play.asleep(),
+       .partnerReborn = play.partnerDying() || play.ownDeathHoldsMap(),
+       .busy = play.coopBattleBlocked() || play.localScreensBusy() || play.storyBusy()});
+}
+
 void openMenu(CoopDuelState& s, const PlaySession& play) {
   if (!s.party || s.party->state() || s.party->asking() || !play.fieldRunning() ||
       play.fieldTookConfirm() || s.ui->capturesInput() ||
-      CoopDuels::localBlock(play) != coop::DuelBlock::None) {
+      localBlockOf(s, play) != coop::DuelBlock::None) {
     return;
   }
   s.menuWith = nearestDuel(s, play);
@@ -228,12 +237,8 @@ void publish(CoopDuelState& s, const PlaySession& play, const CoopDuels::LabelOf
 
 } // namespace
 
-coop::DuelBlock CoopDuels::localBlock(const PlaySession& play) {
-  return duelBlockOf(
-      {.battling = play.battleScreen().active() || play.heldForCoopBattle(),
-       .asleep = play.asleep(),
-       .partnerReborn = play.partnerDying() || play.ownDeathHoldsMap(),
-       .busy = play.coopBattleBlocked() || play.localScreensBusy() || play.storyBusy()});
+coop::DuelBlock CoopDuels::localBlock(const PlaySession& play) const {
+  return localBlockOf(state_, play);
 }
 
 void CoopDuels::tick(PlaySession& play, std::span<const CoopBridgePeer> links, Role role,
@@ -258,12 +263,12 @@ void CoopDuels::tick(PlaySession& play, std::span<const CoopBridgePeer> links, R
   receive(s, links);
   // A challenge this player cannot take now is declined by its game, saying why.
   if (s.party->invited()) {
-    if (const coop::DuelBlock block = localBlock(play); block != coop::DuelBlock::None) {
+    if (const coop::DuelBlock block = localBlockOf(s, play); block != coop::DuelBlock::None) {
       fromParty(s, s.party->answer(false, duelOutcomeOf(block)));
     }
   }
   if (s.menuWith &&
-      (localBlock(play) != coop::DuelBlock::None || s.party->state() || s.party->asking())) {
+      (localBlockOf(s, play) != coop::DuelBlock::None || s.party->state() || s.party->asking())) {
     s.menuWith.reset();
   }
   if (std::exchange(s.pressed, false)) {
@@ -290,7 +295,7 @@ void CoopDuels::challenge() {
   if (!with || s.play == nullptr) {
     return;
   }
-  if (const coop::DuelBlock block = localBlock(*s.play); block != coop::DuelBlock::None) {
+  if (const coop::DuelBlock block = localBlockOf(s, *s.play); block != coop::DuelBlock::None) {
     s.notice =
         Notice{.key = duelNoticeKey(duelOutcomeOf(block), true, false), .player = s.party->self()};
     return;
@@ -368,6 +373,7 @@ void CoopDuels::reset() {
   s.invitedAt.reset();
   s.spectated.reset();
   s.pressed = false;
+  s.apart = false;
   s.wasFighting = false;
   hideDocument(s);
 }

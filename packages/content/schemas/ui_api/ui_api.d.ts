@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0xD3972122;
+export type ContractHash = 0xCBBFFAA6;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -1209,6 +1209,8 @@ export interface Settings {
   "versus.error_key": string;
   /** The error in its own words. */
   "versus.error_detail": string;
+  /** The name of the installed species the error is about, or empty. */
+  "versus.error_species": string;
   /** What the arena shows: banner, fight, ending, score or nothing; not present without an arena. */
   "versus.show": string;
   /** The row of the score screen that moves. */
@@ -1341,6 +1343,10 @@ export interface Settings {
   "online.current.coop_difficulty": string;
   /** The room's roam: together, free, or empty until it is known. */
   "online.current.coop_roam": string;
+  /** The names of the installed species in play that some player lacks or has another version of, or empty. */
+  "online.current.species": string;
+  /** Whether the host was told of those species, so that its next start plays with them anyway. */
+  "online.current.start_anyway": boolean;
   /** A member's name, or empty. */
   "online.member.<n>.name": string;
   /** The text key of a member's name when it has none of its own. */
@@ -3939,7 +3945,7 @@ export interface Queries {
   "versus.results": VersusResults;
   /** The score screen: round, offset, flash, black, results and sides (wins, losses, faces). Lua: (): table */
   "versus.score": VersusScore;
-  /** Why it stopped: key (text key) and detail. Lua: (): table */
+  /** Why it stopped: key (text key), detail and species (the name of the installed species it is about, or empty). Lua: (): table */
   "versus.error": VersusError;
   /** The screens' state: open, sample, sample_offered, field, filter, code, code_length, quick, notice, notice_key and can_retry. Lua: (): table */
   "online.state": OnlineState;
@@ -3951,7 +3957,7 @@ export interface Queries {
   "online.list": OnlineList;
   /** The game modes: id, label_key, description_key, short_key, available and selected. Lua: (): table */
   "online.modes": OnlineModes[];
-  /** The room the player is in, or nil: code, name, host, listed, phase, phase_key, mode, mode_key, capacity, error, error_key, detail, can_start, can_ready, ready, in_progress, open_to_join, coop_difficulty, coop_difficulty_key, coop_roam, coop_roam_key and members (name, icon, host, ready, local). Lua: (): table? */
+  /** The room the player is in, or nil: code, name, host, listed, phase, phase_key, mode, mode_key, capacity, error, error_key, detail, species, start_anyway, start_key, can_start, can_ready, ready, in_progress, open_to_join, coop_difficulty, coop_difficulty_key, coop_roam, coop_roam_key and members (name, icon, host, ready, local). Lua: (): table? */
   "online.room": OnlineRoom | null;
   /** The text key of an error code; unknown codes give online.error.unknown. Lua: (code: string?): string */
   "online.error_key": string;
@@ -4591,6 +4597,7 @@ export interface VersusScore {
 export interface VersusError {
   key: string;
   detail: string;
+  species: string;
 }
 
 /** What online.state gives. */
@@ -4658,6 +4665,9 @@ export interface OnlineRoom {
   error: string;
   error_key: string;
   detail: string;
+  species: string;
+  start_anyway: boolean;
+  start_key: string;
   can_start: boolean;
   can_ready: boolean;
   ready: boolean;
@@ -6787,6 +6797,9 @@ export interface EntryIds {
   "card_deck/Setting/card_deck.note": 2206;
   "card_deck/Setting/card_deck.note.card": 2207;
   "card_deck/Setting/card_deck.note.count": 2208;
+  "versus/Setting/versus.error_species": 2209;
+  "online/Setting/online.current.species": 2210;
+  "online/Setting/online.current.start_anyway": 2211;
 }
 
 /** The index of every screen (contract.ids), by which a backend is told what to show. */

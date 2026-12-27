@@ -6,6 +6,8 @@
 #include <RaiseTable.hpp>
 
 #include <optional>
+#include <span>
+#include <string>
 #include <string_view>
 
 namespace dwe::assets {
@@ -36,9 +38,11 @@ public:
   [[nodiscard]] float scale(std::string_view species) const;
   // The field asks the species for their radius, drawn form, clips, scale, map enemies (the
   // randomizer's, then the weather's) and sound box. Each map entered, the one shown now
-  // included, notes in `report` its spawns whose species is not installed.
+  // included, notes in `report` its spawns whose species is not installed. The randomizer never
+  // picks one of `notWild`.
   void attachTo(FieldFeature& scene, const session::EvolutionAdapter* evolution,
-                const session::WorldWeather* weather, modules::LoadReport& report) const;
+                const session::WorldWeather* weather, std::span<const std::string> notWild,
+                modules::LoadReport& report) const;
 
 private:
   void attachShapes(FieldFeature& scene) const;

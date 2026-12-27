@@ -4,8 +4,10 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <optional>
+#include <span>
 #include <utility>
 
 namespace dwe::render {
@@ -20,6 +22,14 @@ float depthOf(const assets::MapPiece& piece, glm::vec2 carried, const MapCamera&
     }
   }
   return std::clamp(depth, MapNearClip, MapFarClip);
+}
+
+std::uint32_t lightFlags(const assets::MapPiece& piece,
+                         std::span<const assets::MapLampLight> lights) {
+  if (piece.glow) {
+    return LayerGlow;
+  }
+  return foreignToLamps(piece, lights) ? LayerLit | LayerForeign : LayerLit;
 }
 
 float reachWithJets(const assets::MapPiece& piece) {
@@ -49,21 +59,19 @@ bool holds(glm::vec2 from, glm::vec2 to, glm::vec2 point) {
 
 } // namespace
 
-void MapLayeredPieces::load(std::span<const assets::MapPiece> pieces,
-                            const MapLayeredTextures& textures, const MapCamera& camera,
-                            float scale) {
+void MapLayeredPieces::load(const assets::MapLayers& layers, const MapLayeredTextures& textures,
+                            const MapCamera& camera, float scale) {
   mapSize_ = camera.desc().backgroundSize;
   fresh_ = true;
-  for (const assets::MapPiece& piece : pieces) {
+  for (const assets::MapPiece& piece : layers.pieces) {
     const glm::vec2 sheet =
         textures.find(piece.picture[assets::DayHour]).size / piece.scale.value_or(scale);
-    pieces_.push_back(
-        {.piece = piece,
-         .depth = depthOf(piece, glm::vec2{0.0F}, camera),
-         .reach = reachWithJets(piece),
-         .pictures = {textures.find(piece.picture), piece.glow ? LayerGlow : LayerLit},
-         .uvScale = 1.0F / sheet,
-         .uvFrom = piece.from.value_or(piece.position) / sheet});
+    pieces_.push_back({.piece = piece,
+                       .depth = depthOf(piece, glm::vec2{0.0F}, camera),
+                       .reach = reachWithJets(piece),
+                       .pictures = {textures.find(piece.picture), lightFlags(piece, layers.lights)},
+                       .uvScale = 1.0F / sheet,
+                       .uvFrom = piece.from.value_or(piece.position) / sheet});
   }
   std::ranges::stable_sort(pieces_, std::greater{}, &Piece::depth);
 }

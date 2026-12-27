@@ -31,9 +31,12 @@ bool BattleOffers::partnersDying() const {
 
 std::vector<BattleScreen::CoopAlly> BattleOffers::freeAllies(coop::PlayerId starter) const {
   std::vector<BattleScreen::CoopAlly> allies;
+  if (std::ranges::contains(apart_, starter)) {
+    return allies;
+  }
   for (const coop::PlayerId guest : referee_->guests()) {
     const auto offered = referee_->offered(guest);
-    if (guest != starter && offered && here(guest)) {
+    if (guest != starter && offered && here(guest) && !std::ranges::contains(apart_, guest)) {
       allies.push_back({.owner = guest, .visitor = visitorOf(*offered)});
     }
   }

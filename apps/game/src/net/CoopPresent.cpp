@@ -16,7 +16,7 @@
 namespace dwe::app {
 
 void CoopPresent::beforeUpdate(PlaySession* play) {
-  if (!ctx_.state.peers.empty() && ctx_.lobby.connected() && ctx_.state.guestWorld) {
+  if (!ctx_.state.peers.empty() && ctx_.lobby.connection().connected() && ctx_.state.guestWorld) {
     const net::Millis drawnAt{static_cast<std::int64_t>(ctx_.platform.nowSeconds() * 1000.0)};
     auto presented = bridgeOf(ctx_.state)->hostView().presentedWorld(drawnAt);
     // A duel this guest does not watch takes both partners into the host's battle.
@@ -120,7 +120,7 @@ void CoopPresent::showAway(PlaySession* play) {
   std::optional<game::coop::Roster> coopRoster;
   // A guest goes into a group map only with the host there; the host goes anywhere.
   std::function<bool(std::string_view)> coopGroupMapOf;
-  if (coopFreeRoam && !ctx_.state.peers.empty() && ctx_.lobby.connected()) {
+  if (coopFreeRoam && !ctx_.state.peers.empty() && ctx_.lobby.connection().connected()) {
     std::vector<CoopWhere> others;
     if (ctx_.state.hostWorld) {
       coopRoster = ctx_.state.hostWorld->authority().roster();
@@ -151,7 +151,8 @@ void CoopPresent::showAway(PlaySession* play) {
            .fighting = where.fighting,
            .id = where.id,
            .canGo = selfFree && coopTravelOpen(coopGroupMapOf, *coopRoster, where.id, selfMap),
-           .partner = partnerOf(*coopRoster, where.id)});
+           .partner = play->scene().parts().actors.speciesModels.looks().shownOf(
+               partnerOf(*coopRoster, where.id))});
     }
     // «Go to» (#450): the host goes there itself; a guest asks the host, which moves it.
     if (const auto goTo = play->takeCoopGoTo(); goTo && coopRoster) {

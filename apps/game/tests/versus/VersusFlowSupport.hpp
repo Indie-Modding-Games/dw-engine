@@ -4,7 +4,9 @@
 // the tests in this folder read.
 
 #include <BattleFlights.hpp>
+#include <ContentPrints.hpp>
 #include <NetLoopback.hpp>
+#include <OnlineContent.hpp>
 #include <PeerLink.hpp>
 #include <SessionVersusMatch.hpp>
 
@@ -59,15 +61,16 @@ inline std::vector<VersusSave> savesOf(std::vector<dwe::session::RegisteredPartn
 struct VersusPlayer {
   VersusPlayer(const TestPacks& packs, LoopbackNetwork& network, std::size_t side,
                std::vector<dwe::session::RegisteredPartner> partners,
-               VersusBattleView* view = nullptr)
+               VersusBattleView* view = nullptr, dwe::net::ContentPrints installed = {})
       : machine{packs} {
-    auto identity = dwe::session::versusIdentity(
-        "0.1.0", machine.session->rules().store().current(), packs.files());
-    REQUIRE_MESSAGE(identity, errorOf(identity));
+    auto content =
+        dwe::session::onlineContentOf(machine.session->rules().store().current(), packs.files());
+    REQUIRE_MESSAGE(content, errorOf(content));
     PeerLink* peer = &network.link(side);
     flow = std::make_unique<VersusFlow>(
         VersusFlowDesc{.battles = machine.battle,
-                       .identity = std::move(*identity),
+                       .identity = dwe::session::versusIdentity("0.1.0", *content),
+                       .species = std::move(installed),
                        .saves = [partners = std::move(partners)] { return savesOf(partners); },
                        .host = [peer]() -> std::unique_ptr<PeerLink> {
                          return std::make_unique<BorrowedLink>(*peer);

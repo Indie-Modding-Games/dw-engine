@@ -1,13 +1,8 @@
 #include <BattleRegistry.hpp>
-#include <CoreSha1.hpp>
-#include <CoreYaml.hpp>
-#include <Ruleset.hpp>
+#include <OnlineContent.hpp>
 #include <SessionVersusMatch.hpp>
-#include <VirtualFileSystem.hpp>
 
 #include <cstddef>
-#include <span>
-#include <string_view>
 #include <utility>
 
 namespace dwe::session {
@@ -18,16 +13,11 @@ namespace {
 constexpr std::uint32_t CommandMask = 0xFF;
 constexpr auto LastCommand = static_cast<std::uint32_t>(game::battle::Command::Finisher);
 
-// Hashes a piece of text with its length first, so "ab" + "c" and "a" + "bc" differ.
-void addText(core::Sha1& hash, std::string_view text) {
-  const auto size = static_cast<std::uint64_t>(text.size());
-  hash.update(std::as_bytes(std::span{&size, 1}));
-  hash.update(std::as_bytes(std::span{text.data(), text.size()}));
-}
-
 } // namespace
 
-game::versus::VersusFighter versusFighterOf(const RegisteredPartner& partner) {
+game::versus::VersusFighter versusFighterOf(const RegisteredPartner& partner,
+                                            const net::ContentPrints& species) {
+  net::ContentPrint print = net::printOf(species, partner.species);
   return {.name = partner.name,
           .species = partner.species,
           .hp = partner.hp,
@@ -37,49 +27,15 @@ game::versus::VersusFighter versusFighterOf(const RegisteredPartner& partner) {
           .speed = partner.speed,
           .brains = partner.brains,
           .discipline = partner.discipline,
-          .techniques = partner.techniques};
+          .techniques = partner.techniques,
+          .speciesName = std::move(print.name),
+          .speciesPrint = std::move(print.print)};
 }
 
-core::Result<std::string> versusContentHash(const ruleset::Ruleset& rules,
-                                            const assets::VirtualFileSystem& files) {
-  core::Sha1 hash;
-  addText(hash, rules.id());
-  addText(hash, rules.info().version);
-  for (const std::string& link : rules.info().chain) {
-    addText(hash, link);
-  }
-  for (const auto& [name, section] : rules.sections()) {
-    auto text = core::emitYaml(section.node);
-    if (!text) {
-      return std::unexpected{text.error()};
-    }
-    addText(hash, name);
-    addText(hash, *text);
-  }
-  for (const auto& [role, id] : rules.tables()) {
-    auto bytes = files.read(id);
-    if (!bytes) {
-      return std::unexpected{bytes.error()};
-    }
-    addText(hash, role);
-    addText(hash, id.str());
-    const auto size = static_cast<std::uint64_t>(bytes->size());
-    hash.update(std::as_bytes(std::span{&size, 1}));
-    hash.update(*bytes);
-  }
-  return core::toHex(hash.finish());
-}
-
-core::Result<game::versus::Identity> versusIdentity(std::string gameVersion,
-                                                    const ruleset::Ruleset& rules,
-                                                    const assets::VirtualFileSystem& files) {
-  auto content = versusContentHash(rules, files);
-  if (!content) {
-    return std::unexpected{content.error()};
-  }
-  return game::versus::Identity{.protocol = game::versus::ProtocolVersion,
-                                .gameVersion = std::move(gameVersion),
-                                .contentHash = std::move(*content)};
+game::versus::Identity versusIdentity(std::string gameVersion, const OnlineContent& content) {
+  return {.protocol = game::versus::ProtocolVersion,
+          .gameVersion = std::move(gameVersion),
+          .contentHash = content.hash};
 }
 
 std::uint32_t versusInputOf(game::battle::Command command) {

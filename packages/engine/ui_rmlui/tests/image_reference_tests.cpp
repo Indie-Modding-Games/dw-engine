@@ -7,7 +7,6 @@
 #include <RmlUi/Core/Types.h>
 #include <doctest/doctest.h>
 #include <ktx.h>
-#include <lodepng.h>
 
 #include <array>
 #include <cstddef>
@@ -23,6 +22,7 @@
 #include "BridgeOverPacks.hpp"
 #include "TestSupportKtx2.hpp"
 #include "game_pack_fixture.hpp"
+#include "packages/engine/assets/tests/PalettePng.hpp"
 #include "rendering/RenderBridge.hpp"
 #include "rml_interfaces.hpp"
 
@@ -33,24 +33,13 @@ constexpr std::uint32_t Side = 4;
 
 // A 4x4 indexed PNG whose pixels are the palette indices 0 to 3, row by row, with palette 0 grey.
 std::vector<std::byte> referenceIndexedPng() {
-  lodepng::State state;
-  for (unsigned entry = 0; entry < 4; ++entry) {
-    REQUIRE(lodepng_palette_add(&state.info_png.color, 9, 9, 9, 255) == 0);
-    REQUIRE(lodepng_palette_add(&state.info_raw, 9, 9, 9, 255) == 0);
-  }
-  state.info_png.color.colortype = LCT_PALETTE;
-  state.info_png.color.bitdepth = 8;
-  state.info_raw.colortype = LCT_PALETTE;
-  state.info_raw.bitdepth = 8;
-  state.encoder.auto_convert = 0;
   std::vector<unsigned char> indices(std::size_t{Side} * Side);
   for (std::size_t pixel = 0; pixel < indices.size(); ++pixel) {
     indices[pixel] = static_cast<unsigned char>(pixel % 4);
   }
-  std::vector<unsigned char> png;
-  REQUIRE(lodepng::encode(png, indices, Side, Side, state) == 0);
-  const auto* begin = reinterpret_cast<const std::byte*>(png.data());
-  return {begin, begin + png.size()};
+  constexpr std::array<assets::testing::PaletteColor, 4> Greys{
+      {{9, 9, 9}, {9, 9, 9}, {9, 9, 9}, {9, 9, 9}}};
+  return assets::testing::palettePng(Side, Side, indices, Greys);
 }
 
 // The image's two palettes, as dwx writes them: the second is transparent, red, green and blue.

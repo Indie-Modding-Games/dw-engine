@@ -2,6 +2,7 @@
 
 #include <BattleAdapter.hpp>
 #include <CoreLog.hpp>
+#include <OnlineContent.hpp>
 #include <RtcPeerLink.hpp>
 #include <Ruleset.hpp>
 #include <SaveSettings.hpp>
@@ -167,7 +168,7 @@ bool linked(VersusFlow::View view) {
 
 // The rules, the battles and the servers, read the first time the screen opens; false, logged,
 // when they cannot be.
-std::optional<game::versus::Identity> readRules(VersusScreenState& s) {
+std::optional<session::OnlineContent> readRules(VersusScreenState& s) {
   auto rules = ruleset::loadRuleset(*s.desc.files, s.desc.options->ruleset);
   if (!rules) {
     core::logError("versus: {}", rules.error().message);
@@ -179,14 +180,14 @@ std::optional<game::versus::Identity> readRules(VersusScreenState& s) {
     core::logError("versus: {}", read.error().message);
     return std::nullopt;
   }
-  auto identity = session::versusIdentity(DWE_GAME_VERSION, *rules, *s.desc.files);
-  if (!identity) {
-    core::logError("versus: {}", identity.error().message);
+  auto content = session::onlineContentOf(*rules, *s.desc.files);
+  if (!content) {
+    core::logError("versus: {}", content.error().message);
     return std::nullopt;
   }
   s.battles = std::move(battles);
   s.rules = std::make_unique<ruleset::Ruleset>(std::move(*rules));
-  return std::move(*identity);
+  return std::move(*content);
 }
 
 // The servers: the game pack's, and the command line's signaling server over it. Without a
@@ -205,14 +206,15 @@ net::RtcSettings serversOf(const VersusScreenDesc& desc) {
   return settings;
 }
 
-VersusFlowDesc flowDescOf(VersusScreenState& s, game::versus::Identity identity,
+VersusFlowDesc flowDescOf(VersusScreenState& s, session::OnlineContent content,
                           const net::RtcSettings& settings) {
   const assets::VirtualFileSystem* files = s.desc.files;
   const Options* options = s.desc.options;
   const bool keepsSaves = s.desc.keepsSaves;
   return VersusFlowDesc{
       .battles = s.battles.get(),
-      .identity = std::move(identity),
+      .identity = session::versusIdentity(DWE_GAME_VERSION, content),
+      .species = std::move(content.species),
       .saves = [files, options, keepsSaves] { return savesIn(*files, *options, keepsSaves); },
       // The online profile's «relay only» as it is when the link is made.
       .host =
@@ -244,11 +246,11 @@ VersusFlowDesc flowDescOf(VersusScreenState& s, game::versus::Identity identity,
 
 // The versus flow, the first time the screen opens; false when the rules cannot be read.
 bool makeFlow(VersusScreenState& s) {
-  std::optional<game::versus::Identity> identity = readRules(s);
-  if (!identity) {
+  std::optional<session::OnlineContent> content = readRules(s);
+  if (!content) {
     return false;
   }
-  VersusFlowDesc desc = flowDescOf(s, std::move(*identity), serversOf(s.desc));
+  VersusFlowDesc desc = flowDescOf(s, std::move(*content), serversOf(s.desc));
   if (s.desc.options->versusLoopback) {
     s.rivalDesc = desc;
     desc.host = [&s] { return s.loopback->host(); };

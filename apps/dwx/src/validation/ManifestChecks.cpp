@@ -8,6 +8,7 @@
 #include <MapImages.hpp>
 #include <MapLayerImages.hpp>
 #include <MapLayers.hpp>
+#include <ModelData.hpp>
 #include <PackManifest.hpp>
 
 #include <algorithm>
@@ -80,13 +81,14 @@ void checkManifestDocument(const assets::MountedPack& pack, const std::string& m
   }
 }
 
-// What a map art pack may hold besides the maps' pictures.
+// What a map art pack may hold besides the maps' pictures and models.
 constexpr std::array<std::string_view, 5> StyleTexts{ManifestFile, "LICENSE", "LICENSE.md",
                                                      "README.md", "data/map_pictures.yaml"};
 constexpr std::string_view MapFolder = "map/";
 constexpr std::string_view BackgroundPrefix = "background_";
 constexpr std::string_view LayersFile = "/layers.yaml";
 constexpr std::string_view LayersFolder = "/layers/";
+constexpr std::string_view ModelFile = ".glb";
 
 // The map whose background a file of a map art pack is, or nothing for any other file.
 std::optional<std::string> mapOfBackground(std::string_view file) {
@@ -238,7 +240,38 @@ void checkRenewedLayers(const assets::VirtualFileSystem& stack, const std::strin
   }
 }
 
-// A map art pack is only pictures: collision, exits and events stay the game's.
+std::size_t jointsOf(const assets::ModelData& model) {
+  return model.skin ? model.skin->joints.size() : 0;
+}
+
+// A renewed model stands where the game puts its own, posed by the same joints.
+void checkRenewedModel(const assets::VirtualFileSystem& stack, const assets::MountedPack& pack,
+                       const std::string& path, ValidationLog& log) {
+  const std::string file = assets::pathText(pack.root / path);
+  const auto id = assets::assetIdOfFile(path);
+  if (!id) {
+    log.add(file, 0, 0, id.error().message);
+    return;
+  }
+  const auto model = pack.fileSystem->readFile(pack.root / path).and_then([](const auto& bytes) {
+    return assets::parseModel(bytes);
+  });
+  if (!model) {
+    log.add(file, 0, 0, std::format("cannot be read: {}", model.error().message));
+    return;
+  }
+  if (stack.resolve(*id) == nullptr) {
+    log.add(file, 0, 0, std::format("the game has no model {} to draw this one for", id->str()));
+    return;
+  }
+  if (const auto own = assets::loadModel(stack, *id); own && jointsOf(*own) != jointsOf(*model)) {
+    log.warn({.file = file,
+              .message = std::format("{} joints, but the game's has {}: its poses are not drawn",
+                                     jointsOf(*model), jointsOf(*own))});
+  }
+}
+
+// A map art pack is only what is seen: collision, exits and events stay the game's.
 void checkStylePack(const assets::VirtualFileSystem& stack, const assets::MountedPack& pack,
                     const std::string& manifest, ValidationLog& log) {
   const auto files = pack.fileSystem->listFiles(pack.root);
@@ -251,10 +284,13 @@ void checkStylePack(const assets::VirtualFileSystem& stack, const assets::Mounte
       maps.insert(std::move(*map));
     } else if (const auto layered = mapOfLayers(file)) {
       checkRenewedLayers(stack, *layered, assets::pathText(pack.root / file), log);
+    } else if (file.ends_with(ModelFile)) {
+      checkRenewedModel(stack, pack, file, log);
     } else if (!isLayerPicture(file) && !file.starts_with(assets::StylePreviewPrefix) &&
                !std::ranges::contains(StyleTexts, std::string_view{file})) {
-      log.add(assets::pathText(pack.root / file), 0, 0,
-              "a map art pack holds only the maps' backgrounds, their layers and its previews");
+      log.add(
+          assets::pathText(pack.root / file), 0, 0,
+          "a map art pack holds only the maps' backgrounds, their layers, models and its previews");
     }
   }
   for (const std::string& map : maps) {

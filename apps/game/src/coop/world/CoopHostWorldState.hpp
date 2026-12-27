@@ -41,6 +41,8 @@ struct CoopHostAsks {
   // Each guest's last claim answered: a claim sent again is answered once.
   std::map<game::coop::PlayerId, std::uint32_t> lastClaim;
   std::vector<std::pair<game::coop::PlayerId, game::coop::TravelAsk>> travels;
+  // The NPCs a guest's own battle took off the host's map.
+  std::vector<game::coop::NpcsGone> gone;
   // Free roam (#450): a map lead's battle messages on their way to the other guest.
   std::vector<CoopOutgoing> leadBattles;
 };

@@ -22,7 +22,7 @@ using core::YamlNode;
 using game::inventory::SoldCard;
 
 constexpr std::string_view StockKey = "stock";
-constexpr std::string_view LastKey = "last";
+constexpr std::string_view LastVisitKey = "last";
 constexpr std::string_view SkippedKey = "skipped";
 constexpr std::string_view SellDivisorKey = "sell_divisor";
 constexpr std::string_view TodayKey = "today";
@@ -56,10 +56,10 @@ core::Result<CardShopRules> readCardShopRules(const ruleset::Section& section) {
   rules.tradeMap = std::move(sounds.tradeMap);
   rules.tradeSound = sounds.trade;
   const YamlNode& stock = reader.field(root, StockKey);
-  if (reader.expectKeys(stock, StockKey, {SizeKey, FirstKey, LastKey, SkippedKey})) {
+  if (reader.expectKeys(stock, StockKey, {SizeKey, FirstKey, LastVisitKey, SkippedKey})) {
     rules.stock = {.size = nonNegativeField(reader, stock, SizeKey),
                    .first = nonNegativeField(reader, stock, FirstKey),
-                   .last = nonNegativeField(reader, stock, LastKey),
+                   .last = nonNegativeField(reader, stock, LastVisitKey),
                    .skipped = {}};
     for (const YamlNode& card : reader.sequence(reader.field(stock, SkippedKey), SkippedKey)) {
       rules.stock.skipped.push_back(reader.integer<std::int32_t>(card));

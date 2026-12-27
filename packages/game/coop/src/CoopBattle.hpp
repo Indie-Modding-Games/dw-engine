@@ -47,6 +47,8 @@ struct HostMoment {
   // unless another player there already fights one of its enemies (`enemiesTaken`).
   bool roamsFree = false;
   bool enemiesTaken = false;
+  // The guest's partner is a species some player here lacks: it fights on its own game.
+  bool apart = false;
 };
 
 struct BattleAskVerdict {

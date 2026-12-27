@@ -2044,6 +2044,9 @@
 2206	card_deck	Setting	card_deck.note
 2207	card_deck	Setting	card_deck.note.card
 2208	card_deck	Setting	card_deck.note.count
+2209	versus	Setting	versus.error_species
+2210	online	Setting	online.current.species
+2211	online	Setting	online.current.start_anyway
 screen	0	hud
 screen	1	pause_menu
 screen	2	ui_notice

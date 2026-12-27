@@ -54,6 +54,8 @@ struct CoopDuelState {
   // Whether this player's duel fought on the last tick: one that went then is its win.
   bool wasFighting = false;
   bool pressed = false;
+  // Its partner's species is not alike in every game of the session.
+  bool apart = false;
 };
 
 } // namespace dwe::app

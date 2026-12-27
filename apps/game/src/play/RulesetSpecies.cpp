@@ -15,6 +15,7 @@
 
 #include <algorithm>
 #include <iterator>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
@@ -88,26 +89,29 @@ float RulesetSpecies::scale(std::string_view species) const {
 
 void RulesetSpecies::attachTo(FieldFeature& scene, const session::EvolutionAdapter* evolution,
                               const session::WorldWeather* weather,
+                              std::span<const std::string> notWild,
                               modules::LoadReport& report) const {
   scene.parts().actors.speciesModels.attachSpeciesRadius([this](std::string_view species) {
     const auto* row = table_ ? table_->find(species) : nullptr;
     return row != nullptr ? static_cast<float>(row->radius) : 0.0F;
   });
-  scene.parts().actors.speciesModels.attachDrawnSpecies([evolution](std::string_view species) {
+  scene.parts().actors.speciesModels.looks().drawn = [evolution](std::string_view species) {
     return evolution != nullptr ? evolution->parts().catalog.drawnSpecies(species)
                                 : std::string{species};
-  });
+  };
   scene.parts().actors.speciesModelsState.tamerLook = [this] {
     return session_.progress().tamer().look;
   };
   attachShapes(scene);
   if (table_) {
+    std::vector<std::string> roster = session_.rules().roster();
+    std::erase_if(roster,
+                  [&](const std::string& id) { return std::ranges::contains(notWild, id); });
     reportSkippedSpawns(
         spawnsWithoutSpecies(scene.field().terrain().mapId(), scene.queries().map().npcs, *table_),
         report);
     scene.parts().actors.speciesModels.attachMapNpcs(
-        [this, weather, &report,
-         pools = game::randomizer::stagePools(*table_, session_.rules().roster())](
+        [this, weather, &report, pools = game::randomizer::stagePools(*table_, roster)](
             std::string_view map, std::span<assets::MapNpc> npcs) {
           reportSkippedSpawns(spawnsWithoutSpecies(map, npcs, *table_), report);
           const game::randomizer::Randomizer& randomizer = session_.rules().randomizer();

@@ -1,5 +1,5 @@
 ---@meta
--- The UI API 0.68.0 (docs/modding/ui-api.md) for the Lua language server. The game
+-- The UI API 0.69.0 (docs/modding/ui-api.md) for the Lua language server. The game
 -- tests write it with DWE_WRITE_API_DOC=1: do not edit it by hand.
 
 ui = {}
@@ -1103,8 +1103,9 @@ function versus.score() end
 ---@class VersusError
 ---@field key string
 ---@field detail string
+---@field species string
 
---- Why it stopped: key (text key) and detail.
+--- Why it stopped: key (text key), detail and species (the name of the installed species it is about, or empty).
 ---@return VersusError
 function versus.error() end
 
@@ -1196,6 +1197,9 @@ function online.modes() end
 ---@field error string
 ---@field error_key string
 ---@field detail string
+---@field species string
+---@field start_anyway boolean
+---@field start_key string
 ---@field can_start boolean
 ---@field can_ready boolean
 ---@field ready boolean
@@ -1207,7 +1211,7 @@ function online.modes() end
 ---@field coop_roam_key? string
 ---@field members { name: string, icon: string, host: boolean, ready: boolean, local: boolean, arriving: boolean }[]
 
---- The room the player is in, or nil: code, name, host, listed, phase, phase_key, mode, mode_key, capacity, error, error_key, detail, can_start, can_ready, ready, in_progress, open_to_join, coop_difficulty, coop_difficulty_key, coop_roam, coop_roam_key and members (name, icon, host, ready, local).
+--- The room the player is in, or nil: code, name, host, listed, phase, phase_key, mode, mode_key, capacity, error, error_key, detail, species, start_anyway, start_key, can_start, can_ready, ready, in_progress, open_to_join, coop_difficulty, coop_difficulty_key, coop_roam, coop_roam_key and members (name, icon, host, ready, local).
 ---@return OnlineRoom?
 function online.room() end
 

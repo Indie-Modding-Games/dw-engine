@@ -55,7 +55,7 @@ inline CoopConnectionDesc
 roomDesc(std::function<std::unique_ptr<net::PeerLink>(const std::optional<net::PublicHost>&)> host,
          std::function<std::unique_ptr<net::PeerLink>(std::string_view)> join) {
   return {.identity = coopTestIdentity(),
-          .catalogHash = {},
+          .species = {},
           .configurationError = {},
           .host = std::move(host),
           .join = std::move(join),

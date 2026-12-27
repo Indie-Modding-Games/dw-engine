@@ -8,6 +8,7 @@
 #include <MapTable.hpp>
 #include <ModelData.hpp>
 #include <RenderMapLayers.hpp>
+#include <RenderMapScene.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -47,11 +48,11 @@ void MapObjectModels::blockCells(assets::CollisionCell from, std::int32_t width,
 }
 
 void MapObjectModels::placeMapObjects(const assets::MapEntry* entry,
-                                      const assets::MapDocument& document) {
+                                      const render::MapSceneData& scene) {
   const assets::MapDoorSet* doors =
       entry != nullptr && core_.mapTable ? core_.mapTable->doorsOf(*entry) : nullptr;
   core_.field->stage().objects().place({.doors = doors,
-                                        .turns = document.doorTurns,
+                                        .turns = scene.document.doorTurns,
                                         .originalMap = entry != nullptr && entry->originalIndex
                                                            ? std::optional{entry->index}
                                                            : std::nullopt});
@@ -71,7 +72,7 @@ void MapObjectModels::placeMapObjects(const assets::MapEntry* entry,
                        core::formatMessage(messages::DoorModelMissing, name, id.error().message));
       continue;
     }
-    auto model = assets::loadModel(*core_.files, *id);
+    auto model = assets::loadMapModel(*core_.files, *id, scene.renewed);
     if (!model) {
       core::logWarning(
           "{}", core::formatMessage(messages::DoorModelMissing, name, model.error().message));

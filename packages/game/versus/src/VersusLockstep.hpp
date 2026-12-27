@@ -24,7 +24,8 @@ public:
 
 protected:
   explicit VersusLockstep(net::PeerLink& link) : VersusWire{link} {}
-  void fail(LinkFailure failure, std::optional<LeaveReason> tell = std::nullopt);
+  void fail(LinkFailure failure, std::optional<LeaveReason> tell = std::nullopt,
+            std::string species = {});
   // Starts the lockstep of battle `round`; the other side's checksums that waited for it go in.
   void begin(std::size_t side, std::uint32_t inputDelay, std::uint32_t round);
   // The battle settled: the other side's next checksums belong to the next one.

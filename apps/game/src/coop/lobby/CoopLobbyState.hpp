@@ -2,6 +2,7 @@
 
 #include <CoopProfileTransfer.hpp>
 #include <CoopProtocol.hpp>
+#include <CoopSpecies.hpp>
 #include <CoreError.hpp>
 #include <EventBus.hpp>
 #include <RtcPeerLink.hpp>
@@ -89,12 +90,17 @@ struct CoopRoomChoices {
 struct CoopLobbyState {
   CoopLobbyState(ui::Ui& ui, modules::EventBus& events, std::shared_ptr<net::RtcSettings> settings,
                  CoopConnectionDesc desc)
-      : ui{&ui}, events{&events}, rtc{std::move(settings)}, connection{std::move(desc)} {}
+      : ui{&ui}, events{&events}, rtc{std::move(settings)}, species{std::move(desc.species)},
+        connection{std::move(desc)} {}
 
   ui::Ui* ui;
   // Where it tells the co-op glue what happened (CoopLobbyEvents.hpp).
   modules::EventBus* events;
   std::shared_ptr<net::RtcSettings> rtc;
+  // The installed species in play, from the lobby to the end of the game (CoopLobbySpecies).
+  game::coop::SpeciesDesk species;
+  // On the host: the gaps its start last warned of.
+  std::vector<game::coop::SpeciesGap> warnedOf;
   CoopConnection connection;
   bool active = false;
   bool isHost = false;

@@ -15,7 +15,7 @@ namespace market = game::card_market;
 
 constexpr std::string_view TakesPrefix = "collector_takes:";
 constexpr std::string_view GivesPrefix = "collector_gives:";
-constexpr std::string_view CardTexts = "duel_cards";
+constexpr std::string_view CollectedCardTexts = "duel_cards";
 constexpr std::string_view CardNameBlock = "card_name";
 
 const market::CollectorDef* collectorAfter(const market::CardMarketRules& rules,
@@ -44,7 +44,8 @@ std::optional<market::CardId> collectorCard(const market::CardMarketRules& rules
 }
 
 std::string duelCardNameKey(market::CardId card) {
-  return localization::gameTextKey(CardTexts, CardNameBlock, static_cast<std::size_t>(card));
+  return localization::gameTextKey(CollectedCardTexts, CardNameBlock,
+                                   static_cast<std::size_t>(card));
 }
 
 } // namespace dwe::app

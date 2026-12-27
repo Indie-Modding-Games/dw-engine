@@ -253,3 +253,14 @@ TEST_CASE("loose points stay by their box and come and go") {
     }
   }
 }
+
+TEST_CASE("the lamps' pictures do not hold what the map's objects bring") {
+  MapPiece door = leaf(MapPieceMove::Still);
+  std::array lamps{MapLampLight{}, MapLampLight{}};
+  CHECK_FALSE(foreignToLamps(door, lamps));
+  door.tie.object = 3;
+  CHECK(foreignToLamps(door, lamps));
+  // Lamps kept apart light whatever is there.
+  lamps[1].apart = true;
+  CHECK_FALSE(foreignToLamps(door, lamps));
+}

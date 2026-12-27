@@ -47,6 +47,7 @@ enum LayerFlags : std::uint32_t {
   LayerPoint = 16,
   LayerCloud = 32,
   LayerGlow = 64,
+  LayerForeign = 128,
 };
 
 std::span<const rhi::VertexAttribute> layeredAttributes();

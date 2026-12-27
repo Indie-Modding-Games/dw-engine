@@ -15,6 +15,8 @@ namespace dwe::app {
 
 // What a player's own game knows of whether it can duel now (coop_duels.hpp).
 struct DuelMoment {
+  // Its partner's species is missing or different in another game of the session.
+  bool apart = false;
   bool battling = false;
   bool asleep = false;
   bool partnerReborn = false;
@@ -23,6 +25,9 @@ struct DuelMoment {
 };
 [[nodiscard]] constexpr game::coop::DuelBlock duelBlockOf(const DuelMoment& at) {
   using game::coop::DuelBlock;
+  if (at.apart) {
+    return DuelBlock::Species;
+  }
   if (at.battling) {
     return DuelBlock::Battling;
   }

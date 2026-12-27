@@ -203,7 +203,7 @@ core::Result<void> MapEntry::enterMap(const std::string& mapId, std::int32_t exi
     return core::fail(std::format("map {}: {}", mapId, entered.error().message));
   }
   const assets::MapEntry* entry = core_.mapTable ? core_.mapTable->find(mapId) : nullptr;
-  mapObjectModels_.placeMapObjects(entry, scene->document);
+  mapObjectModels_.placeMapObjects(entry, *scene);
   const bool fixedTime = entry != nullptr && entry->fixedTimeOfDay;
   // The weather, unlike the light, goes by the map table whatever art is shown.
   const bool oneLight = scene->keepsTime(fixedTime);

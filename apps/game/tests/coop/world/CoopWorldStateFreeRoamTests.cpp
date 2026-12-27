@@ -205,6 +205,19 @@ struct CaveLead {
   }
 };
 
+// A map's row of enemies, in the slots 0 to 3.
+struct EnemyRow {
+  dwe::scene::World world;
+  dwe::game::field::FieldNpcs npcs{world, dwe::game::field::testing::originalRules().npc,
+                                   1.0F / 30.0F};
+
+  EnemyRow() { dwe::app::test::spawnRow(npcs, dwe::app::test::npcRow(4, 75, 5), 75); }
+
+  [[nodiscard]] bool standing(std::size_t slot) const {
+    return std::ranges::contains(npcs.mirrors().poses(), slot, &dwe::game::field::NpcPose::slot);
+  }
+};
+
 } // namespace
 
 TEST_CASE("in free roam the first guest on a map the host is not on leads it: its NPCs, the NPCs a "
@@ -227,12 +240,8 @@ TEST_CASE("a guest away from the host tells only the enemies its battle took off
   game.mapId = "cave";
   ++game.serial;
   game.items.enterMap("cave");
-  dwe::scene::World world;
-  field::FieldNpcs npcs{world, field::testing::originalRules().npc, 1.0F / 30.0F};
-  dwe::app::test::spawnRow(npcs, dwe::app::test::npcRow(4, 75, 5), 75);
-  const auto standing = [&npcs](std::size_t slot) {
-    return std::ranges::contains(npcs.mirrors().poses(), slot, &field::NpcPose::slot);
-  };
+  EnemyRow row;
+  field::FieldNpcs& npcs = row.npcs;
   const auto rosterWithHostOn = [](std::string hostMap, std::uint32_t revision) {
     return dwe::app::test::rosterOfThree(revision, std::move(hostMap), true, "cave");
   };
@@ -258,12 +267,36 @@ TEST_CASE("a guest away from the host tells only the enemies its battle took off
   guest.receive(wire(coop::NpcsGone{.mapId = "cave", .slots = {0}}));
   guest.receive(wire(coop::NpcsGone{.mapId = "plains", .slots = {3}}));
   CHECK(messagesOf<coop::NpcsGone>(share().out, coop::HostPlayerId).empty());
-  CHECK_FALSE(standing(0));
-  CHECK(standing(3));
+  CHECK_FALSE(row.standing(0));
+  CHECK(row.standing(3));
 
-  // With the host on the map its battles run there: nothing is told.
+  // With the host on the map too: a partner that fights apart fights there in its own game.
   guest.receive(wire(rosterWithHostOn("cave", 6)));
   guest.noteFought(std::vector<std::int16_t>{3});
   REQUIRE(npcs.absences().takeOffUntilReload(3));
-  CHECK(messagesOf<coop::NpcsGone>(share().out, coop::HostPlayerId).empty());
+  CHECK(messagesOf<coop::NpcsGone>(share().out, coop::HostPlayerId) ==
+        std::vector{coop::NpcsGone{.mapId = "cave", .slots = {3}}});
+}
+
+TEST_CASE("the enemy that a guest beat in its own game goes off the host's map in both roams") {
+  namespace field = dwe::game::field;
+  for (const coop::CoopRoam roam : {coop::CoopRoam::Together, coop::CoopRoam::Free}) {
+    CAPTURE(static_cast<int>(roam));
+    WorldSession session;
+    session.host.setRoam(roam);
+    const std::string map = session.hostGame.mapId;
+    dwe::scene::World hostScene;
+    field::Field hostField{hostScene, field::testing::originalRules()};
+    hostField.enterMapAt(field::testing::roomMap(map), {.position = {}, .yaw = 0.0F});
+    static_cast<void>(session.host.tick(hostField, 1, std::nullopt, Millis{0}));
+    EnemyRow row;
+    session.host.receive(1, wire(coop::NpcsGone{.mapId = map, .slots = {2}}), Millis{10});
+    auto view = session.hostGame.view();
+    view.npcs = &row.npcs;
+    static_cast<void>(session.host.share(view));
+    CHECK_FALSE(row.standing(2));
+    CHECK(row.standing(3));
+    static_cast<void>(session.host.share(view));
+    CHECK(row.standing(3));
+  }
 }

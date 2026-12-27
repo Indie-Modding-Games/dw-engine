@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <optional>
 #include <span>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -44,6 +45,11 @@ public:
   // setting when none.
   void setSessionLevel(std::optional<game::battle::CoopLevel> level) {
     state_.sessionLevel = level;
+  }
+  void setApart(BattlesApart apart);
+  // The enemies here that such a player fights: this game's player leaves them be.
+  [[nodiscard]] std::vector<std::size_t> enemiesApart(std::string_view mapId) const {
+    return state_.apartFights.slotsOn(mapId);
   }
   // Guest `guest`'s link went: its partner fights on alone and nothing is sent back.
   void guestLeft(game::coop::PlayerId guest, PlaySession* play);

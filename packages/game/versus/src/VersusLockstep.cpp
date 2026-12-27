@@ -14,8 +14,9 @@ void VersusLockstep::playedTick(std::uint64_t checksum) {
   }
 }
 
-void VersusLockstep::fail(LinkFailure failure, std::optional<LeaveReason> tell) {
-  VersusWire::fail(failure, tell);
+void VersusLockstep::fail(LinkFailure failure, std::optional<LeaveReason> tell,
+                          std::string species) {
+  VersusWire::fail(failure, tell, std::move(species));
   lockstep_.reset();
 }
 

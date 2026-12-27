@@ -18,7 +18,7 @@ using core::YamlNode;
 
 constexpr std::string_view DecksKey = "decks";
 constexpr std::string_view InUseKey = "in_use";
-constexpr std::string_view NameKey = "name";
+constexpr std::string_view DeckNameKey = "name";
 constexpr std::string_view CardsKey = "cards";
 
 YamlNode countNode(std::uint64_t value) {
@@ -53,7 +53,7 @@ YamlNode writeShelf(const duel::DeckShelf& shelf) {
       cards.append(std::move(pair));
     }
     YamlNode row = YamlNode::mapping();
-    row.set(std::string{NameKey}, YamlNode::scalar(deck.name));
+    row.set(std::string{DeckNameKey}, YamlNode::scalar(deck.name));
     row.set(std::string{CardsKey}, std::move(cards));
     decks.append(std::move(row));
   }
@@ -69,9 +69,9 @@ core::Result<duel::DeckShelf> readShelf(const YamlNode& node, std::string_view n
   std::size_t inUse = 0;
   if (reader.expectKeys(node, name, {DecksKey, InUseKey})) {
     for (const YamlNode& row : reader.sequence(reader.field(node, DecksKey), DecksKey)) {
-      if (reader.expectKeys(row, DecksKey, {NameKey, CardsKey})) {
+      if (reader.expectKeys(row, DecksKey, {DeckNameKey, CardsKey})) {
         decks.push_back(
-            {.name = reader.text(reader.field(row, NameKey)), .cards = readCards(reader, row)});
+            {.name = reader.text(reader.field(row, DeckNameKey)), .cards = readCards(reader, row)});
       }
     }
     inUse = reader.integer<std::uint32_t>(reader.field(node, InUseKey));

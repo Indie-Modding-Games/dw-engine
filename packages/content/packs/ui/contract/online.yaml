@@ -229,6 +229,14 @@ entries:
     value: Text
     summary: "The room's roam: together, free, or empty until it is known."
   - kind: Setting
+    name: "online.current.species"
+    value: Text
+    summary: "The names of the installed species in play that some player lacks or has another version of, or empty."
+  - kind: Setting
+    name: "online.current.start_anyway"
+    value: Boolean
+    summary: "Whether the host was told of those species, so that its next start plays with them anyway."
+  - kind: Setting
     name: "online.member.<n>.name"
     value: Text
     summary: "A member's name, or empty."
@@ -392,12 +400,12 @@ entries:
     name: "online.room"
     value: Table
     fields: [code:text, name:text, host:bool, listed:bool, phase:text, phase_key:key, mode:text, mode_key:key,
-      capacity:int, error:text, error_key:key, detail:text, can_start:bool, can_ready:bool, ready:bool,
-      in_progress:bool, open_to_join:bool, coop_difficulty:text, coop_difficulty_key?:key, coop_roam:text,
-      coop_roam_key?:key, members*4.name:text, members*4.icon:text, members*4.host:bool, members*4.ready:bool,
-      members*4.local:bool, members*4.arriving:bool]
+      capacity:int, error:text, error_key:key, detail:text, species:text, start_anyway:bool, start_key:key,
+      can_start:bool, can_ready:bool, ready:bool, in_progress:bool, open_to_join:bool, coop_difficulty:text,
+      coop_difficulty_key?:key, coop_roam:text, coop_roam_key?:key, members*4.name:text, members*4.icon:text,
+      members*4.host:bool, members*4.ready:bool, members*4.local:bool, members*4.arriving:bool]
     signature: "(): table?"
-    summary: "The room the player is in, or nil: code, name, host, listed, phase, phase_key, mode, mode_key, capacity, error, error_key, detail, can_start, can_ready, ready, in_progress, open_to_join, coop_difficulty, coop_difficulty_key, coop_roam, coop_roam_key and members (name, icon, host, ready, local)."
+    summary: "The room the player is in, or nil: code, name, host, listed, phase, phase_key, mode, mode_key, capacity, error, error_key, detail, species, start_anyway, start_key, can_start, can_ready, ready, in_progress, open_to_join, coop_difficulty, coop_difficulty_key, coop_roam, coop_roam_key and members (name, icon, host, ready, local)."
   - kind: Query
     name: "online.error_key"
     value: Text

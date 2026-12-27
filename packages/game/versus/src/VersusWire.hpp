@@ -5,6 +5,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <string>
 
 namespace dwe::game::versus {
 
@@ -34,6 +35,11 @@ enum class LinkFailure : std::uint8_t {
   VersionMismatch,
   ContentMismatch,
   BadLineup,
+  // An installed species of a lineup (failedSpecies()): this machine does not have it, the other
+  // one does not, or each has another version of it.
+  SpeciesMissingHere,
+  SpeciesMissingThere,
+  SpeciesDiffers,
   // The battles stopped playing alike (a checksum or a result differed).
   Desync,
   // A message could not be read.
@@ -59,6 +65,8 @@ public:
   [[nodiscard]] const net::PeerLink& peerLink() const { return *link_; }
   [[nodiscard]] LinkPhase phase() const { return phase_; }
   [[nodiscard]] LinkFailure failure() const { return failure_; }
+  // The name of the species a species' failure is about; empty for any other.
+  [[nodiscard]] const std::string& failedSpecies() const { return failedSpecies_; }
 
 protected:
   explicit VersusWire(net::PeerLink& link) : link_{&link} {}
@@ -68,13 +76,15 @@ protected:
   void enter(LinkPhase phase) { phase_ = phase; }
   void send(const Message& message);
   // Fails once with `failure`; with `tell` the other side hears why first.
-  void fail(LinkFailure failure, std::optional<LeaveReason> tell = std::nullopt);
+  void fail(LinkFailure failure, std::optional<LeaveReason> tell = std::nullopt,
+            std::string species = {});
 
 private:
   net::PeerLink* link_;
   net::Millis now_{0};
   LinkPhase phase_ = LinkPhase::Connecting;
   LinkFailure failure_ = LinkFailure::None;
+  std::string failedSpecies_;
 };
 
 } // namespace dwe::game::versus

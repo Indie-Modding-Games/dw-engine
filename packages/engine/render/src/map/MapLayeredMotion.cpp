@@ -203,6 +203,10 @@ EveningLamp eveningLamp(const assets::MapLampLight& light, float level, float st
              : EveningLamp{.out = (Glass - 1.0F) * strength, .lit = full - (Glass * strength)};
 }
 
+bool foreignToLamps(const assets::MapPiece& piece, std::span<const assets::MapLampLight> lights) {
+  return piece.tie.object && std::ranges::none_of(lights, &assets::MapLampLight::apart);
+}
+
 float breathOf(const assets::MapPlane& plane, double seconds) {
   return 1.0F -
          (plane.breathe * static_cast<float>(0.5 + (0.5 * wave((seconds / BreathSeconds) - 0.25))));
