@@ -9,6 +9,11 @@
 #ifdef __GLIBC__
 #include <malloc.h>
 
+namespace {
+// An optimised build drops a vector nobody looks at, and then nothing is allocated.
+const std::byte* volatile seenBlock = nullptr;
+} // namespace
+
 TEST_CASE("freed blocks of a megabyte or more go back to the system, however many came before") {
   constexpr std::size_t Mebibyte = std::size_t{1} << 20;
   dwe::platform::giveBackLargeBlocks();
@@ -16,10 +21,12 @@ TEST_CASE("freed blocks of a megabyte or more go back to the system, however man
   // whatever the tests before this one left free.
   {
     const std::vector<std::byte> freed(28 * Mebibyte);
+    seenBlock = freed.data();
   }
   const std::size_t before = mallinfo2().hblkhd;
   {
     const std::vector<std::byte> picture(24 * Mebibyte);
+    seenBlock = picture.data();
     CHECK(mallinfo2().hblkhd >= before + picture.size());
   }
   CHECK(mallinfo2().hblkhd == before);
