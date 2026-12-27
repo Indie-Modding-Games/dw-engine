@@ -27,7 +27,8 @@ namespace {
 using fixture::Screen;
 
 constexpr std::string_view Menu = "dev_menu";
-constexpr std::array<std::string_view, 5> Skins{"original", "ribbon", "modern", "pixel", "devvago"};
+constexpr std::array<std::string_view, 5> DevMenuSkins{"original", "ribbon", "modern", "pixel",
+                                                       "devvago"};
 constexpr int Sections = 7;
 constexpr int SpeciesSection = 4;
 constexpr int SettingsSection = 6;
@@ -137,7 +138,7 @@ void checkPage(const Screen& screen, int width, int height) {
 } // namespace
 
 TEST_CASE("the developer menu moves the date and says the one the game answers with") {
-  for (const std::string_view skin : Skins) {
+  for (const std::string_view skin : DevMenuSkins) {
     CAPTURE(skin);
     Screen screen{Menu};
     screen.skin(skin);
@@ -328,7 +329,7 @@ TEST_CASE("the developer menu's options keep the last letter of their names") {
 }
 
 TEST_CASE("the developer menu's pages fit the window in every skin and language") {
-  for (const std::string_view skin : Skins) {
+  for (const std::string_view skin : DevMenuSkins) {
     for (const std::string_view language : testlang::ShippedLanguages) {
       CAPTURE(skin);
       CAPTURE(language);
