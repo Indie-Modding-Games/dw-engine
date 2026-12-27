@@ -53,6 +53,12 @@ glm::vec3 toStored(glm::vec3 linear) {
                   glm::lessThanEqual(light, glm::vec3{0.0031308F}));
 }
 
+// changedLight in map_picture.slang.
+glm::vec3 changedLight(glm::vec3 light, glm::vec3 change) {
+  const glm::vec3 left = light * glm::exp(glm::min(change, 0.0F) / glm::max(light, 0.0001F));
+  return left + glm::max(change, 0.0F);
+}
+
 glm::vec4 texel(const assets::Image& image, glm::vec2 place) {
   constexpr std::size_t Channels = 4;
   const glm::vec2 size{image.width, image.height};
@@ -219,12 +225,13 @@ glm::vec3 MapGroundLight::at(glm::vec2 pixel, const LayeredPush& shown) const {
   for (std::size_t hour = 0; hour < hours_.size(); ++hour) {
     stored += shown.weight[hour] * toStored(hours_[hour].empty() ? day : read(hours_[hour], pixel));
   }
-  glm::vec3 now = toLinear(stored * glm::vec3{shown.tint[0], shown.tint[1], shown.tint[2]});
+  const glm::vec3 now = toLinear(stored * glm::vec3{shown.tint[0], shown.tint[1], shown.tint[2]});
   // By day a fire that flickers leaves the characters as they are, and so does a shadow; later on
   // what the sun left in the shade is as dark as the rest.
   const float past = std::min(4.0F * (1.0F - shown.weight[assets::DayHour]), 1.0F);
   const float shade =
       glm::clamp(dayLevel_ / std::max(glm::dot(day, Brightness), Least), 1.0F, DeepestShadow);
+  glm::vec3 change{0.0F};
   for (std::size_t lamp = 0; past > 0.0F && lamp < lamps_.size(); ++lamp) {
     if (lamps_[lamp].empty()) {
       continue;
@@ -234,10 +241,10 @@ glm::vec3 MapGroundLight::at(glm::vec2 pixel, const LayeredPush& shown) const {
     const float lit = shown.evening >= 1.0F || shown.evening <= 0.0F
                           ? std::min(shown.evening, 1.0F)
                           : glm::smoothstep(moment, moment + LampRise, shown.evening);
-    now += past * (shown.lampChange[lamp] + (shown.lampEvening[lamp] * lit)) *
-           read(lamps_[lamp], pixel);
+    change += past * (shown.lampChange[lamp] + (shown.lampEvening[lamp] * lit)) *
+              read(lamps_[lamp], pixel);
   }
-  return (glm::max(now, 0.0F) + Least) / ((day * glm::mix(1.0F, shade, past)) + Least);
+  return (changedLight(now, change) + Least) / ((day * glm::mix(1.0F, shade, past)) + Least);
 }
 
 glm::vec3 modelLight(glm::vec3 ground, float fighting) {

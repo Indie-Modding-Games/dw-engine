@@ -29,6 +29,15 @@ assets::Image picture(std::uint8_t left, std::uint8_t right) {
   return image;
 }
 
+assets::Image wood(std::uint8_t level) {
+  assets::Image image = picture(level, level);
+  for (std::size_t pixel = 0; pixel < image.pixels.size(); pixel += 4) {
+    image.pixels[pixel + 1] = static_cast<std::byte>(level * 3 / 4);
+    image.pixels[pixel + 2] = static_cast<std::byte>(level / 2);
+  }
+  return image;
+}
+
 // Even by day, dark at night, and a lamp of the evening on the right.
 render::MapGroundLight withLamp() {
   assets::MapLayerImages layers{.layers = {}, .mapSize = Map};
@@ -83,6 +92,29 @@ TEST_CASE("a character that walks past a lamp is lit little by little") {
     before = now;
   }
   CHECK(furthest < 0.04F);
+}
+
+TEST_CASE("a light wood keeps its hue when the lamp over it goes out") {
+  assets::MapLayerImages layers{.layers = {}, .mapSize = Map};
+  layers.pictures = {{"day", picture(255, 255)}, {"night", wood(200)}, {"lamp", picture(0, 180)}};
+  layers.layers.hours[assets::DayHour] = {.picture = "day"};
+  layers.layers.hours[assets::NightHour] = {.picture = "night"};
+  layers.layers.lights = {{.id = "lamp", .picture = "lamp"}};
+  const auto light = render::MapGroundLight::of({}, layers, Map);
+  render::LayeredPush shown = hours(0.0F, 1.0F);
+  const glm::vec3 lit = light.at({140.0F, 40.0F}, shown);
+
+  shown.lampChange[0] = -0.05F;
+  const glm::vec3 lower = light.at({140.0F, 40.0F}, shown);
+  const float taken = lit.x - lower.x;
+  CHECK(taken == doctest::Approx(0.0225F).epsilon(0.1));
+  CHECK(lit.y - lower.y == doctest::Approx(taken).epsilon(0.1));
+
+  shown.lampChange[0] = -0.4F;
+  const glm::vec3 out = light.at({140.0F, 40.0F}, shown);
+  CHECK(out.x < 0.75F * lit.x);
+  CHECK(out.y > 0.37F * out.x);
+  CHECK(out.z > 0.03F);
 }
 
 TEST_CASE("the shade of the day is no lighter than the rest at night") {
