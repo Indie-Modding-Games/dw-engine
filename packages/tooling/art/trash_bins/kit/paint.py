@@ -18,11 +18,13 @@ class Paint:
     def __init__(self, name, dark, base, light, pattern="mottle", scale=0.05, stretch=(1, 1, 1), contrast=1.0,
                  edge=0.35, edge_colour=None, top=None, top_amount=0.5, soil="3a2c1c", soil_height=14,
                  bands=None, seams=None, stripes=None, sunlit=False,
-                 flakes=None, lamplight=None, glows=False):
+                 flakes=None, lamplight=None, glows=False, coated=True):
         # Leaves, snow and thin wings let the light through: they take the light of a flat top on every side.
         self.sunlit = sunlit
         # What glows keeps its own light, by day and by night.
         self.glows = glows
+        # Whether it gets the second coat of light. That one also shines through what the map draws in front of it.
+        self.coated = coated
         self.material = bpy.data.materials.new(name)
         self.material.use_nodes = True
         self.tree = self.material.node_tree

@@ -28,13 +28,15 @@ def joined(trash_bin):
     return obj
 
 
-def exported(trash_bin, data, glowing=False):
-    """The lit or the glowing faces in the game's axes, equal corners once: places, normals, texture places, indices."""
+def exported(trash_bin, data, glowing=False, coat=False):
+    """The lit, the glowing or only the coated faces in the game's axes, equal corners once.
+
+    Gives their places, normals, texture places and indices."""
     data.calc_loop_triangles()
     uv, seen, indices = data.uv_layers.active.data, {}, []
     for triangle in data.loop_triangles:
         paint = trash_bin.paints[triangle.material_index]
-        if paint.glows != glowing:
+        if paint.glows != glowing or (coat and not paint.coated):
             continue
         for loop in triangle.loops:
             p = data.vertices[data.loops[loop].vertex_index].co * trash_bin.scale
@@ -82,8 +84,9 @@ def finish(trash_bin, path):
         parts.append((*glow, len(materials)))
         materials.append(material("glow", 0, unlit=True))
         # At night the engine darkens this too: a second coat, a little further out and added, makes up for it.
-        coat = [tuple(np.add(p, np.multiply(n, 0.4))) for p, n in zip(*glow[:2])]
-        parts.append((coat, *glow[1:], len(materials)))
+        coat = exported(trash_bin, obj.data, glowing=True, coat=True)
+        lifted = [tuple(np.add(p, np.multiply(n, 0.4))) for p, n in zip(*coat[:2])]
+        parts.append((lifted, *coat[1:], len(materials)))
         materials.append(material("glow_coat", 0, ADD, unlit=True, colour=[0.9, 0.5, 0.3, 1.0]))
     if trash_bin.halos:
         parts.append((*halo_quads(trash_bin.halos), len(materials)))

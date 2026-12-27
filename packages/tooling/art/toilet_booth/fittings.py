@@ -121,7 +121,7 @@ def moon(b, paint):
             b.face([p for k, p in enumerate(corners) if p not in corners[:k]], tone)
 
     crescent(33, 0, paint.dark)
-    crescent(27, 1.2, paint.glow)
+    crescent(27, 1.2, paint.moon)
 
 
 def bucket(b, paint):

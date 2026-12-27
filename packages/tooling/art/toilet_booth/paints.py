@@ -44,4 +44,6 @@ def mix(booth, plan):
         dark=worn("dark", "140e0a", "1c140e", "241a12", edge=0, **clean),
         grass=worn("grass", "4c7424", "709c38", "9cc454", scale=0.12, sunlit=True, **clean),
         glow=worn("glow", "ffc030", "ffd658", "fff098", scale=0.12, edge=0, glows=True, **clean),
+        moon=worn("moon", "ffc030", "ffd658", "fff098", scale=0.12, edge=0, glows=True, coated=False,
+                  **clean),
     )
