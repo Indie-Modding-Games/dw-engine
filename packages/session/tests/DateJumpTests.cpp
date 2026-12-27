@@ -8,11 +8,13 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <format>
 #include <string_view>
 
 #include "session_fixture.hpp"
 
 // The developer menu's jumps of the calendar (docs/modules/apps/game.md, «Developer tools»).
+using dwe::game::partner::Condition;
 using dwe::game::partner::EventKind;
 using dwe::game::save::MemorySaveStorage;
 using dwe::ruleset::GameTime;
@@ -20,6 +22,7 @@ using dwe::session::ClockShare;
 using dwe::session::GameSession;
 using dwe::session::jumpToDate;
 using dwe::session::readDateJump;
+using dwe::session::testing::CareTick;
 using dwe::session::testing::newGame;
 using dwe::session::testing::TestPacks;
 
@@ -89,6 +92,35 @@ TEST_CASE("date jump: the world starts its new days and the partner stays as it 
   CHECK(newDays(*session) == 0);
   jump(*session, "days -3");
   CHECK(newDays(*session) == 1);
+}
+
+TEST_CASE("date jump: a sleepy partner taken to another hour has not missed its sleep") {
+  const TestPacks packs;
+  MemorySaveStorage storage;
+  const auto session = newGame(packs, &storage);
+  const auto sleepy = [&session] {
+    return session->partner().state().conditions.has(Condition::Sleepy);
+  };
+  const auto toHour = [&session](std::int32_t hour) {
+    jump(*session, std::format("hour {}", hour));
+    session->tick(CareTick);
+  };
+  const auto before = session->partner().state();
+  const std::int32_t bedtime = before.sleep.sleepyHour;
+  const std::int32_t noon = 12;
+
+  toHour(bedtime);
+  CHECK(sleepy());
+  toHour(noon);
+  CHECK_FALSE(sleepy());
+  CHECK(session->partner().state().evolution.careMistakes == before.evolution.careMistakes);
+  CHECK(session->partner().state().sleep.sleepyHour == bedtime);
+  toHour(bedtime);
+  CHECK(sleepy());
+  jump(*session, "days 1");
+  session->tick(CareTick);
+  CHECK(sleepy());
+  CHECK(session->partner().state().evolution.careMistakes == before.evolution.careMistakes);
 }
 
 TEST_CASE("date jump: a partner that ages lives the hours, only forwards") {

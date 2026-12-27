@@ -110,6 +110,8 @@ void PartnerActivities::startWorldDay(const ruleset::GameClock& clock) {
 
 void PartnerActivities::crossDays(std::int64_t days, const ruleset::GameClock& clock) {
   core_->useClock(clock);
+  // A bedtime left behind is no night awake: the schedule makes it sleepy again.
+  core_->state.conditions.clear(Condition::Sleepy);
   PartnerDays{*core_}.addDays(days, false);
 }
 
