@@ -142,7 +142,9 @@ core::Result<void> groundOf(MapLayerImages& images, const VirtualFileSystem& vfs
   if (images.layers.hours[DayHour]) {
     return {};
   }
-  if (drawn != nullptr) {
+  const bool others = drawn != nullptr && art == MapArt::Classic && drawn->replacement &&
+                      drawn->replacement->renewed;
+  if (drawn != nullptr && !others) {
     takeGround(images, *drawn);
     return {};
   }
@@ -151,7 +153,21 @@ core::Result<void> groundOf(MapLayerImages& images, const VirtualFileSystem& vfs
   });
 }
 
+// What the renewed art has of a map: its layers, or else its background.
+const AssetSource* renewedOf(const VirtualFileSystem& vfs, const MapDocument& document,
+                             const AssetId& layers) {
+  const AssetSource* source = vfs.styled(layers, MapArtStyle);
+  const auto& backgrounds = document.assets.backgrounds;
+  return source != nullptr || backgrounds.empty() ? source
+                                                  : vfs.styled(backgrounds.front().id, MapArtStyle);
+}
+
 } // namespace
+
+glm::vec2 MapLayerImages::madeSize(std::string_view name) const {
+  const Image& picture = *find(name);
+  return glm::vec2{picture.width, picture.height} * (halved.contains(name) ? 2.0F : 1.0F);
+}
 
 glm::vec2 MapLayerImages::sizeOf(const MapPlane& plane) const {
   const Image& picture = *find(plane.picture[DayHour]);
@@ -164,11 +180,6 @@ glm::vec2 MapLayerImages::sizeOf(const MapPlane& plane) const {
 const Image* MapLayerImages::find(std::string_view name) const {
   const auto found = std::ranges::find(
       pictures, name, [](const auto& entry) { return std::string_view{entry.first}; });
-  glm::vec2 MapLayerImages::madeSize(std::string_view name) const {
-    const Image& picture = *find(name);
-    return glm::vec2{picture.width, picture.height} * (halved.contains(name) ? 2.0F : 1.0F);
-  }
-
   return found == pictures.end() ? nullptr : &found->second;
 }
 
@@ -200,9 +211,14 @@ core::Result<std::optional<MapLayerImages>> loadMapLayers(const VirtualFileSyste
   if (!id) {
     return std::nullopt;
   }
-  const bool renewed = art == MapArt::Retail && vfs.styled(*id, MapArtStyle) != nullptr;
+  const bool retail = art == MapArt::Retail;
+  const bool styled = retail && vfs.styled(*id, MapArtStyle) != nullptr;
+  const AssetSource* own = vfs.resolve(*id);
+  const AssetSource* theirs = retail ? renewedOf(vfs, document, *id) : nullptr;
+  // VirtualFileSystem::packs() goes from the bottom of the stack up.
+  const bool over = own != nullptr && theirs != nullptr && &vfs.packOf(*own) > &vfs.packOf(*theirs);
   const LayerFiles files{
-      .vfs = vfs, .mapId = mapId, .art = renewed ? MapArt::Retail : MapArt::Classic};
+      .vfs = vfs, .mapId = mapId, .art = styled && !over ? MapArt::Retail : MapArt::Classic};
   if (files.find(*id) == nullptr) {
     return std::nullopt;
   }
@@ -215,7 +231,7 @@ core::Result<std::optional<MapLayerImages>> loadMapLayers(const VirtualFileSyste
   MapLayerImages images{.layers = std::move(*layers),
                         .mapSize = glm::vec2{document.tiles.width, document.tiles.height} *
                                    static_cast<float>(MapTileSize),
-                        .renewed = renewed};
+                        .renewed = styled || over};
   if (auto done = decodePictures(files, images); !done) {
     return std::unexpected{done.error()};
   }
@@ -228,6 +244,9 @@ core::Result<std::optional<MapLayerImages>> loadMapLayers(const VirtualFileSyste
       checkObjects(images.layers, document).and_then([&] { return checkMapLayerImages(images); });
   if (!fits) {
     return std::unexpected{fits.error()};
+  }
+  if (detail == LayerDetail::Half) {
+    halvePictures(images);
   }
   return images;
 }
@@ -244,9 +263,6 @@ core::Result<void> checkMapLayers(const VirtualFileSystem& vfs, const AssetId& i
   auto document = loadMapDocument(vfs, *mapId);
   if (!document) {
     return core::fail(core::formatMessage(messages::LayersOfMap, *mapId, document.error().message));
-  }
-  if (detail == LayerDetail::Half) {
-    halvePictures(images);
   }
   if (auto layers = loadMapLayers(vfs, *document, art); !layers) {
     return core::fail(core::formatMessage(messages::LayersOfMap, *mapId, layers.error().message));

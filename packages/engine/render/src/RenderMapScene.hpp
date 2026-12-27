@@ -62,7 +62,8 @@ struct MapSceneData {
   std::optional<assets::MapLayerImages> layers;
   // Where their water meets the land, if they have any.
   MapWaterShore shore;
-  // Whether the renewed art draws it: only then its props and doors are that art's too.
+  // Whether the renewed art draws it, or a pack over that art: only then its props and doors are
+  // that art's too.
   bool renewed = false;
   // How lit its ground is from place to place, if it is renewed.
   MapGroundLight ground{};

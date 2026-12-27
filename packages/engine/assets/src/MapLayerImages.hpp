@@ -59,9 +59,10 @@ core::Result<AssetId> mapLayerPictureId(std::string_view mapId, std::string_view
 std::optional<std::string> mapOfLayers(const AssetId& id);
 
 // Reads the layers of a map and decodes their pictures, several at a time: those of the renewed art
-// where it is chosen and has them, or the game's. Nothing when the map has none. Fails, naming the
-// picture, when one is missing, does not decode or does not fit the map. Layers without `hours` lie
-// over the backgrounds the map is drawn with: `drawn`, or read here when it is null.
+// where it is chosen and has them and no pack over it has its own, or the game's. Nothing when the
+// map has none. Fails, naming the picture, when one is missing, does not decode or does not fit the
+// map. Layers without `hours` lie over the backgrounds the map is drawn with: `drawn`, or read here
+// when it is null.
 core::Result<std::optional<MapLayerImages>> loadMapLayers(const VirtualFileSystem& vfs,
                                                           const MapDocument& document, MapArt art,
                                                           const MapImages* drawn = nullptr,
