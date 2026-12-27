@@ -8,6 +8,7 @@
 
 #include <map/MapLayerChecks.hpp>
 #include <map/MapLayerGround.hpp>
+#include <map/MapLayerHalving.hpp>
 
 #include <algorithm>
 #include <cstddef>
@@ -60,14 +61,6 @@ std::set<std::string> picturesOf(const MapLayers& layers) {
   names.insert(layers.current);
   names.erase("");
   return names;
-}
-
-// The cover's red is a depth, the shore's channels are distances and the flows' a mask and a light:
-// numbers, not colours.
-bool holdsNumbers(const MapLayers& layers, std::string_view name) {
-  return (layers.cover && layers.cover->picture == name) ||
-         (layers.water && layers.water->shore == name) ||
-         (layers.flows && layers.flows->mask == name) || layers.current == name;
 }
 
 // Multiplies the colours of a picture by their alpha.
@@ -165,12 +158,17 @@ glm::vec2 MapLayerImages::sizeOf(const MapPlane& plane) const {
   if (!plane.scale && sameShape(picture, mapSize)) {
     return mapSize;
   }
-  return glm::vec2{picture.width, picture.height} / plane.scale.value_or(static_cast<float>(scale));
+  return madeSize(plane.picture[DayHour]) / plane.scale.value_or(static_cast<float>(scale));
 }
 
 const Image* MapLayerImages::find(std::string_view name) const {
   const auto found = std::ranges::find(
       pictures, name, [](const auto& entry) { return std::string_view{entry.first}; });
+  glm::vec2 MapLayerImages::madeSize(std::string_view name) const {
+    const Image& picture = *find(name);
+    return glm::vec2{picture.width, picture.height} * (halved.contains(name) ? 2.0F : 1.0F);
+  }
+
   return found == pictures.end() ? nullptr : &found->second;
 }
 
@@ -195,7 +193,8 @@ std::optional<std::string> mapOfLayers(const AssetId& id) {
 
 core::Result<std::optional<MapLayerImages>> loadMapLayers(const VirtualFileSystem& vfs,
                                                           const MapDocument& document, MapArt art,
-                                                          const MapImages* drawn) {
+                                                          const MapImages* drawn,
+                                                          LayerDetail detail) {
   const std::string_view mapId = mapAssetsOf(document);
   const auto id = mapLayersId(mapId);
   if (!id) {
@@ -245,6 +244,9 @@ core::Result<void> checkMapLayers(const VirtualFileSystem& vfs, const AssetId& i
   auto document = loadMapDocument(vfs, *mapId);
   if (!document) {
     return core::fail(core::formatMessage(messages::LayersOfMap, *mapId, document.error().message));
+  }
+  if (detail == LayerDetail::Half) {
+    halvePictures(images);
   }
   if (auto layers = loadMapLayers(vfs, *document, art); !layers) {
     return core::fail(core::formatMessage(messages::LayersOfMap, *mapId, layers.error().message));

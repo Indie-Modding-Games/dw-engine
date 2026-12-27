@@ -7,15 +7,15 @@
 
 namespace dwe::render {
 
-core::Result<void> MapLayeredTextures::add(const std::string& name, const assets::Image& image) {
+core::Result<void> MapLayeredTextures::add(const assets::MapLayerImages& images,
+                                           const std::string& name) {
+  const assets::Image& image = *images.find(name);
   auto texture =
       renderer_->createTexture({.width = image.width, .height = image.height}, image.pixels);
   if (!texture) {
     return std::unexpected{texture.error()};
   }
-  textures_.emplace(name, LayeredTexture{.id = *texture,
-                                         .size = {static_cast<float>(image.width),
-                                                  static_cast<float>(image.height)}});
+  textures_.emplace(name, LayeredTexture{.id = *texture, .size = images.madeSize(name)});
   return {};
 }
 
@@ -24,7 +24,7 @@ core::Result<void> MapLayeredTextures::load(const assets::MapLayerImages& images
     if (textures_.contains(name)) {
       continue;
     }
-    if (auto added = add(name, image); !added) {
+    if (auto added = add(images, name); !added) {
       return added;
     }
   }
@@ -34,7 +34,7 @@ core::Result<void> MapLayeredTextures::load(const assets::MapLayerImages& images
 bool MapLayeredTextures::loadNext(const assets::MapLayerImages& images) {
   const auto next = std::ranges::find_if(
       images.pictures, [this](const auto& picture) { return !textures_.contains(picture.first); });
-  return next != images.pictures.end() && add(next->first, next->second).has_value();
+  return next != images.pictures.end() && add(images, next->first).has_value();
 }
 
 void MapLayeredTextures::take(MapLayeredTextures& other) {

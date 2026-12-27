@@ -39,6 +39,10 @@ TEST_CASE("a map read ahead is given once, and only for the map and the art it w
   ahead.start(files, "town", MapArt::Classic);
   ahead.drop();
   CHECK_FALSE(ahead.take("town", MapArt::Classic).has_value());
+
+  ahead.allow(false);
+  CHECK_FALSE(ahead.start(files, "town", MapArt::Classic));
+  CHECK_FALSE(ahead.take("town", MapArt::Classic).has_value());
 }
 
 } // namespace dwe::app

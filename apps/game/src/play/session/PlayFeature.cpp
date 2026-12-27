@@ -321,6 +321,7 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
        .writeTrigger = session::fieldTriggerWriter(*game->systems.world.story),
        .explore = false,
        .mapArt = mapArtOf(context),
+       .shortOfMemory = context.userSettings != nullptr && context.userSettings->maps.shortOfMemory,
        .figures = &game->systems.world.figures->store(),
        .upscaleCache = context.upscaleCache});
   if (!scene) {

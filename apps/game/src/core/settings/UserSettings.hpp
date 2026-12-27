@@ -212,6 +212,8 @@ struct MapSettings {
   std::optional<bool> cameraDepth = std::nullopt;
   // Whether their water flows while livingMaps is not chosen (software_mode.hpp); never saved.
   bool flowDefault = true;
+  // Whether the device has little memory for their pictures (DeviceMemory.hpp); never saved.
+  bool shortOfMemory = false;
 };
 
 // The volumes and how the music and the effects play.

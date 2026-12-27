@@ -14,6 +14,7 @@ namespace dwe::render {
 // A layer's picture on the GPU, its colours multiplied by its alpha.
 struct LayeredTexture {
   TextureId id{};
+  // As it was made (MapLayerImages::madeSize).
   glm::vec2 size{0.0F};
 };
 
@@ -37,7 +38,7 @@ public:
   [[nodiscard]] glm::uvec3 ground(const assets::MapLayers& layers) const;
 
 private:
-  core::Result<void> add(const std::string& name, const assets::Image& image);
+  core::Result<void> add(const assets::MapLayerImages& images, const std::string& name);
 
   Renderer* renderer_;
   std::map<std::string, LayeredTexture, std::less<>> textures_;

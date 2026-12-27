@@ -25,3 +25,7 @@ TEST_CASE("freed blocks of a megabyte or more go back to the system, however man
   CHECK(mallinfo2().hblkhd == before);
 }
 #endif
+
+TEST_CASE("the system tells how much memory it has") {
+  CHECK(dwe::platform::systemMebibytes() > 0);
+}

@@ -246,6 +246,7 @@ dwe_add_app_core(game_core
         src/net/CoopPresent.cpp
         src/net/VersusLink.cpp
         src/platform/AutoQuality.cpp
+        src/platform/DeviceMemory.cpp
         src/platform/GameWindow.cpp
         src/platform/GraphicsNotice.cpp
         src/platform/GraphicsStart.cpp

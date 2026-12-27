@@ -72,8 +72,10 @@ core::Result<render::MapSceneData> loadScene(FieldCore& core, const std::string&
   if (!read) {
     core.mapRenderer->living().coming.release();
   }
-  auto scene =
-      read ? std::move(*read) : render::loadMapSceneData(*core.files, mapId, extra, core.shown.art);
+  const auto detail =
+      core.shown.shortOfMemory ? assets::LayerDetail::Half : assets::LayerDetail::Whole;
+  auto scene = read ? std::move(*read)
+                    : render::loadMapSceneData(*core.files, mapId, extra, core.shown.art, detail);
   if (!scene) {
     return core::fail(std::format("map {}: {}", mapId, scene.error().message));
   }

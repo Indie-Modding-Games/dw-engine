@@ -1,5 +1,4 @@
 #include <AssetsContentCheck.hpp>
-#include <AssetsImage.hpp>
 #include <FileSystem.hpp>
 #include <MapDocument.hpp>
 #include <MapImages.hpp>
@@ -19,10 +18,10 @@
 #include <string_view>
 #include <vector>
 
+#include "LayeredMap.hpp"
 #include "map_documents.hpp"
 
 using dwe::assets::AssetId;
-using dwe::assets::Image;
 using dwe::assets::loadMapLayers;
 using dwe::assets::MapArt;
 using dwe::assets::MapImages;
@@ -34,6 +33,7 @@ using dwe::assets::MapWaterKind;
 using dwe::assets::MemoryFileSystem;
 using dwe::assets::parseMapLayers;
 
+using dwe::assets::testing::LayeredMap;
 namespace {
 
 constexpr std::string_view OnlyDay = "hours: {day: {picture: day}}\n";
@@ -69,42 +69,6 @@ std::string failureOf(std::string_view yaml) {
   REQUIRE_FALSE(layers.has_value());
   return layers.error().message;
 }
-
-std::vector<std::byte> picture(std::uint32_t width, std::uint32_t height,
-                               std::byte value = std::byte{200}) {
-  Image image{.width = width, .height = height, .pixels = {}};
-  image.pixels.assign(std::size_t{width} * height * 4, value);
-  return dwe::assets::encodePng(image).value();
-}
-
-// The fixture map is 3 x 2 tiles: 384 x 256 background pixels.
-struct LayeredMap {
-  MemoryFileSystem memory;
-
-  explicit LayeredMap(std::string_view yaml) {
-    memory.addFile("base/pack.yaml", "id: base\nversion: 1.0.0\nlayer: base\n");
-    memory.addFile("base/map/m/data.yaml", dwe::assets::testing::fixtureMap());
-    memory.addFile("base/map/m/layers.yaml", yaml);
-  }
-
-  LayeredMap& with(std::string_view name, std::uint32_t width, std::uint32_t height,
-                   std::byte value = std::byte{200}) {
-    memory.addFile(std::format("base/map/m/layers/{}.png", name), picture(width, height, value));
-    return *this;
-  }
-
-  dwe::assets::VirtualFileSystem mount() {
-    const std::vector<std::filesystem::path> roots{"base"};
-    return dwe::assets::VirtualFileSystem::mount(memory, roots).value();
-  }
-
-  std::string failure() {
-    const auto vfs = mount();
-    const auto layers =
-        dwe::assets::checkMapLayers(vfs, AssetId::parse("map/m/layers").value(), MapArt::Classic);
-    return layers ? "" : layers.error().message;
-  }
-};
 
 std::string manyPieces(int count, std::string_view move) {
   std::string pieces = "pieces:\n";

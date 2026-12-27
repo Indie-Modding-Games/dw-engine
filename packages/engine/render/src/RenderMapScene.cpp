@@ -53,12 +53,13 @@ namespace {
 
 // A map whose layers cannot be read shows its plain background, and so does one whose pictures the
 // player replaced. The renewed backgrounds go with the renewed layers only.
-void loadLayers(const assets::VirtualFileSystem& vfs, MapSceneData& scene, assets::MapArt art) {
+void loadLayers(const assets::VirtualFileSystem& vfs, MapSceneData& scene, assets::MapArt art,
+                assets::LayerDetail detail) {
   const bool renewed = scene.images.replacement && scene.images.replacement->renewed;
   if (scene.images.replacement && !renewed) {
     return;
   }
-  auto layers = assets::loadMapLayers(vfs, scene.document, art, &scene.images);
+  auto layers = assets::loadMapLayers(vfs, scene.document, art, &scene.images, detail);
   if (!layers) {
     core::logWarning("{}", assets::layersNotUsed(scene.document.id, layers.error()));
     return;
@@ -93,7 +94,7 @@ core::Result<MapSceneData> loadMapSceneData(const assets::VirtualFileSystem& vfs
 core::Result<MapSceneData> loadMapSceneData(const assets::VirtualFileSystem& vfs,
                                             std::string_view mapId,
                                             std::span<const assets::MapPatchText> extra,
-                                            assets::MapArt art) {
+                                            assets::MapArt art, assets::LayerDetail detail) {
   auto document = assets::loadMapDocument(vfs, mapId, extra);
   if (!document) {
     return std::unexpected{document.error()};
@@ -109,7 +110,7 @@ core::Result<MapSceneData> loadMapSceneData(const assets::VirtualFileSystem& vfs
                      .shore = {}};
   scene.camera = mapCameraDesc(scene.document);
   scene.renewed = scene.images.replacement && scene.images.replacement->renewed;
-  loadLayers(vfs, scene, art);
+  loadLayers(vfs, scene, art, detail);
   scene.lightGround();
   return scene;
 }

@@ -11,6 +11,7 @@
 #include <thread>
 
 #include "common.hpp"
+#include "platform/DeviceMemory.hpp"
 #include "platform/GraphicsNotice.hpp"
 
 namespace dwe::app {
@@ -31,6 +32,12 @@ GraphicsStart::GraphicsStart(rhi::Device& device, const Options& options, UserSe
              (gpu_.kind == rhi::GpuKind::Integrated || compatiblePath_);
   if (weakGpu_) {
     startWeak(settings);
+  }
+  const DeviceMemory memory = DeviceMemory::current(options.phoneMemory);
+  settings.maps.shortOfMemory = isShort(memory);
+  if (settings.maps.shortOfMemory) {
+    core::logInfo("game: {} MiB of memory: the maps' pictures are halved and none is read ahead",
+                  memory.mebibytes);
   }
   // The launcher's low-performance mode starts the run from the potato preset; --graphics still
   // overrides on top of it, and the player can change each option in the menus as usual.

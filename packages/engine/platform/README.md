@@ -13,7 +13,7 @@ does not see the platform library. Depends on `core` (`base` layer, target `dwe:
 - `PlatformEvents.hpp`: the engine's own event types
 - `PlatformFileCopy.hpp`: `copyToFile`, also from an Android content address
 - `PlatformLocale.hpp`: `systemLanguage`, the language of the system's locale
-- `PlatformMemory.hpp`: has freed blocks given back to the system
+- `PlatformMemory.hpp`: how much memory the system has, and freed blocks given back to it
 - `PlatformProcess.hpp`: runs a program and captures its output
 - `PlatformWindow.hpp`: `Window`, the window the renderer draws into
 
