@@ -93,23 +93,35 @@ dwe_add_module(ui_rmlui
     PRIVATE_LIBS RmlUi::RmlUi sol2::sol2 Freetype::Freetype SheenBidi::SheenBidi ${LUA_LIBRARIES}
     # The image tests write indexed PNGs and KTX2 textures; the glyph tests draw the pack's fonts.
     TEST_LIBS lodepng KTX::ktx Freetype::Freetype
-    # Every screen in every skin and language takes minutes in a debug build: ctest runs them in parallel,
-    # in slices short enough for CI's test parts (packages/tooling/ci/test_timings.json).
-    TEST_SHARDS 36)
+    # ctest runs the cases side by side in slices (packages/tooling/ci/test_timings.json has their times).
+    TEST_SHARDS 6)
 
 target_include_directories(dwe_ui_rmlui SYSTEM PRIVATE ${LUA_INCLUDE_DIR})
 target_compile_definitions(dwe_ui_rmlui PRIVATE SOL_ALL_SAFETIES_ON=1 SOL_NO_EXCEPTIONS=1)
+# What the tests of this module and the screen tests of a UI's own repository (dw-ui-classic) need: the team pack's UI
+# API and fonts, the screens of DWE_UI_PACKS (packages/testing/support/src/TestSupportUiPacks.hpp), the test skin a mod
+# pack adds and the helpers the ui tests share.
+function(dwe_use_screen_fixtures target)
+    target_compile_definitions(${target} PRIVATE
+        DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game"
+        DWE_SKIN_TEST_PACK="${PROJECT_SOURCE_DIR}/packages/testing/mods/ui_skin/test_contrast")
+    target_link_libraries(${target} PRIVATE dwe_test_ui_packs)
+    target_include_directories(${target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../ui/tests "${PROJECT_SOURCE_DIR}")
+endfunction()
+
 if(TARGET dwe_ui_rmlui_tests)
-    # The tests load the team pack's UI API and fonts and the classic UI's real menus (DWE_UI_PACKS); a test program
-    # built here can run on another checkout (packages/testing/support/src/TestSupportUiPacks.hpp).
-    target_compile_definitions(dwe_ui_rmlui_tests
-        PRIVATE DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game")
-    target_link_libraries(dwe_ui_rmlui_tests PRIVATE dwe_test_ui_packs)
-    # And the test skin a mod pack adds, which the skin route uses too.
-    target_compile_definitions(dwe_ui_rmlui_tests
-        PRIVATE DWE_SKIN_TEST_PACK="${PROJECT_SOURCE_DIR}/packages/testing/mods/ui_skin/test_contrast")
+    dwe_use_screen_fixtures(dwe_ui_rmlui_tests)
     # The contract test reads which Lua functions the scripts bind and which handlers the UI calls.
     target_compile_definitions(dwe_ui_rmlui_tests PRIVATE DWE_UI_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/src")
-    # The source-tree and language helpers the ui tests share.
-    target_include_directories(dwe_ui_rmlui_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../ui/tests "${PROJECT_SOURCE_DIR}")
+endif()
+
+set(DWE_SCREEN_TESTS "" CACHE PATH "Folder with the screen tests of a UI's repository, built as dwe_ui_screen_tests")
+if(BUILD_TESTING AND DWE_SCREEN_TESTS)
+    file(GLOB screen_tests CONFIGURE_DEPENDS "${DWE_SCREEN_TESTS}/*.cpp")
+    add_executable(dwe_ui_screen_tests ${screen_tests})
+    target_link_libraries(dwe_ui_screen_tests PRIVATE
+        dwe::ui_rmlui dwe_test_main lodepng KTX::ktx Freetype::Freetype)
+    target_include_directories(dwe_ui_screen_tests PRIVATE src tests)
+    dwe_use_screen_fixtures(dwe_ui_screen_tests)
+    dwe_apply_options(dwe_ui_screen_tests)
 endif()

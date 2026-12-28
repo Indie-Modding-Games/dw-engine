@@ -19,7 +19,7 @@ inline constexpr std::string_view WarpTo = "warp_to";
 inline constexpr std::string_view Teleport = "teleport";
 // Not a command of the original: the number of a map by its id, for teleport's variables.
 inline constexpr std::string_view MapNumber = "map_number";
-// The extended dialect's warp_to (packages/formats: ScriptDialect::Extended), the same order.
+// The extended dialect's warp_to (dwe::formats: ScriptDialect::Extended), the same order.
 inline constexpr std::string_view WarpToWide = "warp_to_wide";
 
 inline constexpr std::array FlowPublished{SetScript, SectionOnExit, WarpTo,

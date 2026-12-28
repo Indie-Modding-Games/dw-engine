@@ -21,13 +21,13 @@ class Split(unittest.TestCase):
     def test_every_entry_lands_in_one_part_longest_first(self):
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)
-            summary = test_shards.plan(LISTING, 3, out, TIMINGS, set(), {"game.chaos"})
+            summary = test_shards.plan(LISTING, 3, out, TIMINGS, {"game.chaos"})
             parts = [(out / f"part-{n}.txt").read_text().splitlines() for n in (1, 2, 3)]
             self.assertEqual(parts[0][0], "ui.1")
             self.assertEqual(parts[1][0], "ui.2")
             self.assertEqual(parts[2][0], "game.1")
             self.assertEqual(sorted(sum(parts, [])), sorted(n["name"] for n in LISTING["tests"] if n["name"] != "game.chaos"))
-            self.assertEqual(test_shards.check(LISTING, out, set(), {"game.chaos"}), [])
+            self.assertEqual(test_shards.check(LISTING, out, {"game.chaos"}), [])
             self.assertEqual(json.loads((out / "plan.json").read_text())[0]["part"], 1)
             self.assertEqual(len(summary), 3)
 
@@ -35,17 +35,12 @@ class Split(unittest.TestCase):
         self.assertEqual(test_shards.estimate(["core", "ui.3", "new one"], TIMINGS)["new one"], 55)
         self.assertEqual(test_shards.estimate(["new one"], {})["new one"], test_shards.DEFAULT_SECONDS)
 
-    def test_a_smoke_suite_keeps_its_first_slice_and_its_check(self):
-        names = test_shards.selected([t["name"] for t in LISTING["tests"]], {"ui"}, set())
-        self.assertEqual([n for n in names if n.startswith("ui")], ["ui.1", "ui.shards"])
-        self.assertIn("game.2", names)
-
     def test_check_finds_a_missing_or_doubled_entry(self):
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)
             (out / "part-1.txt").write_text("ui.1\nui.1\ncore\n")
             problems = test_shards.check({"tests": [{"name": "ui.1"}, {"name": "ui.2"}, {"name": "core"}]}, out,
-                                         set(), set())
+                                         set())
             self.assertEqual(problems, ["ui.1: in 2 parts", "ui.2: in 0 parts"])
 
     def test_timings_come_from_junit_and_the_printed_log(self):

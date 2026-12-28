@@ -534,6 +534,8 @@ jobs:
           echo "DWE_CCACHE_DIR=$RUNNER_TEMP/ccache" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@v4
+        with:
+          submodules: true
 
       - name: Development image
         run: packages/tooling/ci/image.sh dev --push

@@ -114,4 +114,6 @@ if(TARGET dwe_field_scene_tests)
         DWE_SCHEMA_DIR="${PROJECT_SOURCE_DIR}/packages/content/schemas")
     # The systems' made-up tables and test models, as "packages/<...>/tests/<fixture>.hpp".
     target_include_directories(dwe_field_scene_tests PRIVATE "${PROJECT_SOURCE_DIR}")
+    # The check of a document against its schema (schema_check.hpp).
+    target_include_directories(dwe_field_scene_tests PRIVATE "${DWE_EXTRACTOR_DIR}/formats/tests")
 endif()

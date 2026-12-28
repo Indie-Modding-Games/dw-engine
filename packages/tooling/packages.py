@@ -15,10 +15,7 @@ repository's own tests (the scripts').
                                            working tree too, and every package that depends on them
     --part code (affected)                 only the packages whose code changed, not only their tests
     --part compiled (affected)             only the packages to compile again, tests included: not for changed packs
-    --files <list> (affected, ui-tests)    the changed files, one per line, instead of asking git
-    ui-tests [--base <ref>]                full when the change can affect the screens (the UI's data, the
-                                           localized texts and fonts, or the ui package's code and what it builds
-                                           on), else smoke: CI then runs one slice of the ui tests
+    --files <list> (affected)              the changed files, one per line, instead of asking git
     --kinds (select, affected)             each name followed by a tab and its kind: cmake, other or repo
 
 A spec is a name (core), a name with its dependencies (game...), a name with its dependents (...core) or a folder
@@ -47,8 +44,8 @@ MODULE_REFERENCE = re.compile(r"\bdwe::(\w+)")
 COMMENT = re.compile(r"#[^\n]*")
 FOLDER_REFERENCE = re.compile(r"\b((?:packages|apps)/[\w./-]+)")
 # The data packages/content mounts, kept apart from its C++ library: naming it is no dependency on the library.
-CONTENT_DATA = ("packages/content/packs/", "packages/content/schemas/", "packages/content/enhance/",
-                "packages/content/ui_original/", "packages/content/examples/")
+CONTENT_DATA = ("packages/content/packs/", "packages/content/schemas/", "packages/content/ui_original/",
+                "packages/content/examples/")
 # The network schema packages/engine/net and packages/protocol both generate from: naming it is no dependency on the
 # protocol library, and a change to it may affect every package.
 NETPLAY_SCHEMA = "packages/protocol/netplay.yaml"
@@ -61,11 +58,8 @@ PACK_READER = re.compile(r"packages/content/(?:packs|ui_original)\b|\bDWE_GAME_P
 # them (DWE_UI_PACKS, dwe_test_ui_packs), so a UI change affects those packages and not the engine.
 UI_DATA = ("packages/ui_classic",)
 UI_READER = re.compile(r"\bDWE_UI_PACKS\b|\bdwe_test_ui_packs\b")
-# The data a screen shows: the UI's packs, the UI packs, every pack's UI, texts, localization and fonts, the
-# translations.
-SCREEN_DATA = re.compile(r"^(?:packages/ui_classic(?:/|$)|packages/content/(?:ui_original/|packs/(?:ui/|"
-                         r"[^/]+-translation/|[^/]+/(?:ui|text|localization|font)/)))")
-UI_PACKAGE = "ui_rmlui"
+# The disc extractor, a submodule with two packages: git shows its change as one path, the submodule's.
+EXTRACTOR = "packages/extractor"
 # A change here may affect every package: the build, the toolchain, the vendored libraries, the shared tests and the
 # data schemas.
 GLOBAL_INPUTS = ("CMakeLists.txt", "CMakePresets.json", "vcpkg.json", ".devcontainer/", "packages/tooling/cmake/",
@@ -215,6 +209,7 @@ def inputs_of(packages: dict[str, Package], names: set[str]) -> list[str]:
     """The folders of the packages and the inputs every package is built from, as git pathspecs; the packs too when
     one of them reads them."""
     folders = {packages[name].folder for name in names}
+    folders = {EXTRACTOR if folder.startswith(f"{EXTRACTOR}/") else folder for folder in folders}
     data = {path for name in names if packages[name].reads_packs for path in PACK_DATA}
     data |= {path for name in names if packages[name].reads_ui for path in UI_DATA}
     return sorted(folders | {path.rstrip("/") for path in (*GLOBAL_INPUTS, *data)})
@@ -241,6 +236,9 @@ def affected_by(packages: dict[str, Package], changed: list[str], part: str = ""
             if part not in ("code", "compiled"):
                 readers |= {name for name, package in packages.items() if package.reads_ui}
             continue
+        if path == EXTRACTOR:
+            touched |= {name for folder, name in by_folder.items() if folder.startswith(f"{EXTRACTOR}/")}
+            continue
         owner = owner_of(path, by_folder)
         if part == "code" and is_test_source(path, packages[owner] if owner else None):
             continue
@@ -248,14 +246,6 @@ def affected_by(packages: dict[str, Package], changed: list[str], part: str = ""
             return set(packages)
         touched.add(owner or REPO)
     return dependents(packages, touched) | readers
-
-
-def ui_tests(packages: dict[str, Package], changed: list[str]) -> str:
-    """full when the change can affect what the screens show, else smoke."""
-    if any(SCREEN_DATA.match(path) for path in changed):
-        return "full"
-    code = [path for path in changed if not path.startswith((*PACK_DATA, *UI_DATA))]
-    return "full" if UI_PACKAGE in affected_by(packages, code) else "smoke"
 
 
 def changed_files(root: Path, base: str) -> list[str]:
@@ -290,10 +280,7 @@ def main(argv: list[str]) -> int:
     affected_parser = commands.add_parser("affected")
     affected_parser.add_argument("--base", default="origin/main")
     affected_parser.add_argument("--part", choices=PARTS, default="")
-    ui_parser = commands.add_parser("ui-tests")
-    ui_parser.add_argument("--base", default="origin/main")
-    for subparser in (affected_parser, ui_parser):
-        subparser.add_argument("--files", type=Path)
+    affected_parser.add_argument("--files", type=Path)
     for subparser in (select_parser, affected_parser):
         subparser.add_argument("--kinds", action="store_true")
     args = parser.parse_args(argv)
@@ -306,9 +293,6 @@ def main(argv: list[str]) -> int:
         return 0
     if args.command == "inputs":
         print("\n".join(inputs_of(packages, select(packages, args.specs))))
-        return 0
-    if args.command == "ui-tests":
-        print(ui_tests(packages, changed_of(args)))
         return 0
     if args.command == "select":
         names = select(packages, args.specs)

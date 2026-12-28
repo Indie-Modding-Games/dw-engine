@@ -35,3 +35,7 @@ graph LR
 ```
 
 Build and test only this package: `packages/tooling/dev.sh test --filter ui_rmlui`.
+
+The tests here cover the backend, with the classic UI's documents as samples. The tests of the screens themselves live
+in each UI's repository ([dw-ui-classic](https://github.com/Indie-Modding-Games/dw-ui-classic), `tests/`), built against
+this module with `-DDWE_SCREEN_TESTS=<folder>` as `dwe_ui_screen_tests`.

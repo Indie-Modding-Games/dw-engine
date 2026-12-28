@@ -19,10 +19,10 @@ set(DWE_SDL_LIBRARY "^SDL3::")
 set(DWE_RULES_DOC "https://docs.project-folder.com/architecture/modules")
 # The folders hold the layers too: packages/engine the engine's (core to services), packages/game the game's,
 # packages/features the features', the rest of packages/ the libraries above them, and apps/ the programs. A package
-# never depends on something under apps/. Each folder group, by the first prefix that matches.
+# never depends on something under apps/ or on dwx. Each folder group, by the first prefix that matches.
 set(DWE_ENGINE_LAYERS core base systems services)
-set(DWE_FOLDER_GROUPS "packages/engine/=engine" "packages/game/=game" "packages/features/=feature" "packages/=package"
-    "apps/=app")
+set(DWE_FOLDER_GROUPS "packages/engine/=engine" "packages/game/=game" "packages/features/=feature"
+    "packages/extractor/dwx/=app" "packages/=package" "apps/=app")
 set(DWE_GROUP_LAYER_game game)
 set(DWE_GROUP_LAYER_feature features)
 # A feature's package shares its folder name with its game module, so its name takes this suffix (packages/tooling/packages.py).

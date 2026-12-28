@@ -28,11 +28,13 @@ ARCHIVE_NAME = "base.pak"
 BUILD_FILE = "CMakeLists.txt"
 BUILD_OUTPUT_DIR = "build"
 HASH_CHUNK_BYTES = 1 << 20
-# Inputs of every cook besides the modules of the tool: the build, the toolchain, the cook procedure itself and the
-# recipes built into the tool (apps/dwx/CMakeLists.txt).
+# The tool's own repository, a submodule: the commit it is pinned to stands for its files.
+EXTRACTOR = "packages/extractor"
+# Inputs of every cook besides the engine's modules: the extractor, the build, the toolchain and the cook procedure
+# itself.
 FIXED_TOOL_INPUTS = (
     ".devcontainer",
-    "packages/content/enhance",
+    EXTRACTOR,
     "packages/tooling/cmake",
     "packages/tooling/triplets",
     BUILD_FILE,
@@ -83,7 +85,7 @@ def tool_input_dirs(ninja_inputs: Iterable[str], repo_root: str, build_dir: str,
         if not path.is_relative_to(root):
             continue
         relative = path.relative_to(root).as_posix()
-        if relative.split("/", 1)[0] == BUILD_OUTPUT_DIR:
+        if relative.split("/", 1)[0] == BUILD_OUTPUT_DIR or relative.startswith(f"{EXTRACTOR}/"):
             continue
         module = module_dir_of(relative, build_files)
         if module is not None:

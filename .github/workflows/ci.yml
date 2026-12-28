@@ -20,7 +20,7 @@ name: CI
 # nothing to check are skipped, which counts as passed. The linux and windows jobs build and test
 # only the packages the change reaches (packages/tooling/packages.py affected); all of them when a global
 # input, this workflow or its scripts changed, with the full-ci label and when run by hand or at night.
-# A change that cannot change what a screen shows runs one slice of the ui tests (packages.py ui-tests).
+# Every screen in every skin, size and language is tested in the UI's own repository (dw-ui-classic).
 #
 # No compiler cache: with the precompiled headers (DWE_PCH) ccache caches nothing, so every build
 # is a clean one, which the unity batches make about four times cheaper. The dependencies come
@@ -74,7 +74,6 @@ jobs:
       filters: ${{ steps.changes.outputs.filters }}
       code-filters: ${{ steps.changes.outputs.code-filters }}
       build-code: ${{ steps.changes.outputs.build-code }}
-      ui-tests: ${{ steps.changes.outputs.ui-tests }}
       windows-filters: ${{ steps.changes.outputs.windows-filters }}
       windows-code-filters: ${{ steps.changes.outputs.windows-code-filters }}
       windows-build-code: ${{ steps.changes.outputs.windows-build-code }}
@@ -91,6 +90,10 @@ jobs:
           # The history without the files' contents: enough to list what changed.
           fetch-depth: 0
           filter: blob:none
+
+      # packages.py reads the build files of the extractor's packages.
+      - name: The extractor
+        run: git submodule update --init --depth 1 packages/extractor
 
       - name: List what changed
         id: changes
@@ -203,10 +206,6 @@ jobs:
           windows_code_filters="$code_filters"
           windows_build_code="$build_code"
           select_packages tests tests
-          ui_tests=full
-          if [[ -n "$base" && "$FULL_LABEL" != true ]] && ! grep -qE "$full_paths" "$RUNNER_TEMP/tests.txt"; then
-            ui_tests="$(python3 packages/tooling/packages.py ui-tests --files "$RUNNER_TEMP/tests.txt")"
-          fi
           # The package jobs' matrix, in the merge queue only (packages/tooling/ci/packages.py has
           # each computer's runner): Linux and Windows when the merge makes a release; empty: none.
           # Never macOS, whose runners GitHub can be short of: a release adds the Apple silicon
@@ -241,7 +240,7 @@ jobs:
           [[ "$EVENT" == merge_group && "$release" == true ]] && windows=false
           echo "code=$code release-tools=$release_tools" \
             "release-scripts=$release_scripts release=$release base=$base"
-          echo "draft=$DRAFT extras=$extras perf=$perf ui-tests=$ui_tests pr=${pr:-none}"
+          echo "draft=$DRAFT extras=$extras perf=$perf pr=${pr:-none}"
           echo "tree=$tree proven=$proven windows=$windows"
           echo "package matrix: ${package_matrix:-none}"
           echo "packages: ${filters:-all}"
@@ -257,7 +256,6 @@ jobs:
             echo "filters=$filters"
             echo "code-filters=$code_filters"
             echo "build-code=$build_code"
-            echo "ui-tests=$ui_tests"
             echo "perf=$perf"
             echo "draft=$DRAFT"
             echo "extras=$extras"
@@ -288,13 +286,12 @@ jobs:
     env:
       PRESET: ci
       # The machines the tests are split over (the linux-test job's matrix).
-      TEST_PARTS: 6
+      TEST_PARTS: 3
       GH_TOKEN: ${{ github.token }}
       BASE: ${{ needs.changes.outputs.base }}
       FILTERS: ${{ needs.changes.outputs.filters }}
       CODE_FILTERS: ${{ needs.changes.outputs.code-filters }}
       BUILD_CODE: ${{ needs.changes.outputs.build-code }}
-      UI_TESTS: ${{ needs.changes.outputs.ui-tests }}
       DWE_CCACHE_SIZE: 4G
       # Unity batches (DWE_UNITY, packages/tooling/cmake/DweBuildSpeed.cmake) for pull requests and the
       # merge queue: the precompiled headers keep ccache from caching anything, so every build is
@@ -397,12 +394,10 @@ jobs:
           mkdir -p build/ci-tests
           packages/tooling/dev.sh shell -c "ctest --preset $PRESET ${select[*]@Q} --show-only=json-v1" \
             > build/ci-tests/listing.json
-          smoke=()
-          [[ "$UI_TESTS" == smoke ]] && smoke=(--smoke ui_rmlui)
           python3 -B packages/tooling/ci/test_shards.py plan --listing build/ci-tests/listing.json \
-            --parts "$TEST_PARTS" --out build/ci-tests --exclude game.chaos "${smoke[@]}"
+            --parts "$TEST_PARTS" --out build/ci-tests --exclude game.chaos
           python3 -B packages/tooling/ci/test_shards.py check --listing build/ci-tests/listing.json \
-            --dir build/ci-tests --exclude game.chaos "${smoke[@]}"
+            --dir build/ci-tests --exclude game.chaos
           chaos="$(python3 -c 'import json, sys; print(str(any(t["name"] == "game.chaos" for t in json.load(open(sys.argv[1]))["tests"])).lower())' build/ci-tests/listing.json)"
           echo "chaos=$chaos" >> "$GITHUB_OUTPUT"
 
@@ -434,7 +429,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6]
+        part: [1, 2, 3]
     permissions:
       contents: read
       packages: read

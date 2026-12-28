@@ -21,7 +21,7 @@ inline constexpr std::string_view SpawnNpc = "spawn_npc";
 inline constexpr std::string_view UnloadEntity = "unload_entity";
 inline constexpr std::string_view SetAutotalk = "set_autotalk";
 inline constexpr std::string_view UnloadSpeciesModel = "unload_species_model";
-// The extended dialect's twins (packages/formats: ScriptDialect::Extended), the same orders.
+// The extended dialect's twins (dwe::formats: ScriptDialect::Extended), the same orders.
 inline constexpr std::string_view LoadSpeciesModelWide = "load_species_model_wide";
 inline constexpr std::string_view SpawnNpcWide = "spawn_npc_wide";
 inline constexpr std::string_view UnloadSpeciesModelWide = "unload_species_model_wide";

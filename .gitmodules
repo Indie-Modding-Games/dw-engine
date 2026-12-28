@@ -1,3 +1,7 @@
+[submodule "extractor"]
+	path = packages/extractor
+	url = https://github.com/Indie-Modding-Games/dw-extractor.git
+	branch = main
 [submodule "ui_classic"]
 	path = packages/ui_classic
 	url = https://github.com/Indie-Modding-Games/dw-ui-classic.git

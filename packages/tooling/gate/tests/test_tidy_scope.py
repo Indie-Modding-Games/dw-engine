@@ -72,7 +72,7 @@ class FullTriggerTests(unittest.TestCase):
                 self.assertIsNotNone(tidy_scope.full_tidy_trigger([path]))
 
     def test_a_configure_template_needs_a_full_tidy(self):
-        reason = tidy_scope.full_tidy_trigger(["apps/dwx/src/bundled_recipes.hpp.in"])
+        reason = tidy_scope.full_tidy_trigger(["apps/game/src/version.hpp.in"])
         self.assertIsNotNone(reason)
         self.assertIn("configure template", reason)
 
