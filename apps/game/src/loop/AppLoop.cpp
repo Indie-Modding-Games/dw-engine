@@ -1,15 +1,42 @@
 #include "loop/AppLoop.hpp"
 
 #include <CoreLog.hpp>
+#include <PlatformMemory.hpp>
+
+#include <format>
+#include <string>
+#include <string_view>
 
 #include "loop/FrameStages.hpp"
 #include "loop/TickStages.hpp"
 #include "platform/GraphicsNotice.hpp"
+#include "play/session/PlaySession.hpp"
 #include "remote/ControlLink.hpp"
 #include "run/AppCore.hpp"
 #include "run/AppGame.hpp"
 
 namespace dwe::app {
+
+namespace {
+
+// Where the game is and how it runs, for the black box.
+std::string whereabouts(AppCore& core, const AppGame& game) {
+  constexpr std::uint64_t Mebibyte = std::uint64_t{1} << 20;
+  std::string_view mode = "title";
+  std::string map = "-";
+  if (const PlaySession* play = game.flow.playing()) {
+    mode = play->battleSpeedMoment().fighting ? "battle" : "field";
+    map = play->scene().field().terrain().mapId();
+  }
+  if (core.movies->playing()) {
+    mode = "movie";
+  }
+  return std::format("map={} mode={} fps={:.0f} ram={} vram={}", map, mode,
+                     game.clock.fps().framesPerSecond, platform::processMebibytes(),
+                     rhi::allocatedBytes(core.shell.device()) / Mebibyte);
+}
+
+} // namespace
 
 AppLoop::AppLoop(AppCore& core, AppGame& game) : core_{core}, game_{game} {
   control_ = std::make_unique<ControlLink>(ControlActions::Deps{.shell = core.shell,
@@ -97,6 +124,9 @@ void AppLoop::present() {
   const bool drawn = output_->presenter.present(game_.title->loading());
   phases_.mark(FramePhases::Render, platform.nowSeconds());
   output_->pacer.afterDraw(drawn, core_.movies->playing());
+  if (output_->blackBox && output_->blackBox->due(platform.nowSeconds())) {
+    output_->blackBox->note(whereabouts(core_, game_));
+  }
 }
 
 } // namespace dwe::app

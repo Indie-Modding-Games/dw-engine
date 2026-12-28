@@ -1,5 +1,8 @@
 #pragma once
 
+#include <memory>
+
+#include "loop/BlackBox.hpp"
 #include "loop/CommandDispatch.hpp"
 #include "loop/EventPump.hpp"
 #include "loop/FramePacer.hpp"
@@ -40,6 +43,8 @@ struct FrameOutput {
   UiFrame ui;
   FramePresenter presenter;
   FramePacer pacer;
+  // Null when nobody asked for it.
+  std::unique_ptr<BlackBox> blackBox = BlackBox::asked();
 };
 
 } // namespace dwe::app

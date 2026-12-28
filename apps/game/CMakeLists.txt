@@ -226,6 +226,7 @@ dwe_add_app_core(game_core
         src/flow/TitleController.cpp
         src/flow/TitleFlow.cpp
         src/loop/AppLoop.cpp
+        src/loop/BlackBox.cpp
         src/loop/CommandDispatch.cpp
         src/loop/EventPump.cpp
         src/loop/FramePacer.cpp

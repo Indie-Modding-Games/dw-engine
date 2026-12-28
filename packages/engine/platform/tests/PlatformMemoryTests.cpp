@@ -43,3 +43,10 @@ TEST_CASE("freed blocks of a megabyte or more go back to the system, however man
 TEST_CASE("the system tells how much memory it has") {
   CHECK(dwe::platform::systemMebibytes() > 0);
 }
+
+#ifndef __APPLE__
+TEST_CASE("the process tells how much memory it holds") {
+  CHECK(dwe::platform::processMebibytes() > 0);
+  CHECK(dwe::platform::processMebibytes() < dwe::platform::systemMebibytes());
+}
+#endif
