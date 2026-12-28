@@ -13,7 +13,8 @@
 extern "C" {
 #endif
 
-/* ---- what the backend gives the host ---------------------------------------------------------- */
+/* ---- what the backend gives the host ----------------------------------------------------------
+ */
 enum {
   DWE_UI_PROVIDES_INSPECT = 1 << 0,
   DWE_UI_PROVIDES_ADDONS = 1 << 1,
@@ -24,13 +25,13 @@ enum {
 typedef struct dwe_ui_backend_info {
   uint32_t size;
   uint32_t abi;
-  const char* name;                /* "rmlui", "orion", "recording" */
+  const char* name; /* "rmlui", "orion", "recording" */
   const char* version;
-  dwe_ui_api_range ui_api;         /* the contract versions the backend implements */
-  uint32_t contract_hash;          /* 0 any, else the host's contract hash */
-  dwe_ui_caps requires_caps;       /* the host must have all of them */
-  dwe_ui_caps uses_caps;           /* used when present */
-  uint64_t provides;               /* DWE_UI_PROVIDES_* */
+  dwe_ui_api_range ui_api;   /* the contract versions the backend implements */
+  uint32_t contract_hash;    /* 0 any, else the host's contract hash */
+  dwe_ui_caps requires_caps; /* the host must have all of them */
+  dwe_ui_caps uses_caps;     /* used when present */
+  uint64_t provides;         /* DWE_UI_PROVIDES_* */
 } dwe_ui_backend_info;
 
 enum { DWE_UI_CREATE_HOT_RELOAD = 1 << 0, DWE_UI_CREATE_HEADLESS = 1 << 1 };
@@ -38,10 +39,10 @@ typedef struct dwe_ui_create {
   uint32_t size;
   int32_t width, height;
   float scale;
-  uint32_t flags;                  /* DWE_UI_CREATE_* */
-  const char* pack_folder;         /* "ui" or "ui/addons/<id>": the UI's manifest */
+  uint32_t flags;          /* DWE_UI_CREATE_* */
+  const char* pack_folder; /* "ui" or "ui/addons/<id>": the UI's manifest */
   uint32_t pack_folder_len;
-  uint64_t limits[8];              /* script budgets: memory, instructions per call, deadline ms */
+  uint64_t limits[8]; /* script budgets: memory, instructions per call, deadline ms */
 } dwe_ui_create;
 
 /* Pushed whenever one of them changes. */
@@ -61,9 +62,9 @@ struct dwe_ui_dev_api;
 
 /* The backend's calls in groups, as the facets of ui::Backend. Every frame, in this order: events,
  * tick per logic tick, update, draw_list. settings_changed comes when the game changed settings: as
- * soon as it does (dwe, so documents see each change in order) or once before update. A name several
- * screens have changes under its first screen's entry; the host answers for any of them. An event's
- * fields are those of its result in the contract: a field's key.entry is its place in
+ * soon as it does (dwe, so documents see each change in order) or once before update. A name
+ * several screens have changes under its first screen's entry; the host answers for any of them. An
+ * event's fields are those of its result in the contract: a field's key.entry is its place in
  * result_fields, from 1. */
 typedef struct dwe_ui_frame_api {
   uint32_t size;
@@ -109,14 +110,15 @@ typedef struct dwe_ui_look_api {
 typedef struct dwe_ui_hud_api {
   uint32_t size;
   /* The field's grid and the TEXTKEY of its map's name (id_text), 0 for none. */
-  void (*minimap)(dwe_ui_backend* backend, const dwe_ui_minimap_grid* grid,
-                  uint32_t map_name_key);
+  void (*minimap)(dwe_ui_backend* backend, const dwe_ui_minimap_grid* grid, uint32_t map_name_key);
   void (*markers)(dwe_ui_backend* backend, const dwe_ui_marker* player,
                   const dwe_ui_marker* partner, const dwe_ui_marker* enemies, uint32_t n_enemies,
                   const dwe_ui_marker* items, uint32_t n_items);
   uint32_t (*set_image)(dwe_ui_backend* backend, const char* name, uint32_t len,
                         const dwe_ui_image* image);
   void (*set_split)(dwe_ui_backend* backend, int enabled, uint32_t home_screen, int touch_fan);
+  /* ABI 1.8 */
+  void (*minimap_marks)(dwe_ui_backend* backend, const dwe_ui_minimap_mark* marks, uint32_t count);
 } dwe_ui_hud_api;
 
 /* Community UIs (PROVIDES_ADDONS). */

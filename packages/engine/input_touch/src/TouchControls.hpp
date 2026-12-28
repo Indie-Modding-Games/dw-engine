@@ -35,6 +35,9 @@ public:
 
   void handle(const FingerEvent& finger, std::vector<platform::Event>& out);
   void releaseAll(std::vector<platform::Event>& out);
+  // The platform makes a mouse of the first finger: its events go while a finger holds a control,
+  // and those of a finger on a screen button come in. Once a frame, after the frame's fingers.
+  void claimPointer(std::vector<platform::Event>& events);
   [[nodiscard]] bool holdsFinger() const { return presses_.holdsFinger() || stick_.held(); }
   [[nodiscard]] std::vector<std::string> takeCommands() { return presses_.takeCommands(); }
   [[nodiscard]] bool fanOpen() const { return presses_.fan().open(); }

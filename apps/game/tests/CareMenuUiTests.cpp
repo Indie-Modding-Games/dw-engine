@@ -1,3 +1,6 @@
+#include <InputKeys.hpp>
+#include <InputState.hpp>
+#include <PlatformEvents.hpp>
 #include <Ui.hpp>
 
 #include <doctest/doctest.h>
@@ -46,6 +49,32 @@ struct CareUi : test::GamePackUi {
     ui->setSetting("partner_menu.start_page", std::string{"items"});
   }
 
+  void confirm() const {
+    input::InputState input{input::defaultActionMap()};
+    input.handle(platform::GamepadConnected{
+        .id = 1, .family = platform::GamepadFamily::Xbox, .name = "pad"});
+    ui->tick(input, 1.0 / 60.0);
+    input.endTick();
+    for (const bool down : {true, false}) {
+      input.handle(platform::GamepadButtonChanged{
+          .id = 1, .button = platform::GamepadButton::South, .down = down});
+      ui->tick(input, 1.0 / 60.0);
+      input.endTick();
+      ui->update();
+    }
+  }
+
+  void click(std::string_view element) const {
+    const auto point = ui->elementCenter(CareMenu, element);
+    REQUIRE(point.has_value());
+    static_cast<void>(ui->handleEvent(platform::MouseMoved{.x = point->x, .y = point->y}));
+    for (const bool down : {true, false}) {
+      static_cast<void>(ui->handleEvent(
+          platform::MouseButtonChanged{.button = platform::MouseButton::Left, .down = down}));
+    }
+    ui->update();
+  }
+
   [[nodiscard]] bool shown(std::string_view document, std::string_view element) const {
     return ui->elementShown(document, element);
   }
@@ -74,6 +103,52 @@ TEST_CASE("the care menu draws the game's rows, the most urgent first, or says n
   care.ui->update();
   CHECK_FALSE(care.shown(CareMenu, "row-0"));
   CHECK(care.shown(CareMenu, "empty"));
+}
+
+TEST_CASE("confirm on a scold closes the care menu and plays the field's scold") {
+  CareUi care;
+  care.ui->setSetting("hud.care.count", 1.0);
+  care.row(0, "scold", "", false);
+  care.ui->show(CareMenu, true);
+  care.ui->update();
+  (void)care.ui->takeCommands();
+  care.confirm();
+  CHECK_FALSE(care.ui->isVisible(CareMenu));
+  const auto commands = care.ui->takeCommands();
+  REQUIRE(commands.size() == 1);
+  CHECK(commands.front().name == "scold");
+}
+
+TEST_CASE("the toilet's row spends the portable toilet the bag has, and shows the bag's answer") {
+  CareUi care;
+  care.ui->setSetting("hud.care.count", 1.0);
+  care.row(0, "toilet", "", true);
+  care.ui->setSetting("hud.care.0.slot", -1.0);
+  care.ui->setSetting("bag.result", std::string{});
+  care.ui->show(CareMenu, true);
+  care.ui->update();
+  CHECK(care.ui->elementHasClass(CareMenu, "row-0", "idle"));
+  CHECK_FALSE(care.shown(CareMenu, "answer"));
+  care.click("row-0");
+  CHECK(care.ui->takeCommands().empty());
+
+  care.ui->setSetting("hud.care.0.slot", 3.0);
+  care.ui->setSetting("hud.care.0.item", std::string{"Potty"});
+  care.ui->setSetting("hud.care.0.item_count", 2.0);
+  care.ui->setSetting("hud.revision", 2.0);
+  care.ui->update();
+  CHECK_FALSE(care.ui->elementHasClass(CareMenu, "row-0", "idle"));
+  CHECK(care.ui->elementText(CareMenu, "row-0-help") == "Uses one now: Potty (you carry 2).");
+  care.click("row-0");
+  const auto sent = care.ui->takeCommands();
+  REQUIRE(sent.size() == 1);
+  CHECK(sent.front().name == BagUseCommand);
+  CHECK(sent.front().value == ui::UiValue{3.0});
+
+  care.ui->setSetting("bag.result_item", std::string{"Potty"});
+  care.ui->setSetting("bag.result", std::string{"partner_menu.bag_result.refused"});
+  care.ui->update();
+  CHECK(care.ui->elementText(CareMenu, "answer") == "Your partner won't take Potty.");
 }
 
 TEST_CASE("the battle's bag lists only what the battle can use, unless the option is off") {

@@ -74,7 +74,7 @@ TEST_CASE("the options page offers the UI addons only when there is one to pick"
   openOnOptions(screen);
   showTab(screen, "interface");
   CHECK(screen.ui->elementText(Menu, "ui-addon-label") == "Interfaz");
-  CHECK(screen.ui->elementText(Menu, "ui-addon-value") == "La del juego");
+  CHECK(screen.ui->elementText(Menu, "ui-addon-value") == "Clásica");
   std::ignore = screen.ui->takeCommands();
   adjust(screen, "ui-addon", 1);
   CHECK(sent(screen.ui->takeCommands(), "ui_addon", UiValue{std::string{"minimal"}}));
@@ -87,7 +87,7 @@ TEST_CASE("the options page offers the UI addons only when there is one to pick"
   screen.ui->setSetting("ui_addons", std::string{"default"});
   showTab(screen, "game");
   showTab(screen, "interface");
-  CHECK(screen.ui->elementText(Menu, "ui-addon-value") == "La del juego (modo seguro)");
+  CHECK(screen.ui->elementText(Menu, "ui-addon-value") == "Clásica (modo seguro)");
   adjust(screen, "ui-addon", 1);
   CHECK_FALSE(sentAny(screen.ui->takeCommands(), "ui_addon"));
 }
@@ -172,7 +172,7 @@ TEST_CASE("the options page turns the need meters and the danger alert on and of
 TEST_CASE(
     "the need meters' and the danger alert's descriptions fit their panel in every language") {
   for (const std::string_view language : testlang::ShippedLanguages) {
-    for (const std::string_view skin : {"original", "pixel"}) {
+    for (const std::string_view skin : {"original", "ribbon", "pixel"}) {
       CAPTURE(language);
       CAPTURE(skin);
       Screen screen{"pause_menu", language};
@@ -202,9 +202,9 @@ TEST_CASE("the rows named after the minimap's options are not the HUD's minimap 
   REQUIRE(screen.ui->loadDocument("hud", *hud));
   screen.ui->show("hud");
   screen.ui->setMinimap(fixture::walkableGrid(4, 2), "Playa");
-  const MinimapMarker player{.x = 1000.0F, .z = 100.0F, .facingX = 0.0F, .facingZ = -1.0F};
+  const MinimapMarker player{.x = 200.0F, .z = 100.0F, .facingX = 0.0F, .facingZ = -1.0F};
   const std::array<MinimapMarker, 1> marks{
-      MinimapMarker{.x = 600.0F, .z = 100.0F, .facingX = 0.0F, .facingZ = -1.0F}};
+      MinimapMarker{.x = 100.0F, .z = 100.0F, .facingX = 0.0F, .facingZ = -1.0F}};
   for (const auto& [tab, row] :
        {std::pair{"game", "minimap-items"}, std::pair{"interface", "minimap-enemies"}}) {
     CAPTURE(row);
@@ -267,7 +267,7 @@ TEST_CASE("the options page steps the music's and the effects' volumes from 0 to
 }
 
 TEST_CASE("every skin has the nature volume beside the other two, at seven until chosen") {
-  for (const std::string_view skin : {"original", "modern", "pixel", "devvago"}) {
+  for (const std::string_view skin : {"original", "ribbon", "modern", "pixel", "devvago"}) {
     CAPTURE(skin);
     Screen screen{"pause_menu", "es"};
     screen.skin(skin);

@@ -162,6 +162,17 @@ TEST_CASE("the battle view's menu is the battle's, with the original's command n
   CHECK_FALSE(view.finisher.ready);
 }
 
+TEST_CASE("a fight the partner has to win alone shows no commands and no bag (#602)") {
+  const auto species = fixtureSpecies();
+  const NameKeys names{&species, nullptr, &testCatalog()};
+  auto setup = duel(evenStats(900, 100), evenStats(700, 80));
+  setup.tamerless = true;
+  const Battle battle = startBattle(std::move(setup), 3);
+  const auto view = dwe::screens::battleViewOf(battle, names);
+  CHECK(view.menu.empty());
+  CHECK_FALSE(view.bagAvailable);
+}
+
 TEST_CASE("a clever partner's menu names its techniques by their moves") {
   const auto species = fixtureSpecies();
   const NameKeys names{&species, nullptr, &testCatalog()};

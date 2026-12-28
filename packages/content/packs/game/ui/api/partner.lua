@@ -100,8 +100,15 @@ function partner.alerts()
   return list
 end
 
+local function slot_of(name)
+  local slot = ui.setting(name)
+  return type(slot) == "number" and slot >= 0 and math.floor(slot) or nil
+end
+
 -- The care menu's rows (care_menu, an improvement), the most urgent first: {rows = {need, filter,
--- urgent}, urgent}; filter is the kind of item that answers the need, empty when none does.
+-- urgent, slot, item, item_count}, urgent}; filter is the kind of item that answers the need, empty
+-- when none does; slot is the bag's slot of the item the row spends at once (commands.BagUse), or
+-- nil.
 function partner.care()
   local care = { rows = {}, urgent = ui.setting("hud.care.urgent") == true }
   for index = 1, whole("hud.care.count") do
@@ -110,6 +117,9 @@ function partner.care()
       need = key(base .. "need"),
       filter = key(base .. "filter"),
       urgent = ui.setting(base .. "urgent") == true,
+      slot = slot_of(base .. "slot"),
+      item = key(base .. "item"),
+      item_count = whole(base .. "item_count"),
     }
   end
   return care

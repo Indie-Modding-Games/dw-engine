@@ -2,6 +2,8 @@
 
 #include <CoreMath.hpp>
 #include <MapDocument.hpp>
+#include <MapLayerPart.hpp>
+#include <MapSwitches.hpp>
 #include <MapTie.hpp>
 
 #include <cstddef>
@@ -25,6 +27,9 @@ struct MapLayerInstance {
   bool screenSpace = false;
   std::size_t frame = 0;
   std::int32_t timer = 0;
+  // What the story broke it into; none while it is whole.
+  std::vector<MapLayerPart> parts{};
+  bool lying = false;
 };
 
 // The sprite instances of a map's depth layers, by index in assets::MapObjects::instances: where
@@ -41,7 +46,7 @@ public:
   // Whether its animation shows a picture now and it is not hidden.
   [[nodiscard]] bool shown(std::size_t instance) const;
   // Whether what is tied to sprites shows.
-  [[nodiscard]] bool shown(const assets::MapTie& tie) const;
+  [[nodiscard]] bool shown(const assets::MapTie& tie, const MapSwitches& switches) const;
   // Leaves an instance out of the drawing while something else is drawn in its place (a sprite
   // character drawn as its model), keeping the hidden flag the scripts set.
   void setStoodIn(std::size_t instance, bool stoodIn);
@@ -57,6 +62,18 @@ public:
   [[nodiscard]] glm::vec2 offset(std::size_t instance) const;
   // How far from where the map places it an instance is drawn.
   [[nodiscard]] glm::vec2 moved(std::size_t instance) const;
+
+  // Breaks an instance up: from now on its first picture is drawn, only these parts of it, each
+  // where it has gone. No parts mends it.
+  void breakUp(std::size_t instance, std::vector<MapLayerPart> parts);
+  // Where a part has gone: background pixels, and radians clockwise about its middle.
+  void movePart(std::size_t instance, std::int32_t number, glm::vec2 offset, float turn);
+  // A part of a broken instance, by its number from 1; nothing past the last.
+  [[nodiscard]] const MapLayerPart* part(std::size_t instance, std::int32_t number) const;
+  // Makes an instance as deep, pixel by pixel, as the floor it is a picture of: it covers who has
+  // fallen under that floor and nobody who stands on it.
+  void setLying(std::size_t instance, bool lying);
+  [[nodiscard]] bool lying(std::size_t instance) const;
 
 protected:
   [[nodiscard]] std::vector<MapLayerInstance>& instances() { return instances_; }

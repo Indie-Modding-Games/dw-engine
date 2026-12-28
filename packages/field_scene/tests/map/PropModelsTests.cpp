@@ -17,9 +17,11 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "map/PropModels.hpp"
+#include "packages/engine/assets/tests/LayeredMap.hpp"
 #include "packages/engine/assets/tests/PalettePng.hpp"
 #include "packages/engine/assets/tests/glb_builder.hpp"
 #include "packages/engine/assets/tests/map_documents.hpp"
@@ -31,10 +33,12 @@ using assets::MapArt;
 
 constexpr std::uint32_t TownWidth = 384;
 constexpr std::uint32_t TownHeight = 256;
+constexpr std::byte GameRed{200};
 
 // The background the game has: one colour by palette.
 std::vector<std::byte> gamePicture() {
-  constexpr std::array<assets::testing::PaletteColor, 2> Colors{{{0, 0, 0}, {200, 0, 0}}};
+  constexpr std::array<assets::testing::PaletteColor, 2> Colors{
+      {{0, 0, 0}, {std::to_integer<unsigned char>(GameRed), 0, 0}}};
   return assets::testing::flatPalettePng(TownWidth, TownHeight, 1, Colors);
 }
 
@@ -75,6 +79,23 @@ void addTwoMaps(assets::MemoryFileSystem& memory) {
   memory.addFile("art/model/box.glb", modelOfHeight(RenewedHeight));
 }
 
+// The town entered with a pack without a style beside the map art pack.
+render::MapSceneData townWithStory(int priority, std::string_view layers, MapArt art) {
+  assets::MemoryFileSystem memory;
+  addTwoMaps(memory);
+  memory.addFile("story/pack.yaml",
+                 std::format("id: story\nversion: 1.0.0\nlayer: mods\npriority: {}\n", priority));
+  memory.addFile("story/map/town/layers.yaml", layers);
+  memory.addFile("story/map/town/layers/day.png",
+                 assets::testing::layerPicture(2 * TownWidth, 2 * TownHeight));
+  const auto files = assets::VirtualFileSystem::mount(
+                         memory, std::vector<std::filesystem::path>{"base", "art", "story"})
+                         .value();
+  auto scene = render::loadMapSceneData(files, "town", {}, art);
+  REQUIRE_MESSAGE(scene.has_value(), (scene ? "" : scene.error().message));
+  return std::move(*scene);
+}
+
 struct Props {
   assets::MemoryFileSystem memory;
   assets::VirtualFileSystem files = [this] {
@@ -112,6 +133,31 @@ TEST_CASE("a prop is the renewed art's only where that art draws the map, whatev
   CHECK(props.height("model/box", "town", MapArt::Retail) == RenewedHeight);
   CHECK(props.height("model/box", "cave", MapArt::Retail) == GameHeight);
   CHECK(props.uploads == 2);
+}
+
+TEST_CASE("a map with layers of a pack over the renewed art is drawn as that art's are") {
+  const auto over = townWithStory(1, "hours: {day: {picture: day}}\n", MapArt::Retail);
+  CHECK(over.renewed);
+  CHECK(over.images.finished);
+  CHECK(over.layers.has_value());
+  CHECK_FALSE(over.images.replacement.has_value());
+  // Under it, the art's background is what is drawn.
+  const auto under = townWithStory(-1, "hours: {day: {picture: day}}\n", MapArt::Retail);
+  CHECK(under.renewed);
+  CHECK_FALSE(under.layers.has_value());
+  CHECK(under.images.replacement.has_value());
+  const auto classic = townWithStory(1, "hours: {day: {picture: day}}\n", MapArt::Classic);
+  CHECK_FALSE(classic.renewed);
+  CHECK(classic.layers.has_value());
+}
+
+TEST_CASE("layers over the renewed art that have no day lie on the game's background") {
+  const auto scene =
+      townWithStory(1, "points: [{kind: dust, box: [0, 0, 9, 9], count: 2}]\n", MapArt::Retail);
+  REQUIRE(scene.layers.has_value());
+  const auto& day = scene.layers->layers.hours[assets::DayHour];
+  REQUIRE(day.has_value());
+  CHECK(scene.layers->find(day->picture)->pixels[0] == GameRed);
 }
 
 TEST_CASE("a prop the renewed art has no model of is the game's, loaded once for both arts") {

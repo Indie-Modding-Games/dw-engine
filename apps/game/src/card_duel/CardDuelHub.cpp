@@ -35,6 +35,7 @@ core::Result<Rules> rulesOf(const ruleset::Ruleset& rules, std::string_view name
 
 void CardDuelHub::publish() {
   deps_.ui.setSetting(CardDuelHubCardsSetting, hasCards(deps_.files));
+  deps_.ui.setSetting(CardDuelHubNewSetting, deps_.screen.guideDue());
 }
 
 void CardDuelHub::onAction(const ui::UiValue& value) {
@@ -49,9 +50,14 @@ void CardDuelHub::act(std::string_view action) {
   }
   if (action == "duel") {
     startDuel();
+  } else if (action == "lesson") {
+    startLesson();
+  } else if (action == "help") {
+    deps_.screen.showGuide(*data_, look());
   } else if (action == "deck") {
     openDecks();
   }
+  publish();
 }
 
 // A UI with no builder shows the starter deck, as it did before there was one.
@@ -60,7 +66,7 @@ void CardDuelHub::openDecks() {
     return;
   }
   if (const duel::DeckDef* deck = data_->deck(rules_->starterDeck)) {
-    deps_.screen.showDeck(*data_, deck->cards, cardDuelLook(deps_.files, *data_));
+    deps_.screen.showDeck(*data_, deck->cards, look());
   }
 }
 
@@ -89,7 +95,32 @@ bool CardDuelHub::load() {
   if (starter != nullptr && deckRules) {
     decks_.emplace(*data_, std::move(*deckRules), starter->cards, deps_.decksFile);
   }
+  if (auto lesson = rulesOf(*rules, duel::CardLessonSectionName, &duel::parseCardLesson)) {
+    lesson_ = std::move(*lesson);
+  } else {
+    core::logWarning("[card_duel] hub: {}", lesson.error().message);
+  }
   return true;
+}
+
+CardDuelLook CardDuelHub::look(const duel::MatchSetup* setup) const {
+  CardDuelLook look = setup != nullptr ? cardDuelLook(deps_.files, *data_, *setup)
+                                       : cardDuelLook(deps_.files, *data_);
+  look.guide = rules_->guide;
+  return look;
+}
+
+void CardDuelHub::startLesson() {
+  if (!lesson_) {
+    return;
+  }
+  const auto started =
+      duel::lessonMatch(*lesson_, *data_).and_then([&](const duel::MatchSetup& setup) {
+        return deps_.screen.startDuel(*data_, setup, look(&setup), &*lesson_);
+      });
+  if (!started) {
+    core::logWarning("[card_duel] hub: lesson: {}", started.error().message);
+  }
 }
 
 // The deck in use against a deck of the training levels, at the middle level's skill.
@@ -119,8 +150,7 @@ void CardDuelHub::startDuel() {
   setup.human = 0;
   setup.skill = duel::skillTier(rules_->training.at(1).skill);
   core::logInfo("[card_duel] hub: quick duel against deck {}", opponent);
-  const CardDuelLook look = cardDuelLook(deps_.files, *data_, setup);
-  if (auto started = deps_.screen.startDuel(*data_, setup, look); !started) {
+  if (auto started = deps_.screen.startDuel(*data_, setup, look(&setup)); !started) {
     core::logWarning("[card_duel] hub: {}", started.error().message);
   }
 }

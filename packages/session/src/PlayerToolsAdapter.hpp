@@ -67,6 +67,8 @@ public:
   // stands for the item (the item then belongs in the bag).
   [[nodiscard]] bool holdsItem(std::string_view item) const;
   bool giveItem(std::string_view item);
+  // The story took the item (remove_item).
+  void removeItem(std::string_view item);
   // Moves every bag item a tool stands for into the tool box; true when one moved.
   bool takeFromBag();
 

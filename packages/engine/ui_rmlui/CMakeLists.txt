@@ -49,6 +49,9 @@ dwe_add_module(ui_rmlui
         src/markers/MarkerLayer.cpp
         src/markers/MarkerState.cpp
         src/markers/MinimapDecorator.cpp
+        src/markers/MinimapPaintings.cpp
+        src/DiscBands.cpp
+        src/DiscMesh.cpp
         src/minimap_disc.cpp
         src/original_box.cpp
         src/rendering/DrawRecorder.cpp
@@ -75,6 +78,7 @@ dwe_add_module(ui_rmlui
         src/scripting/UiLuaApi.cpp
         src/skin_styler.cpp
         src/split_layout/split_layout.cpp
+        src/table/MinimapCalls.cpp
         src/table/RmlUiTable.cpp
         src/table/RmlUiTableCore.cpp
         src/table/RmlUiTableDocuments.cpp

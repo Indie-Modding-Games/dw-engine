@@ -184,10 +184,27 @@ struct BossBuildupStarted {
   std::int64_t character = 0;
 };
 
+// Routine 270: the ledge the player and the partner stand on trembles, breaks and falls with them,
+// or the two reach the canyon's floor below, `seconds` after this. A partner that flies does not
+// fall there: the player lands alone.
+enum class LedgeMoment : std::uint8_t { Tremble = 1, Break = 2, Land = 3, LandAlone = 4 };
+struct LedgeMoves {
+  LedgeMoment moment = LedgeMoment::Tremble;
+  float seconds = 0.0F;
+};
+// How much faster everything of the ledge falls each second, in world units a second: heavy and
+// slow at first; and the two who come down below.
+inline constexpr float LedgePull = 3000.0F;
+inline constexpr float LedgeLandingPull = 5200.0F;
+// How deep the two fall out of sight, and from how high they come down on the floor below: high
+// enough that the map has come up from black before they are in the picture.
+inline constexpr float LedgeDepth = 4000.0F;
+inline constexpr float LedgeLandingHeight = 3200.0F;
+
 using StoryPropRequest =
     std::variant<DirtCartShown, DirtPileShown, BoulderShown, ScreenShakeStarted, SpriteAtCharacter,
                  AngemonPedestalShown, ToyTownGearboxShown, ToyTownBoxesShown, ToyTownBoxSelected,
-                 WhiteFadeStarted, MoodBubbleShown, BossBuildupStarted>;
+                 WhiteFadeStarted, MoodBubbleShown, BossBuildupStarted, LedgeMoves>;
 
 // Trash Mountain's giant poop: map.c: loadMap calls initializeTrainingPoop on map 0xa5 (gomi02) and
 // on no other, whatever the story, which puts ETCNA\TRY at TRAINING_POOP_TRANSLATION, unturned and

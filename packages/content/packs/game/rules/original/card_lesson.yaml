@@ -1,0 +1,30 @@
+# The duel that teaches how to play (packages/game/card_duel: CardLesson.hpp,
+# docs/modules/game/card_duel.md#the-lesson). Cards and decks are numbers of the card pack's, from the player's
+# card-game disc. Nothing is shuffled: both decks are drawn in this order, so that the lines below come true.
+seed: 1
+# 2 plays every decision by the style of the teacher's preset deck, whose seat it takes too.
+skill: 2
+teacher: 36
+player_deck: [27, 29, 26, 206, 31, 30, 204, 10, 206, 22, 33, 204, 27, 30, 206, 9, 29, 31, 204, 26, 7, 27, 206, 33, 30, 22, 204, 29, 31, 10]
+teacher_deck: [137, 132, 135, 136, 132, 137, 135, 114, 136, 132, 137, 135, 136, 114, 132, 137, 135, 136, 132, 137, 135, 136, 132, 137, 135, 136, 114, 114, 111, 111]
+# Said in order, each in its turn of the duel (1: the player's first). `do` is what the player has to do (without it the
+# line is only read) with the card given; `zone` is the part of the table the line speaks of. A step whose turn went by
+# is left out, and after the last one the player goes on alone.
+steps:
+  - {turn: 1, line: goal, zone: gems}
+  - {turn: 1, line: hand, zone: hand}
+  - {turn: 1, line: piles, zone: piles}
+  - {turn: 1, line: place, zone: hand, do: place, card: 27}
+  - {turn: 1, line: numbers, zone: numbers}
+  - {turn: 1, line: charge, zone: hand, do: charge, card: 29}
+  - {turn: 1, line: evolve, zone: hand, do: evolve, card: 26}
+  - {turn: 2, line: evolved, zone: creature}
+  - {turn: 2, line: rival, zone: rival}
+  - {turn: 2, line: attack, zone: attacks, do: attack, attack: 0}
+  - {turn: 2, line: support, zone: hand, do: support, card: 206}
+  - {turn: 3, line: clash, zone: clash}
+  - {turn: 3, line: knockout, zone: gems}
+  - {turn: 3, line: levels, zone: creature}
+  - {turn: 3, line: free}
+# Said once the duel is over.
+ending: done

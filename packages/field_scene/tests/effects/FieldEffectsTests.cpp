@@ -79,6 +79,21 @@ TEST_CASE("field effects: a cloud rises and fades over 14 frames, its size from 
   CHECK(effects.draw(view).empty());
 }
 
+TEST_CASE("field effects: dust has the size and the colour it is given") {
+  FieldEffects effects{Seed};
+  effects.addCloud(0, Ahead);
+  effects.addDust({0, 0, Ahead}, 1.0F, {0.5F, 0.25F, 1.0F});
+  const std::vector<ScenePrim> prims = effects.draw(viewOf());
+  REQUIRE(prims.size() == 2);
+  const auto greenOf = [](const ScenePrim& prim) { return prim.color.g; };
+  const ScenePrim dust = std::ranges::min(prims, {}, greenOf);
+  const ScenePrim plain = std::ranges::max(prims, {}, greenOf);
+  CHECK(dust.color.r == doctest::Approx(plain.color.r * 0.5F));
+  CHECK(dust.color.g == doctest::Approx(plain.color.g * 0.25F));
+  CHECK(dust.sampler == dwe::rhi::SamplerKind::LinearClamp);
+  CHECK(plain.sampler == dwe::rhi::SamplerKind::NearestClamp);
+}
+
 TEST_CASE("field effects: at most 60 clouds and 4 sparks at once") {
   FieldEffects effects{Seed};
   for (int i = 0; i < 70; ++i) {

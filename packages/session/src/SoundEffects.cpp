@@ -11,8 +11,9 @@ namespace dwe::session {
 SoundEffects::SoundEffects(audio::Audio* audio, const assets::VirtualFileSystem* files)
     : audio_(audio), files_(files) {}
 
-std::optional<std::vector<audio::VoiceId>>
-SoundEffects::play(std::int64_t slot, std::int64_t sound, std::span<const std::string> folders) {
+std::optional<std::vector<audio::VoiceId>> SoundEffects::play(std::int64_t slot, std::int64_t sound,
+                                                              std::span<const std::string> folders,
+                                                              float level) {
   if (folders.empty()) {
     core::logDebug("[port:audio] playSound (sound.c:641): slot={} sound={} bank=none", slot, sound);
     if (!firstWarning(slot, sound)) {
@@ -35,7 +36,7 @@ SoundEffects::play(std::int64_t slot, std::int64_t sound, std::span<const std::s
                                                messages::SoundOutOfRange));
     return std::nullopt;
   }
-  auto played = effects->play(*audio_, static_cast<std::uint32_t>(sound));
+  auto played = effects->play(*audio_, static_cast<std::uint32_t>(sound), level);
   if (!played) {
     if (firstWarning(slot, sound)) {
       core::logWarning("{}", core::formatMessage(messages::SoundNotPlayed, *folder, sound,

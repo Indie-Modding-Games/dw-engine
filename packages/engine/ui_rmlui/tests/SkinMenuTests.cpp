@@ -36,7 +36,7 @@ TEST_CASE("the options' skin entry sends the next skin the packs offer and shows
   ui->setSetting("pause_menu.at_title", false);
   REQUIRE(ui->callScript("pause_menu", "show_tab", std::vector<std::string>{"", "interface"}));
   frame(*ui, input);
-  CHECK(ui->elementText("pause_menu", "ui-skin-value") == "Moderno");
+  CHECK(ui->elementText("pause_menu", "ui-skin-value") == "Moderna");
   REQUIRE(ui->focusedElementId("pause_menu") == "ui-skin");
   press(*ui, input, input::keys::Right);
   auto commands = ui->takeCommands();
@@ -56,7 +56,7 @@ TEST_CASE("the options' skin entry sends the next skin the packs offer and shows
   // The mod's texts add to the game pack's: the modern skin keeps its name.
   ui->setSetting(std::string{UiSkinSetting}, std::string{"modern"});
   frame(*ui, input);
-  CHECK(ui->elementText("pause_menu", "ui-skin-value") == "Moderno");
+  CHECK(ui->elementText("pause_menu", "ui-skin-value") == "Moderna");
 }
 
 // The randomizer's presets (ui/new_game_randomizer): the one in force keeps a rule under it in

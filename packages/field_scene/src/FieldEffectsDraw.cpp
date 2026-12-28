@@ -206,20 +206,27 @@ void drawCloud(std::vector<Sorted>& sorted, const FieldEffectView& view, const F
     const auto last = static_cast<float>(table.at(state - 1));
     return now + ((last - now) * std::min(cloud.behind, 1.0F));
   };
-  const glm::vec3 world{static_cast<float>(cloud.x), -look(game::battle::CloudFxY),
+  const glm::vec3 world{static_cast<float>(cloud.x),
+                        -look(game::battle::CloudFxY) * cloud.size -
+                            static_cast<float>(cloud.ground),
                         -static_cast<float>(cloud.z)};
   const float depth = view.frame.depth(world);
   if (depth <= 0.0F || depth >= SpriteFarDepth) {
     return;
   }
-  const float side =
-      FieldCloudSide * look(game::battle::CloudFxScale) / ScaleOne * view.focalLength / depth;
+  const float side = FieldCloudSide * cloud.size * look(game::battle::CloudFxScale) / ScaleOne *
+                     view.focalLength / depth;
   const auto u = static_cast<float>(game::battle::CloudFxU.at(state));
   sorted.push_back(
       {.depth = depth,
-       .prim = upright(view.frame.clip(world), glm::vec2{side / 2.0F}, {u, 0.0F},
-                       glm::vec2{FieldCloudSide}, EffectImageSize, *view.images.clouds,
-                       glm::vec4{glm::vec3{look(game::battle::CloudFxShade) / ShadeOne}, 1.0F})});
+       .prim =
+           upright(view.frame.clip(world), glm::vec2{side / 2.0F}, {u, 0.0F},
+                   glm::vec2{FieldCloudSide}, EffectImageSize, *view.images.clouds,
+                   glm::vec4{cloud.tint * (look(game::battle::CloudFxShade) / ShadeOne), 1.0F})});
+  if (cloud.soft) {
+    sorted.back().prim.sampler = rhi::SamplerKind::LinearClamp;
+    sorted.back().prim.blend = ScenePrimBlend::Screen;
+  }
 }
 
 // renderParticleFX: the flash on the spark's second frame, mirrored into four.

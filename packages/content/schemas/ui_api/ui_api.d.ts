@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0xCBBFFAA6;
+export type ContractHash = 0x0E61F636;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -65,6 +65,12 @@ export interface Settings {
   "hud.care.<n>.filter": string;
   /** Whether the need is urgent: it does harm within the hour, sickness or low HP. */
   "hud.care.<n>.urgent": boolean;
+  /** The bag's slot of the item the row spends at once (a portable toilet), -1 when it spends none. */
+  "hud.care.<n>.slot": number;
+  /** The text key of that item's name, empty for none. */
+  "hud.care.<n>.item": string;
+  /** How many of that item the bag has. */
+  "hud.care.<n>.item_count": number;
   /** Whether any need is urgent, for the HUD's badge. */
   "hud.care.urgent": boolean;
   /** The text key of a need (hunger, sleep, toilet...). */
@@ -119,6 +125,8 @@ export interface Settings {
   "hud.minimap_allowed": boolean;
   /** True while a window covers the minimap. */
   "hud.minimap_covered": boolean;
+  /** The text key of the place the way out beside the player leads to, once they have been there; empty otherwise. */
+  "hud.minimap_exit": string;
   /** Whether a battle is in progress. */
   "battle.active": boolean;
   /** How dark the screen fade is, from 0 to 1. */
@@ -763,7 +771,7 @@ export interface Settings {
   "dialog.revision": number;
   /** The text key of what the dialog says. */
   "dialog.text": string;
-  /** The save file it talks about, or empty. */
+  /** The save file it talks about and, when a game did not start, why, or empty. */
   "dialog.file": string;
   /** Whether it is a question (yes or no); otherwise a notice (accept). */
   "dialog.question": boolean;
@@ -1807,6 +1815,50 @@ export interface Settings {
   "collections.cup.<n>.mode": string;
   /** How many teams its curling has; 0 for none. */
   "collections.cup.<n>.teams": number;
+  /** Goes up each time what is below changes. */
+  "calendar.revision": number;
+  /** Whether the city has its arena; before that, only the known cups held elsewhere are listed. */
+  "calendar.arena_open": boolean;
+  /** The name of the partner's species. */
+  "calendar.partner": string;
+  /** How many days the year has. */
+  "calendar.days": number;
+  /** The cups held on a day of the year, from 1: their numbers in the list below, joined by commas; empty for none. */
+  "calendar.day.<n>.cups": string;
+  /** How many cups the list has, the packs' ones included. */
+  "calendar.cups": number;
+  /** What the player knows of a cup: unknown (nothing else of it is told), closed, open or won. */
+  "calendar.cup.<n>.state": string;
+  /** Its name, a text key or plain text. */
+  "calendar.cup.<n>.name": string;
+  /** The base cup's number, from 0, for its emblem; -1 for a pack's cup or an unknown one. */
+  "calendar.cup.<n>.index": number;
+  /** Its grade. */
+  "calendar.cup.<n>.grade": string;
+  /** A pack's cup's banner image; empty for none. */
+  "calendar.cup.<n>.banner": string;
+  /** Whether the partner's species may enter it, open or not. */
+  "calendar.cup.<n>.admits": boolean;
+  /** How many of its rivals live in the city. */
+  "calendar.cup.<n>.rivals": number;
+  /** How many it asks for before it opens; 0 when it asks for none. */
+  "calendar.cup.<n>.rivals_needed": number;
+  /** How many of the residents it asks for by name live in the city. */
+  "calendar.cup.<n>.recruits": number;
+  /** How many of those it asks for; 0 when it asks for none. */
+  "calendar.cup.<n>.recruits_needed": number;
+  /** Whether it asks for the Grade A cup won. */
+  "calendar.cup.<n>.grade_a_needed": boolean;
+  /** Whether that cup is won. */
+  "calendar.cup.<n>.grade_a_won": boolean;
+  /** The cup the partner is entered in, by its number in the list; -1 for none. */
+  "calendar.signed": number;
+  /** The day of the year of that entry, from 1; 0 for none. */
+  "calendar.signed_day": number;
+  /** The last minute of the day that takes entries for that day's cups; from then on the entered one goes in. The day before takes them at any time. */
+  "calendar.sign_up_until": number;
+  /** The last minute of the day the entered one can go in. */
+  "calendar.enter_until": number;
   /** How many places there are to choose. */
   "exploration_places": number;
   /** The place the story takes now, from 0; -1 for none. */
@@ -2605,6 +2657,28 @@ export interface Settings {
   "tamer_look.part.<slot>": string;
   /** How many looks the slot offers, the base tamer's included. */
   "tamer_look.choices.<slot>": number;
+  /** The page's rows in order, each as group/action (movement/move_up), separated by spaces. */
+  "controls.actions": string;
+  /** The action's keys and mouse buttons (key:space mouse:middle), the one the prompts show first; empty for none. */
+  "controls.keyboard.<action>": string;
+  /** The action's gamepad controls (gamepad:south gamepad:left_stick_up), the one the prompts show first. */
+  "controls.gamepad.<action>": string;
+  /** Whether the player changed the action's controls. */
+  "controls.changed.<action>": boolean;
+  /** Whether any action's controls differ from the game's. */
+  "controls.any_changed": boolean;
+  /** The action waiting for its new control, while the next key or button is taken for it; empty otherwise. */
+  "controls.capture": string;
+  /** The column that waits: keyboard or gamepad. */
+  "controls.capture_side": string;
+  /** The whole seconds left before the wait ends by itself. */
+  "controls.capture_seconds": number;
+  /** The control just pressed that something else has; empty when there is nothing to tell. */
+  "controls.taken": string;
+  /** The actions that have it, separated by spaces; empty for a control the game keeps for itself. */
+  "controls.taken_by": string;
+  /** Whether those actions can take the old control in exchange (controls_swap). */
+  "controls.can_swap": boolean;
   /** Whether a game is open; over the title only the switches show. */
   "dev_menu.game": boolean;
   /** How many entries a list has. */
@@ -2619,12 +2693,82 @@ export interface Settings {
   "dev_menu.<id>.<n>.number": number;
   /** Whether the banner that says the game runs on stand-in assets shows. */
   "dev_assets_banner": boolean;
+  /** What was written to filter the lists by. */
+  "dev_menu.filter": string;
+  /** Whether the keyboard writes the filter now. */
+  "dev_menu.filtering": boolean;
+  /** Counts up when one of the game's values the menu shows changed. */
+  "dev_menu.revision": number;
+  /** Counts up once the game ran the lines sent and every value below is the one they left. */
+  "dev_menu.answer": number;
+  /** The entry's picture; empty for none. */
+  "dev_menu.<id>.<n>.picture": string;
+  /** The part of the picture that is the entry's; empty for all of it. */
+  "dev_menu.<id>.<n>.picture_rect": string;
+  /** The group the page picks by: an item's category (0 to 5) or a species' level. */
+  "dev_menu.<id>.<n>.group": number;
+  /** The day of the year, from 1. */
+  "dev_menu.day": number;
+  /** The year, from 1. */
+  "dev_menu.year": number;
+  /** How many days a year has. */
+  "dev_menu.days_per_year": number;
+  /** The hour of the day. */
+  "dev_menu.hour": number;
+  /** The minute of the hour. */
+  "dev_menu.minute": number;
+  /** How many times faster than normal the clock runs. */
+  "dev_menu.clock_speed": number;
+  /** Whether the date may be moved: not in a game whose clock other players share. */
+  "dev_menu.can_jump": boolean;
+  /** The money the player has. */
+  "dev_menu.money": number;
+  /** The id of the map the player is on. */
+  "dev_menu.map": string;
+  /** The day of the year of the next cup the player may enter; 0 for none. */
+  "dev_menu.next_cup": number;
+  /** The text key of the cup held that day of the year (from 1), one the player may enter before any other; empty for none. */
+  "dev_menu.days.<n>.cup": string;
+  /** Whether the player may enter a cup that day. */
+  "dev_menu.days.<n>.open": boolean;
+  /** The name the player gave the partner; empty for none. */
+  "dev_menu.partner.name": string;
+  /** The id of the partner's species. */
+  "dev_menu.partner.species": string;
+  /** Its level, from 1. */
+  "dev_menu.partner.level": number;
+  /** Its maximum HP. */
+  "dev_menu.partner.hp": number;
+  /** Its maximum MP. */
+  "dev_menu.partner.mp": number;
+  /** Its offense. */
+  "dev_menu.partner.offense": number;
+  /** Its defense. */
+  "dev_menu.partner.defense": number;
+  /** Its speed. */
+  "dev_menu.partner.speed": number;
+  /** Its brains. */
+  "dev_menu.partner.brains": number;
+  /** Its happiness. */
+  "dev_menu.partner.happiness": number;
+  /** Its discipline. */
+  "dev_menu.partner.discipline": number;
+  /** Its tiredness. */
+  "dev_menu.partner.tiredness": number;
+  /** Its weight. */
+  "dev_menu.partner.weight": number;
+  /** Its care mistakes. */
+  "dev_menu.partner.care": number;
+  /** Its lives left. */
+  "dev_menu.partner.lives": number;
   /** The id of the mode the game started in (--mode), whose entry screen this is. */
   "entry.mode": string;
   /** Whether the card pack is installed, so the duels and the deck can open. */
   "card_duel_hub.cards": boolean;
-  /** What shows: closed, the duel or a deck card by card. */
-  "card_duel.view": "closed" | "duel" | "deck";
+  /** Whether the player has not opened a duel, the lesson or How to play yet, so the lesson comes first. */
+  "card_duel_hub.new": boolean;
+  /** What shows: closed, the duel, a deck card by card or How to play. */
+  "card_duel.view": "closed" | "duel" | "deck" | "guide";
   /** The part of the turn the table shows: prepare, evolve, battle or over. */
   "card_duel.stage": "prepare" | "evolve" | "battle" | "over";
   /** The step the rules wait on, finer than the stage. */
@@ -2655,7 +2799,7 @@ export interface Settings {
   "card_duel.can_redraw": number;
   /** Whether the deck's first card can be the support; 1 or 0. */
   "card_duel.can_draw_support": number;
-  /** The entry of the table's menu under the cursor, from 0; -1 while it is closed. */
+  /** The entry of the table's menu under the cursor: 0 resume, 1 the cards, 2 leave, 3 How to play (it stands before leave, and only after guide_ready); -1 while it is closed. */
   "card_duel.menu": number;
   /** The question on the table: leave the duel, end the turn or redraw the hand; empty for none. */
   "card_duel.ask": "leave" | "end" | "redraw";
@@ -2787,6 +2931,28 @@ export interface Settings {
   "card_duel.deck.<n>.picture": string;
   /** A card of the deck shown card by card: the damage of one of its three attacks. */
   "card_duel.deck.<n>.attack.<n>": number;
+  /** 1 while How to play shows, alone or over the duel. The UI turns its pages; cancel, or any action sent, closes it. */
+  "card_duel.guide": number;
+  /** A card How to play draws its pages with (0 a creature, 1 the one it evolves into, 2 a rival's, 3 an option): its id, level, specialty, health, points, evolution cost, and the numbers of its cross and evolution effects. */
+  "card_duel.guide.<n>.<id>": number;
+  /** A card of How to play: creature, option or evolve. */
+  "card_duel.guide.<n>.kind": "creature" | "option" | "evolve";
+  /** A card of How to play: its picture; empty when the pack has none. */
+  "card_duel.guide.<n>.picture": string;
+  /** A card of How to play: the damage of one of its three attacks. */
+  "card_duel.guide.<n>.attack.<n>": number;
+  /** The line the lesson says now (card_duel.lesson.<line> of the texts); empty without one. */
+  "card_duel.lesson.line": string;
+  /** The part of the table the lesson's line speaks of; empty for none. */
+  "card_duel.lesson.zone": "gems" | "hand" | "piles" | "numbers" | "points" | "creature" | "rival" | "attacks" | "clash";
+  /** What the lesson's line asks for: read (confirm goes on) or the one move the duel takes until it is made. */
+  "card_duel.lesson.do": "read" | "place" | "charge" | "evolve" | "attack" | "support";
+  /** The step of the lesson's line, 1 for the first; 0 without a line. */
+  "card_duel.lesson.step": number;
+  /** How many steps the lesson has; 0 in a duel that does not teach. */
+  "card_duel.lesson.steps": number;
+  /** The teacher's portrait; empty when the pack has none. */
+  "card_duel.lesson.portrait": string;
   /** Goes up each time what is below changes. */
   "card_market.revision": number;
   /** What is on screen: closed, buy (the rack), pack (what a pack holds), odds (its odds in full), opening, opened (one pack's cards), haul (several packs' cards), sell, album, card (one card up close) or complete (the whole collection). */
@@ -3463,16 +3629,34 @@ export interface Commands {
   "tamer_look_previous": string;
   /** Keeps the look and closes the page. */
   "tamer_look_done": null;
+  /** Opens the controls page. */
+  "controls_open": null;
+  /** Closes the controls page. */
+  "controls_done": null;
+  /** Waits for the action's new control: keyboard/care takes a key or a mouse button, gamepad/care a pad's. */
+  "controls_capture": string;
+  /** Stops waiting, or leaves the taken control where it was. */
+  "controls_capture_cancel": null;
+  /** Exchanges the control just pressed with the actions that have it. */
+  "controls_swap": null;
+  /** Gives an action the game's own controls back. */
+  "controls_reset": string;
+  /** Gives every action the game's own controls back. */
+  "controls_reset_all": null;
   /** Closes the touch console's settings panel and opens the developer menu over the game. */
   "open_dev_menu": null;
   /** A console line of the menu's own entries; the game runs only those, and only while the menu is open over a game. */
   "dev_menu_run": string;
   /** Closes the developer menu. */
   "dev_menu_close": boolean;
-  /** A button of the hub: duel (a quick duel against the computer), deck (the deck builder, or the starter deck card by card) or quit. */
+  /** What the lists' filter does with the keyboard: open (it writes the filter), erase (its last letter, or stops with none left), close or clear. */
+  "dev_menu_filter": string;
+  /** A button of the hub: duel (a quick duel against the computer), lesson (the duel that teaches how to play), help (How to play), deck (the deck builder, or the starter deck card by card) or quit. */
   "card_duel_hub_action": string;
-  /** What the player asks for: up, down, left, right, confirm, cancel, menu, view, next, charge, redraw, deck, yes, no, card:<slot>, attack:<slot>, entry:<n> or look:<zone>:<side>; the game moves the duel. */
+  /** What the player asks for: up, down, left, right, confirm, cancel, menu, view, next, charge, redraw, deck, yes, no, card:<slot>, attack:<slot>, entry:<n> or look:<zone>:<side>; the game moves the duel. A UI that draws How to play sends guide_ready as a duel shows: the menu then has its entry, and it opens over a first duel. */
   "card_duel_action": string;
+  /** A card moves: the game plays the sound of that name (duel/sounds), quieter than the table's music. An empty name only gets them ready, for a screen of cards that has just opened. */
+  "card_sound": string;
   /** What the player asks for: up, down, left, right, confirm, cancel, menu, view, all, tab_previous, tab_next, tab:<n>, pack:<n>, amount:<n>, set:<n>, card:<n>, bits, points or deck (the chosen card of an opened pack into the deck in use); the game moves the shop. */
   "card_market_action": string;
   /** What the player asks for: up, down, left, right, confirm (the cursor's card in or out, or the row), add, remove, side (cards or deck), filters, complete, rename, menu, new, deck_previous, deck_next, page_previous, page_next, erase (a letter of the name), name:<text> (a ready name) or cancel; clicks: deck:<n>, filter:<n>, card:<n>, stack:<n>, pair:<n>, row:<n>. The game moves the builder. */
@@ -3673,6 +3857,8 @@ export interface Options {
   "translated_signs": boolean;
   /** The save notice. */
   "save_notice": boolean;
+  /** Card animations: with the card pack, how the cards move on the duel's table (normal, fast or off). */
+  "card_motion": string;
   /** Sprint. */
   "sprint": boolean;
   /** The battle bag's filter. */
@@ -3695,6 +3881,8 @@ export interface Options {
   "favorite_food": boolean;
   /** Soft, dim lightning and whole-screen technique flashes. */
   "reduce_flashes": boolean;
+  /** The screens' decorative motion stands still. */
+  "reduced_motion": boolean;
   /** Nature sound on the original's maps. */
   "island_nature": boolean;
   /** The developer tools: the hidden menu's switch. */
@@ -3723,6 +3911,8 @@ export interface Reports {
   "world_map.panels": string;
   /** `own` when the document has every button a finger needs, the close one too: the touch controls hide over it. */
   "world_map.fingers": string;
+  /** `own` when the table has every button a finger needs, the way back too: the touch controls hide over it. */
+  "card_duel.fingers": string;
 }
 
 /** The arguments a screen is shown with. */
@@ -3757,7 +3947,7 @@ export interface Events {
   "field.fade": Record<string, unknown>;
   /** The map name shown changed. */
   "field.map_title": Record<string, unknown>;
-  /** Whether the minimap can be seen, or whether something covers it, changed. */
+  /** Whether the minimap can be seen, whether something covers it, or the way out beside the player, changed. */
   "field.minimap": Record<string, unknown>;
   /** The shop job changed. */
   "field.shop_job": Record<string, unknown>;
@@ -3833,7 +4023,7 @@ export interface Queries {
   "field.fade": number;
   /** The text key of the map name shown on arrival, or nil. Lua: (): string? */
   "field.map_title": string;
-  /** The minimap: shown (the option and the field allow it), covered (a window covers it) and size. Lua: (): table */
+  /** The minimap: shown (the option and the field allow it), covered (a window covers it), size and exit (the text key of the place the way out beside the player leads to, once they have been there; nil otherwise). Lua: (): table */
   "field.minimap": FieldMinimap;
   /** Whether the field's status panels show (not in battles, events or menus). Lua: (): boolean */
   "field.panels_shown": boolean;
@@ -3851,7 +4041,7 @@ export interface Queries {
   "partner.needs": PartnerNeeds[];
   /** The alerts in order (low_hp, low_mp, scold): id, label_key, active, icon and icon_rect. Lua: (): table */
   "partner.alerts": PartnerAlerts[];
-  /** The care menu's rows, the most urgent first: need, filter and urgent; and urgent, whether any is. Lua: (): table */
+  /** The care menu's rows, the most urgent first: need, filter, urgent and the item it spends at once (slot, or nil, item and item_count); and urgent, whether any is. Lua: (): table */
   "partner.care": PartnerCare;
   /** The need meters in order (hunger, toilet, tired): id, label_key, value, max, fill (percentage) and active. Lua: (): table */
   "partner.gauges": PartnerGauges[];
@@ -4146,6 +4336,7 @@ export interface FieldMinimap {
   shown: boolean;
   covered: boolean;
   size: string;
+  exit?: string;
 }
 
 /** What field.player gives. */
@@ -4210,7 +4401,7 @@ export interface PartnerAlerts {
 
 /** What partner.care gives. */
 export interface PartnerCare {
-  rows: { need: string; filter: string; urgent: boolean; }[];
+  rows: { need: string; filter: string; urgent: boolean; slot?: number; item: string; item_count: number; }[];
   urgent: boolean;
 }
 
@@ -4301,7 +4492,7 @@ export interface PlayerCity {
 
 /** A row of what options.list gives. */
 export interface OptionsList {
-  name: "angemon_event_zone" | "animated_icons" | "antialiasing" | "auto_pause" | "auto_quality" | "autosave" | "battle_bag_filter" | "battle_bits" | "battle_speed" | "battle_start_stance" | "battle_system" | "boosted_techniques" | "bulk_trades" | "camera_depth" | "canonical_stages" | "card_shop" | "care_bubbles" | "care_menu" | "chibi_style" | "choose_egg_after_lives_lost" | "continuous_music" | "coop_difficulty" | "coop_open_to_join" | "coop_roam" | "damage_arrows" | "danger_alert" | "dev_tools" | "difficulty" | "digital_time" | "effects_volume" | "enemy_hp_bars" | "enhanced_lighting" | "evolution_requirements" | "evolution_timer_info" | "extra_toilets" | "fair_trades" | "farm_bubble" | "fast_tallies" | "favorite_food" | "frame_limit" | "frame_tall_partner" | "free_exploration" | "fullscreen" | "game_speed" | "generous_talk" | "graphics_preset" | "gym_sessions" | "hd_scenery" | "hold_to_cancel_evolution" | "island_nature" | "item_art" | "language" | "living_maps" | "long_names" | "map_art" | "menu_vitals" | "minimap" | "minimap_enemies" | "minimap_items" | "minimap_size" | "minimap_visible" | "model_characters" | "music_volume" | "name_spacing" | "nature_volume" | "need_bubble_stack" | "need_bubble_style" | "need_meters" | "optional_partner_name" | "poop_cleanup" | "quick_battle_start" | "random_eligible_evolution" | "rare_items" | "reduce_flashes" | "refresh_rate" | "remember_chart_place" | "render_scale" | "reverb" | "roaming_rare_chance" | "save_notice" | "scenery_quality" | "seasons" | "shadows" | "shop_extras" | "shop_job_bar" | "shop_job_mode" | "skip_evolution" | "smooth_motion" | "sprint" | "status_extras" | "stream_effects" | "text_font" | "texture_filter" | "touch_opacity" | "touch_scale" | "translated_signs" | "ui_addon" | "ui_plugins" | "ui_scale" | "ui_skin" | "vivid_colors" | "vsync" | "walk_as_rookie" | "walk_control" | "weather" | "weather_effects" | "whamon_in_water" | "widescreen_pictures" | "wild_evolution" | "world_map";
+  name: "angemon_event_zone" | "animated_icons" | "antialiasing" | "auto_pause" | "auto_quality" | "autosave" | "battle_bag_filter" | "battle_bits" | "battle_speed" | "battle_start_stance" | "battle_system" | "boosted_techniques" | "bulk_trades" | "camera_depth" | "canonical_stages" | "card_motion" | "card_shop" | "care_bubbles" | "care_menu" | "chibi_style" | "choose_egg_after_lives_lost" | "continuous_music" | "coop_difficulty" | "coop_open_to_join" | "coop_roam" | "damage_arrows" | "danger_alert" | "dev_tools" | "difficulty" | "digital_time" | "effects_volume" | "enemy_hp_bars" | "enhanced_lighting" | "evolution_requirements" | "evolution_timer_info" | "extra_toilets" | "fair_trades" | "farm_bubble" | "fast_tallies" | "favorite_food" | "frame_limit" | "frame_tall_partner" | "free_exploration" | "fullscreen" | "game_speed" | "generous_talk" | "graphics_preset" | "gym_sessions" | "hd_scenery" | "hold_to_cancel_evolution" | "island_nature" | "item_art" | "language" | "living_maps" | "long_names" | "map_art" | "menu_vitals" | "minimap" | "minimap_enemies" | "minimap_items" | "minimap_size" | "minimap_visible" | "model_characters" | "music_volume" | "name_spacing" | "nature_volume" | "need_bubble_stack" | "need_bubble_style" | "need_meters" | "optional_partner_name" | "poop_cleanup" | "quick_battle_start" | "random_eligible_evolution" | "rare_items" | "reduce_flashes" | "reduced_motion" | "refresh_rate" | "remember_chart_place" | "render_scale" | "reverb" | "roaming_rare_chance" | "save_notice" | "scenery_quality" | "seasons" | "shadows" | "shop_extras" | "shop_job_bar" | "shop_job_mode" | "skip_evolution" | "smooth_motion" | "sprint" | "status_extras" | "stream_effects" | "text_font" | "texture_filter" | "touch_opacity" | "touch_scale" | "translated_signs" | "ui_addon" | "ui_plugins" | "ui_scale" | "ui_skin" | "vivid_colors" | "vsync" | "walk_as_rookie" | "walk_control" | "weather" | "weather_effects" | "whamon_in_water" | "widescreen_pictures" | "wild_evolution" | "world_map";
   kind: string;
   label_key: string;
   help_key: string;
@@ -6800,6 +6991,108 @@ export interface EntryIds {
   "versus/Setting/versus.error_species": 2209;
   "online/Setting/online.current.species": 2210;
   "online/Setting/online.current.start_anyway": 2211;
+  "hud/Setting/hud.care.<n>.slot": 2212;
+  "hud/Setting/hud.care.<n>.item": 2213;
+  "hud/Setting/hud.care.<n>.item_count": 2214;
+  "controls/Setting/controls.actions": 2215;
+  "controls/Setting/controls.keyboard.<action>": 2216;
+  "controls/Setting/controls.gamepad.<action>": 2217;
+  "controls/Setting/controls.changed.<action>": 2218;
+  "controls/Setting/controls.any_changed": 2219;
+  "controls/Setting/controls.capture": 2220;
+  "controls/Setting/controls.capture_side": 2221;
+  "controls/Setting/controls.capture_seconds": 2222;
+  "controls/Setting/controls.taken": 2223;
+  "controls/Setting/controls.taken_by": 2224;
+  "controls/Setting/controls.can_swap": 2225;
+  "controls/Command/controls_open": 2226;
+  "controls/Command/controls_done": 2227;
+  "controls/Command/controls_capture": 2228;
+  "controls/Command/controls_capture_cancel": 2229;
+  "controls/Command/controls_swap": 2230;
+  "controls/Command/controls_reset": 2231;
+  "controls/Command/controls_reset_all": 2232;
+  "dev_menu/Command/dev_menu_filter": 2233;
+  "dev_menu/Setting/dev_menu.filter": 2234;
+  "dev_menu/Setting/dev_menu.filtering": 2235;
+  "dev_menu/Setting/dev_menu.revision": 2236;
+  "dev_menu/Setting/dev_menu.answer": 2237;
+  "dev_menu/Setting/dev_menu.<id>.<n>.picture": 2238;
+  "dev_menu/Setting/dev_menu.<id>.<n>.picture_rect": 2239;
+  "dev_menu/Setting/dev_menu.<id>.<n>.group": 2240;
+  "dev_menu/Setting/dev_menu.day": 2241;
+  "dev_menu/Setting/dev_menu.year": 2242;
+  "dev_menu/Setting/dev_menu.days_per_year": 2243;
+  "dev_menu/Setting/dev_menu.hour": 2244;
+  "dev_menu/Setting/dev_menu.minute": 2245;
+  "dev_menu/Setting/dev_menu.clock_speed": 2246;
+  "dev_menu/Setting/dev_menu.can_jump": 2247;
+  "dev_menu/Setting/dev_menu.money": 2248;
+  "dev_menu/Setting/dev_menu.map": 2249;
+  "dev_menu/Setting/dev_menu.next_cup": 2250;
+  "dev_menu/Setting/dev_menu.days.<n>.cup": 2251;
+  "dev_menu/Setting/dev_menu.days.<n>.open": 2252;
+  "dev_menu/Setting/dev_menu.partner.name": 2253;
+  "dev_menu/Setting/dev_menu.partner.species": 2254;
+  "dev_menu/Setting/dev_menu.partner.level": 2255;
+  "dev_menu/Setting/dev_menu.partner.hp": 2256;
+  "dev_menu/Setting/dev_menu.partner.mp": 2257;
+  "dev_menu/Setting/dev_menu.partner.offense": 2258;
+  "dev_menu/Setting/dev_menu.partner.defense": 2259;
+  "dev_menu/Setting/dev_menu.partner.speed": 2260;
+  "dev_menu/Setting/dev_menu.partner.brains": 2261;
+  "dev_menu/Setting/dev_menu.partner.happiness": 2262;
+  "dev_menu/Setting/dev_menu.partner.discipline": 2263;
+  "dev_menu/Setting/dev_menu.partner.tiredness": 2264;
+  "dev_menu/Setting/dev_menu.partner.weight": 2265;
+  "dev_menu/Setting/dev_menu.partner.care": 2266;
+  "dev_menu/Setting/dev_menu.partner.lives": 2267;
+  "pause_menu/Option/reduced_motion": 2268;
+  "calendar/Setting/hud.clock.year": 2269;
+  "calendar/Setting/hud.clock.day": 2270;
+  "calendar/Setting/season": 2271;
+  "calendar/Option/reduced_motion": 2272;
+  "calendar/Setting/calendar.revision": 2273;
+  "calendar/Setting/calendar.arena_open": 2274;
+  "calendar/Setting/calendar.partner": 2275;
+  "calendar/Setting/calendar.days": 2276;
+  "calendar/Setting/calendar.day.<n>.cups": 2277;
+  "calendar/Setting/calendar.cups": 2278;
+  "calendar/Setting/calendar.cup.<n>.state": 2279;
+  "calendar/Setting/calendar.cup.<n>.name": 2280;
+  "calendar/Setting/calendar.cup.<n>.index": 2281;
+  "calendar/Setting/calendar.cup.<n>.grade": 2282;
+  "calendar/Setting/calendar.cup.<n>.banner": 2283;
+  "calendar/Setting/calendar.cup.<n>.admits": 2284;
+  "calendar/Setting/calendar.cup.<n>.rivals": 2285;
+  "calendar/Setting/calendar.cup.<n>.rivals_needed": 2286;
+  "calendar/Setting/calendar.cup.<n>.recruits": 2287;
+  "calendar/Setting/calendar.cup.<n>.recruits_needed": 2288;
+  "calendar/Setting/calendar.cup.<n>.grade_a_needed": 2289;
+  "calendar/Setting/calendar.cup.<n>.grade_a_won": 2290;
+  "calendar/Setting/calendar.signed": 2291;
+  "calendar/Setting/calendar.signed_day": 2292;
+  "calendar/Setting/calendar.sign_up_until": 2293;
+  "calendar/Setting/calendar.enter_until": 2294;
+  "calendar/Option/graphics_preset": 2295;
+  "pause_menu/Option/card_motion": 2296;
+  "card_duel/Setting/card_duel.guide": 2297;
+  "card_duel/Setting/card_duel.guide.<n>.<id>": 2298;
+  "card_duel/Setting/card_duel.guide.<n>.kind": 2299;
+  "card_duel/Setting/card_duel.guide.<n>.picture": 2300;
+  "card_duel/Setting/card_duel.guide.<n>.attack.<n>": 2301;
+  "card_duel/Setting/card_duel.lesson.line": 2302;
+  "card_duel/Setting/card_duel.lesson.zone": 2303;
+  "card_duel/Setting/card_duel.lesson.do": 2304;
+  "card_duel/Setting/card_duel.lesson.step": 2305;
+  "card_duel/Setting/card_duel.lesson.steps": 2306;
+  "card_duel/Setting/card_duel.lesson.portrait": 2307;
+  "card_duel/Option/card_motion": 2308;
+  "card_duel_hub/Setting/card_duel_hub.new": 2309;
+  "card_duel/Command/card_sound": 2310;
+  "card_duel/Option/reduced_motion": 2311;
+  "card_duel/Report/card_duel.fingers": 2312;
+  "hud/Setting/hud.minimap_exit": 2313;
 }
 
 /** The index of every screen (contract.ids), by which a backend is told what to show. */
@@ -6888,4 +7181,6 @@ export interface ScreenIds {
   "card_duel": 81;
   "card_market": 82;
   "card_deck": 83;
+  "controls": 84;
+  "calendar": 85;
 }

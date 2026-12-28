@@ -45,6 +45,10 @@ public:
   // behind the camera.
   [[nodiscard]] std::optional<BackgroundPoint> projectToBackground(glm::vec3 world) const;
 
+  // The projection of the flat ground, y = 0: (x, z, 1) times it is the background pixel and 1,
+  // both multiplied by the view depth.
+  [[nodiscard]] glm::mat3 groundToBackground() const;
+
   // The world point seen at a background pixel on the horizontal plane y = groundHeight; nothing
   // when that ray does not meet the plane in front of the camera.
   [[nodiscard]] std::optional<glm::vec3> groundAt(glm::vec2 pixel, float groundHeight) const;

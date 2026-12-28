@@ -150,8 +150,8 @@ bool TitleSlots::back() {
   return true;
 }
 
-void TitleSlots::startFailed(const PlayStart& start, bool saveFailed) {
-  showDialog(SaveFlow::startFailed(start, saveFailed));
+void TitleSlots::startFailed(const PlayStart& start, bool saveFailed, std::string_view cause) {
+  showDialog(SaveFlow::startFailed(start, saveFailed, cause));
 }
 
 void TitleSlots::showDialog(const SaveDialog& dialog) {

@@ -36,6 +36,12 @@ struct MapToilet {
   [[nodiscard]] glm::vec3 secondPoint(float height) const;
 };
 
+// How many pictures the map's file holds, by the bits of a pixel.
+struct MapImageCounts {
+  std::int32_t eightBit = 0;
+  std::int32_t fourBit = 0;
+};
+
 // A map of the table (MapEntry).
 struct MapEntry {
   // The data's folder, `map/<id>/`: the file name in lowercase, or map_<index> for entries without
@@ -47,8 +53,7 @@ struct MapEntry {
   // Whether the base pack gave the index (the original's), not the engine.
   bool originalIndex = true;
   std::string filename;
-  std::int32_t images8bpp = 0;
-  std::int32_t images4bpp = 0;
+  MapImageCounts images;
   // 0x1F sound id, 0x40 fixed time of day, 0x80 has NPCs; 0x20 unknown.
   std::int32_t flags = 0;
   std::int32_t soundId = 0;
@@ -69,6 +74,9 @@ struct MapEntry {
   std::optional<std::int32_t> arena;
   // The weather area the map belongs to (field/weather: areas); empty when only that file says.
   std::string climate;
+  // The map whose special evolutions this one counts for (data/evolutions asks for a map by id),
+  // so a room of the same place needs no rule of its own; empty for its own only.
+  std::string evolvesAs;
   // Whether the map's own background is a finished picture (MapImages::finished); its pack says
   // when the entry does not.
   std::optional<bool> finishedPicture;

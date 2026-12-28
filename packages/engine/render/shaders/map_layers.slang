@@ -51,6 +51,13 @@ static const uint LayerCloud = 32;
 static const uint LayerGlow = 64;
 // It is not in the lamps' pictures.
 static const uint LayerForeign = 128;
+// A part of an insect: `row.x` says which, `part` is its colour and how dark the rim of a wing is. A wing goes from its
+// hinge, 0, to its tip, 1, across, and from the front of the insect, -1, to its back, 1.
+static const uint LayerInsect = 256;
+// render::InsectShape.
+static const float InsectScaledWing = 1.0;
+static const float InsectClearWing = 2.0;
+static const float InsectLeatherWing = 3.0;
 // How much of a front plane is left right over the player, and from where on it grows back.
 static const float ClearLeast = 0.2;
 static const float ClearFrom = 0.45;
@@ -90,6 +97,41 @@ float4 pointColour(VertexOut input) {
     return float4(colour * input.tint.x, input.part.a) * pointCovers(input) * input.tint.y;
 }
 
+// How far out of a turned ellipse a place is: 0 on its edge, -1 in its middle.
+float outOfLobe(float2 at, float2 middle, float2 radii, float turn) {
+    const float2 from = at - middle;
+    const float2 along = float2(cos(turn), sin(turn));
+    return length(float2(dot(from, along), dot(from, float2(-along.y, along.x))) / radii) - 1.0;
+}
+
+// The wing of a bat, with three hollows in its back edge.
+float outOfLeather(float2 at) {
+    const float front = -0.75 + 0.9 * pow(abs(at.x - 0.45), 1.6);
+    const float back = 0.75 - 0.7 * at.x - 0.4 * abs(sin(at.x * 9.42));
+    return max(front - at.y, at.y - back) * 0.8;
+}
+
+float4 insectColour(VertexOut input) {
+    const float2 at = input.uv;
+    const float shape = input.row.x;
+    float out = length(at) - 1.0;
+    if (shape == InsectLeatherWing) {
+        out = max(outOfLeather(at), at.x - 0.98);
+    } else if (shape == InsectClearWing) {
+        out = min(outOfLobe(at, float2(0.5, -0.38), float2(0.5, 0.2), -0.12), outOfLobe(at, float2(0.47, 0.28), float2(0.47, 0.24), 0.2));
+    } else if (shape == InsectScaledWing) {
+        out = min(outOfLobe(at, float2(0.5, -0.4), float2(0.6, 0.34), -0.6), outOfLobe(at, float2(0.36, 0.34), float2(0.46, 0.4), 0.7));
+    }
+    const float soft = max(1.6 * fwidth(out), 0.0001);
+    const float covers = saturate(0.5 - out / soft);
+    // The rim goes round the far end of the wing only, and the scales are paler by the hinge.
+    const float rim = input.part.a * smoothstep(-0.36, -0.1, out) * smoothstep(0.45, 0.85, length(at));
+    float3 colour = input.part.rgb * lerp(1.12, 0.74, saturate(at.x)) * (1.0 - 0.85 * rim);
+    const float2 place = saturate(input.place);
+    colour = withLamps(hoursLight(saturate(colour), place), place, true);
+    return float4(colour * input.tint.x, 1.0) * covers * input.tint.y;
+}
+
 // Soft wide shadows of two sizes, that go at their own pace so that their shapes change. The sky takes none.
 float4 cloudShadow(VertexOut input) {
     const float2 wide = input.uv + input.row;
@@ -104,6 +146,9 @@ float4 fragmentMain(VertexOut input) : SV_Target {
     const uint flags = input.pictures.w;
     if ((flags & LayerPoint) != 0) {
         return pointColour(input);
+    }
+    if ((flags & LayerInsect) != 0) {
+        return insectColour(input);
     }
     if ((flags & LayerCloud) != 0) {
         return cloudShadow(input);

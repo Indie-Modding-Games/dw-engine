@@ -41,6 +41,8 @@ struct FieldSceneDesc {
   bool explore = false;
   // The art the start map is drawn with (MapEntry::setArt).
   assets::MapArt mapArt = assets::MapArt::Classic;
+  // Whether the device has little memory (MapShown::shortOfMemory).
+  bool shortOfMemory = false;
   // Where the maps' moved figures are kept (game::field::Figures); without one none stays moved.
   // It must outlive the scene.
   game::field::FigureStore* figures = nullptr;

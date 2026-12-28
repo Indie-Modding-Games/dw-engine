@@ -172,6 +172,10 @@
           "minimum": 0,
           "maximum": 100,
           "description": "Share of the occupied slots lost on a defeat."
+        },
+        "keeps_key_items": {
+          "type": "boolean",
+          "description": "Whether a defeat never takes a key item (use.key_item_droppable); false without the key."
         }
       }
     },

@@ -263,4 +263,10 @@ TEST_CASE("the lamps' pictures do not hold what the map's objects bring") {
   // Lamps kept apart light whatever is there.
   lamps[1].apart = true;
   CHECK_FALSE(foreignToLamps(door, lamps));
+  // What the story brings was not there when the lamps were painted either.
+  lamps[1].apart = false;
+  door.tie = {.after = 5};
+  CHECK(foreignToLamps(door, lamps));
+  door.tie = {.before = 5};
+  CHECK_FALSE(foreignToLamps(door, lamps));
 }

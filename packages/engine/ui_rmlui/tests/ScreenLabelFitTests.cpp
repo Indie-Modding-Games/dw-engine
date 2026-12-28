@@ -210,4 +210,42 @@ TEST_CASE("the partner menu's traits tab shows only with traits in the rules, it
   });
 }
 
+TEST_CASE("the player page's labels stay clear of their values in every skin and language") {
+  constexpr std::string_view Document = "pause_menu";
+  inEveryLook(Document, [&](Screen& screen) {
+    Ui& ui = *screen.ui;
+    ui.setSetting("pause_menu.preview_player", true);
+    ui.show(Document, true);
+    screen.frames(12);
+    REQUIRE(ui.elementRect(Document, "player-raised-line").has_value());
+    CHECK(overflowsOf(ui, Document).empty());
+    ui.hide(Document);
+    screen.frames(1);
+  });
+}
+
+TEST_CASE("the weather the partner likes stays in its column in every skin and language") {
+  constexpr std::string_view Document = "partner_menu";
+  constexpr std::array<std::pair<std::string_view, std::string_view>, 5> Weathers{
+      {{"clear", "cloudy"},
+       {"light_rain", "heavy_rain"},
+       {"light_snow", "heavy_snow"},
+       {"fog", "storm"},
+       {"wind", "storm"}}};
+  inEveryLook(Document, [&](Screen& screen) {
+    Ui& ui = *screen.ui;
+    for (const auto& [likes, dislikes] : Weathers) {
+      CAPTURE(likes);
+      ui.setSetting("partner.weather.likes", std::string{likes});
+      ui.setSetting("partner.weather.dislikes", std::string{dislikes});
+      ui.show(Document, true);
+      screen.frames(12);
+      REQUIRE_FALSE(ui.elementHasClass(Document, "status-weather", "hidden"));
+      CHECK(overflowsOf(ui, Document).empty());
+      ui.hide(Document);
+      screen.frames(1);
+    }
+  });
+}
+
 } // namespace dwe::ui::labelfit

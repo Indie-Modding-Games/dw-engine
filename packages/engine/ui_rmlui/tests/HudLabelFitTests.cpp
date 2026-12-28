@@ -59,16 +59,26 @@ TEST_CASE("the minimap's name and clock stay inside their boxes in every skin an
         CAPTURE(size);
         showMinimapHud(*screen, skin, size);
         screen->ui->setMinimap(fixture::walkableGrid(4, 2), name);
+        screen->ui->setSetting("hud.minimap_exit", name);
         screen->frames(40);
         std::vector<Ui::TextOverflow> found = overflowsOf(*screen->ui, "hud");
         std::erase_if(found, [](const Ui::TextOverflow& overflow) {
           return !overflow.element.contains("minimap");
         });
+        const std::string first = found.empty()
+                                      ? std::string{}
+                                      : found[0].element + " " + found[0].text + " " + found[0].box;
+        CAPTURE(first);
         CHECK(found.empty());
         CHECK_FALSE(namesDiscText(screen->ui->elementText("hud", "minimap-name")));
         const auto drawn = screen->ui->elementDrawnRect("hud", "minimap-name");
         REQUIRE(drawn.has_value());
         CHECK(inside(*drawn, {.left = 0.0F, .top = 0.0F, .right = 1280.0F, .bottom = 720.0F}));
+        const auto exit = screen->ui->elementDrawnRect("hud", "minimap-exit-name");
+        const auto label = screen->ui->elementDrawnRect("hud", "minimap-exit");
+        REQUIRE(exit.has_value());
+        REQUIRE(label.has_value());
+        CHECK(inside(*exit, *label));
         screen->ui->hide("hud");
         screen->frames(1);
       }

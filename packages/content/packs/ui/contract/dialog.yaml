@@ -11,7 +11,7 @@ entries:
   - kind: Setting
     name: "dialog.file"
     value: Text
-    summary: "The save file it talks about, or empty."
+    summary: "The save file it talks about and, when a game did not start, why, or empty."
   - kind: Setting
     name: "dialog.question"
     value: Boolean

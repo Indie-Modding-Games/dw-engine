@@ -62,6 +62,8 @@ private:
   PackShow show_;
   // The button that bought the packs does not open them: it must come up first.
   bool released_ = false;
+  // Seconds the button has been down: a press alone, however late, is not a hold.
+  double held_ = 0;
 };
 
 } // namespace dwe::app

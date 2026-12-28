@@ -24,13 +24,16 @@
 #include "SessionLifecycle.hpp"
 #include "adapter_fixture.hpp"
 #include "card_duel/CardDuelHub.hpp"
+#include "card_duel/CardSoundPlayer.hpp"
 #include "card_market/CardMarketScreen.hpp"
 #include "care/feeding/EggBoxScreen.hpp"
 #include "care/feeding/FeedScene.hpp"
 #include "care/field/FieldPoop.hpp"
 #include "care/field/FieldToilet.hpp"
 #include "commands/ToolCommands.hpp"
+#include "controls/ControlsController.hpp"
 #include "coop/trades/TradeScreen.hpp"
+#include "core/settings/CardMotionOptions.hpp"
 #include "core/settings/DisplayApply.hpp"
 #include "core/settings/MapLayersOptions.hpp"
 #include "core/settings/NeedBubbleOptions.hpp"
@@ -81,9 +84,10 @@ using RunOptionTypes =
     std::tuple<std::type_identity<SceneOptions>, std::type_identity<SoundOptions>,
                std::type_identity<GameRuleOptions>, std::type_identity<BattleRewardOptions>,
                std::type_identity<CoopOptions>, std::type_identity<NeedBubbleOptions>,
-               std::type_identity<StyleOptions>, std::type_identity<MapLayersOptions>,
-               std::type_identity<UiToggleOptions>, std::type_identity<DisplayOptions>,
-               std::type_identity<UiAddonChanger>, std::type_identity<TouchOptions>>;
+               std::type_identity<CardMotionOptions>, std::type_identity<StyleOptions>,
+               std::type_identity<MapLayersOptions>, std::type_identity<UiToggleOptions>,
+               std::type_identity<DisplayOptions>, std::type_identity<UiAddonChanger>,
+               std::type_identity<TouchOptions>>;
 
 class CountedFeature final : public modules::FeatureLifecycle {
 public:
@@ -231,9 +235,11 @@ TEST_CASE("every command of the UI contract has one handler: a route or the chai
   markRoutes<std::type_identity<DevMenuLineController>>(routes);
   markRoutes<std::type_identity<UiAddonReloadController>>(routes);
   markRoutes<std::type_identity<TouchLayoutController>>(routes);
+  markRoutes<std::type_identity<ControlsController>>(routes);
   markRoutes<std::type_identity<TamerLookController>>(routes);
   markRoutes<std::type_identity<DevMenuScreen>>(routes);
   markRoutes<std::type_identity<CardDuelHub>>(routes);
+  markRoutes<std::type_identity<CardSoundPlayer>>(routes);
   for (std::size_t command = 0; command < routes.size(); ++command) {
     const std::string_view name = contract::CommandNames.at(command);
     const std::size_t handlers = routes.at(command).size() + std::size_t{chained(name)};

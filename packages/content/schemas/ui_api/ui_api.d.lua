@@ -1,5 +1,5 @@
 ---@meta
--- The UI API 0.69.0 (docs/modding/ui-api.md) for the Lua language server. The game
+-- The UI API 0.74.0 (docs/modding/ui-api.md) for the Lua language server. The game
 -- tests write it with DWE_WRITE_API_DOC=1: do not edit it by hand.
 
 ui = {}
@@ -133,7 +133,7 @@ function on_action(document, action) end
 ---@param seconds number
 function on_tick(document, seconds) end
 
---- The device in use changed.
+--- The device in use or the player's controls changed.
 ---@param document Element
 function on_device(document) end
 
@@ -395,8 +395,9 @@ function field.map_title() end
 ---@field shown boolean
 ---@field covered boolean
 ---@field size string
+---@field exit? string
 
---- The minimap: shown (the option and the field allow it), covered (a window covers it) and size.
+--- The minimap: shown (the option and the field allow it), covered (a window covers it), size and exit (the text key of the place the way out beside the player leads to, once they have been there; nil otherwise).
 ---@return FieldMinimap
 function field.minimap() end
 
@@ -481,10 +482,10 @@ function partner.needs() end
 function partner.alerts() end
 
 ---@class PartnerCare
----@field rows { need: string, filter: string, urgent: boolean }[]
+---@field rows { need: string, filter: string, urgent: boolean, slot?: integer, item: string, item_count: integer }[]
 ---@field urgent boolean
 
---- The care menu's rows, the most urgent first: need, filter and urgent; and urgent, whether any is.
+--- The care menu's rows, the most urgent first: need, filter, urgent and the item it spends at once (slot, or nil, item and item_count); and urgent, whether any is.
 ---@return PartnerCare
 function partner.care() end
 
@@ -1442,7 +1443,7 @@ function weather.battle() end
 ---| "clock.changed" The field state changed, the time included.
 ---| "field.fade" The fade changed.
 ---| "field.map_title" The map name shown changed.
----| "field.minimap" Whether the minimap can be seen, or whether something covers it, changed.
+---| "field.minimap" Whether the minimap can be seen, whether something covers it, or the way out beside the player, changed.
 ---| "field.shop_job" The shop job changed.
 ---| "field.danger" The danger marks changed.
 ---| "field.farm" The farm bubble changed.

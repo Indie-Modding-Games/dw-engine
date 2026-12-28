@@ -70,7 +70,7 @@ void GameStarts::start(const PlayStart& start) {
   deps_.commands.drop(deps_.autotest);
   if (auto started = deps_.flow.play(start); !started) {
     core::logError("game: {}", started.error().message);
-    deps_.title.startFailed(start, deps_.flow.saveFailed());
+    deps_.title.startFailed(start, deps_.flow.saveFailed(), started.error().message);
     return;
   }
   deps_.clock.restart();

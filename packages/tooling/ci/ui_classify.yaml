@@ -109,6 +109,8 @@ files:
   - {path: ui/src/UiLookCalls.hpp, class: A, backend_facing: true, note: "the look calls of the backend and UiSkinSetting (M4)"}
   - {path: ui/src/UiMinimap.cpp, class: A, note: "minimap grid and markers (game feed)"}
   - {path: ui/src/UiMinimap.hpp, class: A, backend_facing: true, note: "minimap grid and markers (game feed)"}
+  - {path: ui/src/UiMinimapGround.cpp, class: A, note: "the ground the minimap shows and its painting (plain pixels)"}
+  - {path: ui/src/UiMinimapGround.hpp, class: A, backend_facing: true, note: "the ground the minimap shows and its painting (plain pixels)"}
   - {path: ui/src/UiNavigation.cpp, class: A, note: "menu navigation steps from input"}
   - {path: ui/src/UiNavigation.hpp, class: A, backend_facing: true, note: "menu navigation steps from the actions (ActionInput since M3)"}
   - {path: ui/src/UiPlainName.cpp, class: A, note: "id/yaml name rule"}
@@ -157,9 +159,10 @@ files:
   - {path: ui/src/images/ImageReplacement.cpp, class: A, note: "image file loading/replacement over the VFS"}
   - {path: ui/src/images/ImageReplacement.hpp, class: A, note: "image file loading/replacement over the VFS"}
   - {path: ui/src/messages.hpp, class: C, note: "log messages of the neutral part; the backend ones are in ui_rmlui BackendMessages.hpp (M2)"}
+  - {path: ui/src/minimap/MinimapGroundPaint.cpp, class: A, note: "the ground the minimap shows and its painting (plain pixels)"}
   - {path: ui/src/minimap/MinimapMarkerImages.cpp, class: A, note: "minimap pixel images (plain pixels)"}
+  - {path: ui/src/minimap/MinimapCells.hpp, class: A, note: "minimap cell numbers (plain sums)"}
   - {path: ui/src/minimap/MinimapPixels.hpp, class: A, note: "minimap pixel images (plain pixels)"}
-  - {path: ui/src/prompts/ControlNames.hpp, class: A, note: "prompt glyph choice"}
   - {path: ui/src/prompts/PromptGlyphs.cpp, class: A, note: "prompt glyph choice"}
   - {path: ui/src/prompts/PromptMarkup.cpp, class: A, note: "prompt glyphs as markup text; implements UiPrompts.hpp, no RmlUi include (B in appendix A, kept in ui in M2)"}
   - {path: ui/src/table/DocumentsCalls.cpp, class: A, note: "ui::Backend over the documents extension of a C table (M6)"}
@@ -200,6 +203,7 @@ files:
   - {path: ui_rmlui/src/contract/NativeUiContract.cpp, class: B, note: "the Lua API of the classic backend (ui, hooks, element)"}
   - {path: ui_rmlui/src/document/CommandQueue.cpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
   - {path: ui_rmlui/src/document/CommandQueue.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
+  - {path: ui_rmlui/src/document/DocumentLayout.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
   - {path: ui_rmlui/src/document/Document.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
   - {path: ui_rmlui/src/document/DocumentLoader.cpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
   - {path: ui_rmlui/src/document/DocumentLoader.hpp, class: B, note: "RmlUi documents, queries, hot reload, skin switch"}
@@ -244,8 +248,14 @@ files:
   - {path: ui_rmlui/src/markers/MarkerState.hpp, class: B, note: "RmlUi decorators for minimap markers"}
   - {path: ui_rmlui/src/markers/MinimapDecorator.cpp, class: B, note: "RmlUi decorators for minimap markers"}
   - {path: ui_rmlui/src/markers/MinimapDecorator.hpp, class: B, note: "RmlUi decorators for minimap markers"}
+  - {path: ui_rmlui/src/markers/MinimapPaintings.cpp, class: B, note: "the minimap's paintings, made on a thread"}
+  - {path: ui_rmlui/src/markers/MinimapPaintings.hpp, class: B, note: "the minimap's paintings, made on a thread"}
   - {path: ui_rmlui/src/minimap_disc.cpp, class: B, note: "RmlUi decorator drawing the minimap"}
   - {path: ui_rmlui/src/minimap_disc.hpp, class: B, note: "RmlUi decorator drawing the minimap"}
+  - {path: ui_rmlui/src/DiscBands.cpp, class: B, note: "RmlUi decorators of the minimap's rings"}
+  - {path: ui_rmlui/src/DiscBands.hpp, class: B, note: "RmlUi decorators of the minimap's rings"}
+  - {path: ui_rmlui/src/DiscMesh.cpp, class: B, note: "the round meshes of the minimap"}
+  - {path: ui_rmlui/src/DiscMesh.hpp, class: B, note: "the round meshes of the minimap"}
   - {path: ui_rmlui/src/original_box.cpp, class: B, note: "RmlUi decorator"}
   - {path: ui_rmlui/src/original_box.hpp, class: B, note: "RmlUi decorator"}
   - {path: ui_rmlui/src/rendering/DrawRecorder.cpp, class: B, note: "RmlUi RenderInterface, geometry recording, textures"}
@@ -295,6 +305,8 @@ files:
   - {path: ui_rmlui/src/skin_styler.hpp, class: B, note: "skin RCSS per document"}
   - {path: ui_rmlui/src/split_layout/split_layout.cpp, class: B, note: "RmlUi element placement"}
   - {path: ui_rmlui/src/split_layout/split_layout.hpp, class: B, note: "RmlUi element placement"}
+  - {path: ui_rmlui/src/table/MinimapCalls.cpp, class: B, note: "the minimap's calls of the RmlUi C table"}
+  - {path: ui_rmlui/src/table/MinimapCalls.hpp, class: B, note: "the minimap's calls of the RmlUi C table"}
   - {path: ui_rmlui/src/table/RmlUiTable.cpp, class: B, note: "the RmlUi backend behind its C table: the instance (M6)"}
   - {path: ui_rmlui/src/table/RmlUiTable.hpp, class: B, note: "the RmlUi backend behind its C table: the instance (M6)"}
   - {path: ui_rmlui/src/table/RmlUiTableCore.cpp, class: B, note: "the core groups of the RmlUi C table and its static entry (M6)"}

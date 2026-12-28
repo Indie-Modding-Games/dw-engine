@@ -54,6 +54,14 @@ struct MoveToAxis {
   bool withCamera = false;
 };
 
+// A drop, faster every frame, that ends exactly on `floor`.
+struct Fall {
+  float floor = 0.0F;
+  // World units a second, each second.
+  float pull = 0.0F;
+  float speed = 0.0F;
+};
+
 struct MapObjectTurn {
   std::int64_t direction = 0;
 };
@@ -72,7 +80,7 @@ struct CameraPan {
 };
 
 using Move = std::variant<LookAt, SetRotation, Walk, MoveTo, MoveToAxis, CameraPan, MapObjectTurn,
-                          SpriteMove>;
+                          SpriteMove, Fall>;
 
 struct MotionSlot {
   // The character, or the map object of a MapObjectTurn or a SpriteMove.

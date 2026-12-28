@@ -103,11 +103,11 @@ TEST_CASE("a broken map table is refused") {
 
 TEST_CASE(
     "a map entry may say it is concave, has mist, is a finished picture or names a cup's arena or "
-    "its weather area") {
+    "its weather area and the map it evolves as") {
   std::string text{FixtureTable};
   text.replace(text.find("  loading_name: 2\n"), 18,
                "  loading_name: 2\n  concave: true\n  mist: true\n  arena: 1\n  climate: meadows\n"
-               "  finished_picture: false\n");
+               "  finished_picture: false\n  evolves_as: room08\n");
   const auto table = dwe::assets::parseMapTable(text);
   REQUIRE_MESSAGE(table.has_value(), errorOf(table));
   const dwe::assets::MapEntry* marked = table->find("twna01");
@@ -116,6 +116,7 @@ TEST_CASE(
   CHECK(marked->mist);
   CHECK(marked->arena == std::optional<std::int32_t>{1});
   CHECK(marked->climate == "meadows");
+  CHECK(marked->evolvesAs == "room08");
   CHECK(marked->finishedPicture == std::optional{false});
   const dwe::assets::MapEntry* plain = table->find("room08");
   REQUIRE(plain != nullptr);
@@ -123,6 +124,7 @@ TEST_CASE(
   CHECK_FALSE(plain->mist);
   CHECK_FALSE(plain->arena.has_value());
   CHECK(plain->climate.empty());
+  CHECK(plain->evolvesAs.empty());
   CHECK_FALSE(plain->finishedPicture.has_value());
 
   std::string negative{FixtureTable};

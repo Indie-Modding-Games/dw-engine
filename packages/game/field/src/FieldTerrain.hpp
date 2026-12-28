@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -26,6 +27,10 @@ public:
   void set(std::vector<ExtraToilet> toilets);
   void setOn(bool on);
   [[nodiscard]] bool on() const { return on_; }
+  // Gives each booth of the current map the size the partner fits in (ExtraToilet::fitted), once
+  // nobody of `standing` is where the new one goes; until then the old one stays. Whether any
+  // changed.
+  bool fit(const PartnerRoom& partner, std::span<const glm::vec3> standing);
   // The extra toilet of the current map whose trigger the cell holds, if any.
   [[nodiscard]] const ExtraToilet* at(assets::CollisionCell cell) const;
   // The extra toilets of the current map while they are on, to draw; none while off.
@@ -42,11 +47,15 @@ private:
 
   void place();
   void clear();
+  void fitAll();
 
   const FieldBodies* bodies_;
   assets::MapCollision* collision_;
   const std::string* mapId_;
+  // As the document gives them, and as they stand.
   std::vector<ExtraToilet> toilets_;
+  std::vector<ExtraToilet> fitted_;
+  PartnerRoom partner_;
   bool on_ = false;
   std::vector<Cell> cells_;
 };

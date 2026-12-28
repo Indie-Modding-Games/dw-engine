@@ -8,12 +8,6 @@
 
 namespace dwe::render {
 
-namespace {
-
-// How far from the player, in background pixels, the front planes are whole again.
-constexpr float ClearRadius = 85.0F;
-} // namespace
-
 core::Result<void> MapLayeredPicture::load(const assets::MapLayerImages& images,
                                            const MapWaterShore& shore, const MapCamera& camera) {
   moved_ = {};
@@ -23,10 +17,11 @@ core::Result<void> MapLayeredPicture::load(const assets::MapLayerImages& images,
   return loaded;
 }
 
-void MapLayeredPicture::update(double seconds, glm::vec2 player, const MapLayerInstances& objects) {
-  scene_.pieces.follow(objects);
-  scene_.flows.boxes().follow(objects);
-  scene_.falls.boxes().follow(objects);
+void MapLayeredPicture::update(double seconds, glm::vec2 player, const MapLayerInstances& objects,
+                               const MapCamera& camera) {
+  scene_.pieces.follow(objects, living_->switches);
+  scene_.flows.boxes().follow(objects, living_->switches);
+  scene_.falls.boxes().follow(objects, living_->switches);
   scene_.light.update(seconds, living_->switches);
   living_->facings.update(living_->look.living ? std::optional{seconds} : std::nullopt);
   const double before = moved_.ground;
@@ -35,6 +30,7 @@ void MapLayeredPicture::update(double seconds, glm::vec2 player, const MapLayerI
     moved_.ground += living_->look.flow ? seconds : 0.0;
     scene_.pieces.update(seconds, player, living_->switches);
   }
+  scene_.pieces.open(seconds, living_->standers, camera);
   scene_.water.update(before, moved_.ground, player);
   shown_.clearAt = player / scene_.mapSize;
   shown_.clearScale = scene_.mapSize / ClearRadius;

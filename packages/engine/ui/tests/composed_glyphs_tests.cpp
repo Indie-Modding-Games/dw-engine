@@ -94,13 +94,15 @@ std::vector<std::string> cellOf(const BitmapFont& font, char32_t character) {
   const BitmapGlyph* glyph = font.glyph(character);
   REQUIRE(glyph != nullptr);
   const assets::Image ink = font.inkAtlas(1);
+  const int left = inkPlace(glyph->x, CellWidth, 1);
+  const int top = inkPlace(glyph->y, CellHeight, 1);
   std::vector<std::string> rows;
   for (int y = 0; y < CellHeight; ++y) {
     std::string row;
     for (int x = 0; x < CellWidth; ++x) {
-      const std::size_t at = ((static_cast<std::size_t>(glyph->y + y) * ink.width) +
-                              static_cast<std::size_t>(glyph->x + x)) *
-                             4;
+      const std::size_t at =
+          ((static_cast<std::size_t>(top + y) * ink.width) + static_cast<std::size_t>(left + x)) *
+          4;
       row += ink.pixels[at + 3] != std::byte{0} ? '#' : '.';
     }
     row.erase(row.find_last_not_of('.') + 1);

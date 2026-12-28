@@ -230,9 +230,26 @@ TEST_CASE("the shop with several pages stays inside the window in every language
   }
 }
 
+TEST_CASE("the shop's help box at the window's foot shows only with a text") {
+  const auto screen = screenIn("shop_menu", "es");
+  screen->ui->resize(1832, 997);
+  for (const std::string_view skin : Skins) {
+    screen->skin(skin);
+    for (const std::string_view phase : {"talk", "choice", "list", "description", "amount"}) {
+      CAPTURE(skin);
+      CAPTURE(phase);
+      publishShop(*screen->ui, "es", {.mode = "buy", .phase = phase});
+      screen->ui->show("shop_menu");
+      screen->frames(20);
+      CHECK(screen->ui->elementShown("shop_menu", "description") == (phase == "description"));
+      screen->ui->hide("shop_menu");
+      screen->frames(1);
+    }
+  }
+}
+
 TEST_CASE("the other lists with page buttons stay inside the window in every skin and window") {
-  for (const std::string_view document :
-       {"fishing_bait", "destination_choice", "save_slots", "dev_menu"}) {
+  for (const std::string_view document : {"fishing_bait", "destination_choice", "save_slots"}) {
     for (const std::string_view language : {"es", "vi", "ja"}) {
       checkPagedList(document, language);
     }

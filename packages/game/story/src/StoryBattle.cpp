@@ -65,8 +65,11 @@ core::Result<std::shared_ptr<StoryTask>> StoryBattles::startBattle() {
 }
 
 core::Result<ScriptedBattle> StoryBattles::enemies() {
-  ScriptedBattle battle{
-      .enemies = {}, .fixedFight = fixedFight(), .joinable = false, .predefined = false};
+  ScriptedBattle battle{.enemies = {},
+                        .fixedFight = fixedFight(),
+                        .tamerless = tamerless(),
+                        .joinable = false,
+                        .predefined = false};
   const auto predefined = state_->variable(rules_.predefinedVariable);
   if (!predefined) {
     return std::unexpected{predefined.error()};
@@ -140,6 +143,7 @@ void StoryBattles::fightTalkedTo(ScriptedBattle& battle) const {
 
 void StoryBattles::dropSetup() {
   for (const auto& written : {state_->setTrigger(rules_.fixedFightTrigger, false),
+                              state_->setTrigger(rules_.tamerlessTrigger, false),
                               state_->setVariable(rules_.predefinedVariable, 0)}) {
     if (!written) {
       core::logError("{}", written.error().message);
@@ -149,6 +153,10 @@ void StoryBattles::dropSetup() {
 
 bool StoryBattles::fixedFight() const {
   return state_->trigger(rules_.fixedFightTrigger).value_or(false);
+}
+
+bool StoryBattles::tamerless() const {
+  return state_->trigger(rules_.tamerlessTrigger).value_or(false);
 }
 
 TaskStep StoryBattles::afterBattle(BattleOutcome outcome) {

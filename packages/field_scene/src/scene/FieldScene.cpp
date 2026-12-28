@@ -241,6 +241,8 @@ core::Result<std::unique_ptr<FieldScene>> FieldScene::create(render::Renderer& r
     return std::unexpected{loaded.error()};
   }
   const std::optional<assets::SpawnPoint> startAt = desc.startMap ? desc.startAt : std::nullopt;
+  scene->core_.shown.shortOfMemory = desc.shortOfMemory;
+  scene->core_.readAhead.allow(!desc.shortOfMemory);
   parts.maps.mapEntry.setArt(desc.mapArt);
   if (auto entered = parts.maps.mapEntry.enterMap(startMap, startExit, startAt,
                                                   startAt ? desc.startPartnerAt : std::nullopt);
@@ -284,6 +286,7 @@ void FieldScene::finishTick() {
     }
   }
   parts_->actors.mapNpcActors.followNpcs();
+  parts_->maps.booths.follow();
 }
 
 void FieldScene::setStage(const FieldStage& stage) {

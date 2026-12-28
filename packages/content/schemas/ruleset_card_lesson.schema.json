@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ruleset: card_lesson",
+  "description": "rules/<id>/card_lesson.yaml: the card duel that teaches how to play (packages/game/card_duel: CardLesson.hpp), as numbers of the card pack's cards and decks.",
+  "type": "object",
+  "required": ["seed", "skill", "teacher", "player_deck", "teacher_deck", "steps", "ending"],
+  "additionalProperties": false,
+  "properties": {
+    "seed": {
+      "description": "The duel's seed.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "skill": {
+      "description": "The teacher's skill tier (0 to 2).",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "teacher": {
+      "description": "The preset deck whose seat and way of playing the teacher has.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "player_deck": {
+      "description": "The player's 30 cards as they are drawn.",
+      "type": "array",
+      "minItems": 30,
+      "maxItems": 30,
+      "items": {"type": "integer", "minimum": 0}
+    },
+    "teacher_deck": {
+      "description": "The teacher's 30 cards as they are drawn.",
+      "type": "array",
+      "minItems": 30,
+      "maxItems": 30,
+      "items": {"type": "integer", "minimum": 0}
+    },
+    "ending": {
+      "description": "The line said once the duel is over (card_duel.lesson.<line>).",
+      "type": "string",
+      "minLength": 1
+    },
+    "steps": {
+      "description": "What is said, in order.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["turn", "line"],
+        "additionalProperties": false,
+        "properties": {
+          "turn": {
+            "description": "The turn of the duel the line is said in; 1 is the player's first.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "line": {
+            "description": "The text said (card_duel.lesson.<line>).",
+            "type": "string",
+            "minLength": 1
+          },
+          "zone": {
+            "description": "The part of the table the line speaks of; without it, none.",
+            "enum": ["gems", "hand", "piles", "numbers", "points", "creature", "rival", "attacks", "clash"]
+          },
+          "do": {
+            "description": "What the player has to do; without it the line is only read.",
+            "enum": ["read", "place", "charge", "evolve", "attack", "support"]
+          },
+          "card": {
+            "description": "The card to place, charge, evolve into or play as support.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "attack": {
+            "description": "The attack to choose: 0 circle, 1 triangle, 2 cross.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          }
+        }
+      }
+    }
+  }
+}

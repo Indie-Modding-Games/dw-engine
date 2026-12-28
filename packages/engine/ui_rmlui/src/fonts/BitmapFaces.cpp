@@ -114,8 +114,9 @@ void addBitmapRun(const BitmapFace& face, Rml::StringView run, Rml::ColourbPremu
                          : face.font->extras().kern(pen.previous, character);
     const int advance = penAdvance(face, character, pen);
     if (!isSpace(character)) {
-      const Rml::Vector2f cell{static_cast<float>(glyph.x * face.scale),
-                               static_cast<float>(glyph.y * face.scale)};
+      const Rml::Vector2f cell{
+          static_cast<float>(inkPlace(glyph.x, face.font->cellWidth(), face.scale)),
+          static_cast<float>(inkPlace(glyph.y, face.font->cellHeight(), face.scale))};
       Rml::MeshUtilities::GenerateQuad(
           mesh, {std::round(pen.x + static_cast<float>(kern * face.scale)), top},
           {cellWidth, cellHeight}, tint, cell / face.atlasSize,

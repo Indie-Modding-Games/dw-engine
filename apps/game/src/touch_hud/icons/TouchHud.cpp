@@ -16,6 +16,7 @@
 #include <string_view>
 #include <utility>
 #include <variant>
+#include <vector>
 
 #include "core/ui/Messages.hpp"
 #include "ds_panel/ds_panel.hpp"
@@ -24,6 +25,7 @@
 #include "platform/android/DeviceSensors.hpp"
 #include "platform/android/Haptics.hpp"
 #include "play/session/PlaySession.hpp"
+#include "touch/HudTapTargets.hpp"
 #include "touch/fan_command_routes.hpp"
 #include "touch/finger_events.hpp"
 #include "touch/touch_action_rules.hpp"
@@ -55,10 +57,21 @@ TouchActionScene sceneOf(const ui::UiFrame& ui, const PlaySession* play) {
   return scene;
 }
 
-// world_map.fingers: the document's own buttons, its close one too.
+bool saysOwn(const TouchFrame& frame, std::string_view report) {
+  return frame.ui.reported(report) == ui::UiValue{std::string{"own"}};
+}
+
+bool cardTableOpen(const ui::UiFrame& ui) {
+  const ui::UiValue view = ui.setting("card_duel.view");
+  return view != ui::UiValue{} && view != ui::UiValue{std::string{"closed"}};
+}
+
+// <screen>.fingers: the document's own buttons, its close one too.
 bool screenHasOwnButtons(const TouchFrame& frame) {
-  return frame.play != nullptr && frame.play->mapOpen() &&
-         frame.ui.reported("world_map.fingers") == ui::UiValue{std::string{"own"}};
+  if (cardTableOpen(frame.ui) && saysOwn(frame, "card_duel.fingers")) {
+    return true;
+  }
+  return frame.play != nullptr && frame.play->mapOpen() && saysOwn(frame, "world_map.fingers");
 }
 
 std::optional<ui::UiCommand> uiCommandOf(std::string_view fanCommand) {
@@ -87,12 +100,7 @@ void checkBattery(TouchControlsDrawer& drawer, std::optional<double>& checkedAt,
 }
 
 void releaseHeldPointer(TouchControls& controls, std::vector<platform::Event>& events) {
-  if (controls.holdsFinger()) {
-    std::erase_if(events, [](const platform::Event& event) {
-      return std::holds_alternative<platform::MouseMoved>(event) ||
-             std::holds_alternative<platform::MouseButtonChanged>(event);
-    });
-  }
+  controls.claimPointer(events);
   if (std::ranges::any_of(events, [](const platform::Event& event) {
         return std::holds_alternative<platform::FocusLost>(event);
       })) {
@@ -135,8 +143,11 @@ void feedScene(TouchControls& controls, const TouchFrame& frame) {
                      .battle = scene.battle,
                      .menuOpen = scene.menuOpen,
                      .ownButtons = screenHasOwnButtons(frame),
-                     .menuActions = input::touch::menuActionButtons(frame.input.actionMap(),
-                                                                    frame.ui.promptActions())});
+                     .menuActions = input::touch::menuActionButtons(frame.input.controls().touch(),
+                                                                    frame.ui.promptActions()),
+                     .screenButtons = scene.playing && !scene.menuOpen
+                                          ? hudTapTargets(frame.ui)
+                                          : std::vector<input::touch::ScreenButton>{}});
 }
 
 void sendCommands(TouchControls& controls, const TouchFrame& frame) {

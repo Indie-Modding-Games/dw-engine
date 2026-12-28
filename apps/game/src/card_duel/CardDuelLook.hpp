@@ -2,10 +2,12 @@
 
 #include <CardDuelCards.hpp>
 #include <CardDuelMatch.hpp>
+#include <CardDuelMusic.hpp>
 
 #include <array>
 #include <set>
 #include <string>
+#include <vector>
 
 namespace dwe::assets {
 class VirtualFileSystem;
@@ -19,6 +21,13 @@ struct CardDuelSeatLook {
   std::string portrait;
 };
 
+// What a duel's table plays: its track and the two endings, as assets (empty: silence).
+struct CardTableScore {
+  game::card_duel::DuelTrack track;
+  std::string won;
+  std::string lost;
+};
+
 // Where the card pack's pictures are, or empty for the ones it lacks: the cards then show a plain
 // frame, the table its own and the duellists no portrait.
 struct CardDuelLook {
@@ -28,6 +37,9 @@ struct CardDuelLook {
   std::set<game::card_duel::CardId> illustrated;
   std::string table;
   std::array<CardDuelSeatLook, 2> seats;
+  // The cards How to play shows (CardDuelRules::guide).
+  std::vector<game::card_duel::CardId> guide;
+  CardTableScore music;
 
   // A card's picture, the illustration before the small one; empty for none.
   [[nodiscard]] std::string pictureOf(game::card_duel::CardId card) const;

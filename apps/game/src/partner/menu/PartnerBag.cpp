@@ -18,6 +18,7 @@
 #include <cstdint>
 
 #include "bag_slots.hpp"
+#include "care/field/CareMenu.hpp"
 #include "core/ui/Messages.hpp"
 
 namespace dwe::app {
@@ -190,6 +191,7 @@ void PartnerBag::feed(assets::ItemHandle item) const {
       *started == game::inventory::UseOutcome::Refused) {
     // inventory.c: tickInventoryUI: the menu closes as the partner comes for the item.
     desc_->ui->hide(PartnerMenuDocument);
+    desc_->ui->hide(CareMenuDocument);
     return;
   }
   result(bagResultKeyOf(*started), item);

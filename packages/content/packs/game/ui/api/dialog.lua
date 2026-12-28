@@ -7,10 +7,10 @@
 
 dialog = {}
 
--- The dialog: text_key (its text's key), file (the save file it is about, or ""), question (yes or
--- no; else a notice), start_on_yes (the game's question the original asks starting on yes; the
--- others start on no, so that a hurried confirm overwrites nothing), at_title (shown by the title
--- screen) and options (dialog.options()).
+-- The dialog: text_key (its text's key), file (the save file it is about and, when a game did not
+-- start, why, or ""), question (yes or no; else a notice), start_on_yes (the game's question the
+-- original asks starting on yes; the others start on no, so that a hurried confirm overwrites
+-- nothing), at_title (shown by the title screen) and options (dialog.options()).
 function dialog.state()
   local file = ui.setting("dialog.file")
   local text = ui.setting("dialog.text")

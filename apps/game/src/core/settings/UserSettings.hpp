@@ -48,9 +48,17 @@ struct UiSettings {
   // Reduce flashes (reduce_flashes: true, false; off by default): the lightning and the
   // techniques' whole-screen flashes are drawn soft and dim (PlayChoices).
   std::optional<bool> reduceFlashes = std::nullopt;
+  // Reduced motion (reduced_motion: true, false; off by default): the screens' decorative motion
+  // stands still.
+  std::optional<bool> reducedMotion = std::nullopt;
   // The need bubble's style (need_bubble_style: classic, tidy_pill, balloon_chips, thought_cloud;
   // NeedBubbleOptions.hpp); balloon_chips when not chosen yet.
   std::optional<std::string> needBubbleStyle = std::nullopt;
+  // How the duel's cards move (card_motion: normal, fast, off; CardMotionOptions.hpp); normal when
+  // not chosen yet.
+  std::optional<std::string> cardMotion = std::nullopt;
+  // Whether this player has already been offered How to play (CardDuelScreen).
+  std::optional<bool> cardGuideShown = std::nullopt;
   // The drawings of the maps and of the item icons (map_art, item_art: classic, retail;
   // StyleOptions.hpp); the renewed ones when not chosen yet.
   std::optional<std::string> mapArt = std::nullopt;
@@ -212,6 +220,8 @@ struct MapSettings {
   std::optional<bool> cameraDepth = std::nullopt;
   // Whether their water flows while livingMaps is not chosen (software_mode.hpp); never saved.
   bool flowDefault = true;
+  // Whether the device has little memory for their pictures (DeviceMemory.hpp); never saved.
+  bool shortOfMemory = false;
 };
 
 // The volumes and how the music and the effects play.
@@ -388,6 +398,9 @@ struct AppSettings {
   // The player's own touch layout (touch_layout: input::touch::tweaksText), from the layout
   // editor; the fixed one when not made yet or unreadable.
   std::optional<std::string> touchLayout = std::nullopt;
+  // The player's changes over the default controls (input::ControlRebinding::changes).
+  std::optional<std::string> keyboardControls = std::nullopt;
+  std::optional<std::string> gamepadControls = std::nullopt;
 };
 
 // What the player chose in the menus and the game keeps between runs, in settings.yaml in the

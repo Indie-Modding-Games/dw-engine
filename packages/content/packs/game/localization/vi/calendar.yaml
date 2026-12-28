@@ -1,0 +1,40 @@
+# The calendar (ui/calendar), opened from the pause menu: the cups of each day of the year.
+title: "Lịch"
+# The page's heading; the season follows when there are seasons.
+date: "Năm {year} · Ngày {day}"
+day: "Ngày {day}"
+# {count} is two or more: today and tomorrow have their own words (collections.today, .tomorrow).
+in_days: "Còn {count} ngày"
+# The cup the partner is entered in, or none.
+signed: "Đã đăng ký"
+nobody: "Không có cúp"
+# A day with no cups.
+none: "Không có cúp"
+none_note: "Đấu trường nghỉ vào ngày này."
+# Before the city has its arena.
+no_arena: "Thành phố chưa có đấu trường."
+# What a cup is for the player. Won: once, whatever the day; not won yet is the collections screen's.
+open: "Mở"
+closed: "Đóng"
+won: "Đã từng thắng"
+# A cup's card: its days of the year, the next one, when it takes entries (from the day before to an hour of that day) and
+# when the entered partner goes in.
+held: "Ngày"
+next: "Lần tới"
+entries: "Đăng ký"
+entries_time: "ngày {from} đến {to}, {time}"
+enter: "Vào cửa"
+enter_time: "{from} đến {to}"
+# After the partner's name.
+can: "Được tham gia"
+cannot: "Không được tham gia"
+# What a closed cup asks for: how many of its rivals, and of those who can be recruited, live in the city.
+opens: "Sẽ mở"
+opens_how: "khi thắng hoặc chiêu mộ"
+rivals: "Đối thủ"
+recruits: "Có thể chiêu mộ"
+result: "Kết quả"
+# What the keys at the foot do.
+key_day: "Ngày"
+key_cup: "Cúp"
+back: "Quay lại"

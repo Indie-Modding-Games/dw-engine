@@ -181,3 +181,24 @@ TEST_CASE("every way to evolve reports one evolution, which the field shows with
   }
   CHECK(evolvedEvents(*session) == 1);
 }
+
+TEST_CASE("a room that names another map counts as it for the special evolutions") {
+  const TestPacks packs{{"data/maps.yaml", R"(maps:
+- {id: burrow, index: 300, filename: BURROW, images_8bpp: 1, images_4bpp: 0, flags: 0, sound_id: 0,
+   fixed_time_of_day: true, has_npcs: false, doors: null, toilet: null, loading_name: 0,
+   evolves_as: mayo02}
+- {id: cellar, index: 301, filename: CELLAR, images_8bpp: 1, images_4bpp: 0, flags: 0, sound_id: 0,
+   fixed_time_of_day: true, has_npcs: false, doors: null, toilet: null, loading_name: 0}
+doors: []
+toilets: []
+map_names: [Burrow]
+light_updates: []
+)"}};
+  const TableFixture fixture;
+  EvolutionAdapter* adapter = nullptr;
+  auto session = sessionWithEvolution(packs, fixture, adapter);
+  const auto& catalog = adapter->parts().catalog;
+  CHECK(catalog.evolutionMap("burrow") == "mayo02");
+  CHECK(catalog.evolutionMap("cellar") == "cellar");
+  CHECK(catalog.evolutionMap("nowhere") == "nowhere");
+}

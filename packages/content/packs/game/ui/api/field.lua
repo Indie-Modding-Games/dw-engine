@@ -34,10 +34,12 @@ end
 local minimap_sizes = { small = true, medium = true, large = true }
 
 -- The round minimap: whether it may show (the player's option on, the field the player's to walk,
--- no battle), whether a window covers it, and its size ("small", "medium" or "large").
+-- no battle), whether a window covers it, its size ("small", "medium" or "large") and, by a way out
+-- to a place the player knows, that place's name as a text key.
 function field.minimap()
   local option = ui.setting("minimap")
   local size = ui.setting("minimap_size")
+  local exit = ui.setting("hud.minimap_exit")
   return {
     shown = option ~= "off"
       and option ~= false
@@ -45,6 +47,7 @@ function field.minimap()
       and ui.setting("hud.minimap_allowed") ~= false,
     covered = ui.setting("hud.minimap_covered") == true,
     size = minimap_sizes[size] and size or "medium",
+    exit = exit ~= "" and exit or nil,
   }
 end
 
@@ -128,6 +131,7 @@ event_source("screen_fade", "field.fade")
 event_source("map_title_key", "field.map_title")
 event_source("hud.minimap_allowed", "field.minimap")
 event_source("hud.minimap_covered", "field.minimap")
+event_source("hud.minimap_exit", "field.minimap")
 event_source("battle.active", "field.minimap")
 event_source("shop_job.revision", "field.shop_job")
 event_source("hud.danger.revision", "field.danger")

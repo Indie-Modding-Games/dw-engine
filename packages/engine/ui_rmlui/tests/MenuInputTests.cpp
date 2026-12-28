@@ -148,6 +148,8 @@ TEST_CASE("the pause menu works with a gamepad alone, and the prompts follow it"
   input.handle(
       platform::GamepadAxisMoved{.id = Pad, .axis = platform::GamepadAxis::LeftY, .value = 0.0F});
   frame(*ui, input);
+  CHECK(ui->focusedElementId("pause_menu") == "controls");
+  pressStick(0.0F, 1.0F);
   CHECK(ui->focusedElementId("pause_menu") == "ui-scale");
   // The options' keys name the pad's: the shoulders for the tabs.
   CHECK(ui->elementHasClass("pause_menu", "hint-tab-next", "glyph-button"));

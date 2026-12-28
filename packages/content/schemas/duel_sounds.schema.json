@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Card sounds",
+  "description": "duel/sounds.yaml: what the movements of the cards sound like. A document asks for one by its name (the command card_sound); a name that is not here is silent.",
+  "type": "object",
+  "required": ["sounds"],
+  "additionalProperties": false,
+  "properties": {
+    "sounds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "volume", "files"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "volume": {
+            "description": "How loud it plays, from 0 to 1, before the volume of the effects.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "files": {
+            "description": "Its sounds (Ogg Opus or WAV), played in turns.",
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "^[a-z0-9_]+(/[a-z0-9_]+)+$" }
+          }
+        }
+      }
+    }
+  }
+}

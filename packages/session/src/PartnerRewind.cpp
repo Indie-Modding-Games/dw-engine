@@ -283,8 +283,7 @@ core::Result<bool> PartnerRewind::devolve(GameSession& session) {
   if (form.stats) {
     game::partner::PartnerStats stats = session.partner().state().stats;
     stats.base = *form.stats;
-    stats.currentHp = stats.base[game::partner::Stat::Hp];
-    stats.currentMp = stats.base[game::partner::Stat::Mp];
+    stats.refill();
     session.partner().growth().setStats(stats);
   }
   return evolved;

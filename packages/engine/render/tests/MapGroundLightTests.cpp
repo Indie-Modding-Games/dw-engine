@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <utility>
 #include <vector>
 
 using namespace dwe;
@@ -29,11 +30,20 @@ assets::Image picture(std::uint8_t left, std::uint8_t right) {
   return image;
 }
 
-// Even by day, dark at night, and a lamp of the evening on the right.
-render::MapGroundLight withLamp() {
+assets::Image wood(std::uint8_t level) {
+  assets::Image image = picture(level, level);
+  for (std::size_t pixel = 0; pixel < image.pixels.size(); pixel += 4) {
+    image.pixels[pixel + 1] = static_cast<std::byte>(level * 3 / 4);
+    image.pixels[pixel + 2] = static_cast<std::byte>(level / 2);
+  }
+  return image;
+}
+
+// A lamp of the evening on the right, over the pictures of the day and the night.
+render::MapGroundLight withLamp(assets::Image day, assets::Image night) {
   assets::MapLayerImages layers{.layers = {}, .mapSize = Map};
   layers.pictures = {
-      {"day", picture(200, 200)}, {"night", picture(60, 60)}, {"lamp", picture(0, 180)}};
+      {"day", std::move(day)}, {"night", std::move(night)}, {"lamp", picture(0, 180)}};
   layers.layers.hours[assets::DayHour] = {.picture = "day"};
   layers.layers.hours[assets::NightHour] = {.picture = "night"};
   layers.layers.lights = {{.id = "lamp", .picture = "lamp"}};
@@ -49,7 +59,7 @@ render::LayeredPush hours(float day, float night) {
 } // namespace
 
 TEST_CASE("the ground of a renewed map is as lit as its picture of the hour") {
-  const render::MapGroundLight light = withLamp();
+  const render::MapGroundLight light = withLamp(picture(200, 200), picture(60, 60));
   REQUIRE_FALSE(light.empty());
   CHECK(light.at({20.0F, 40.0F}, hours(1.0F, 0.0F)).x == doctest::Approx(1.0F));
   const float night = light.at({20.0F, 40.0F}, hours(0.0F, 1.0F)).x;
@@ -72,7 +82,7 @@ TEST_CASE("the ground of a renewed map is as lit as its picture of the hour") {
 }
 
 TEST_CASE("a character that walks past a lamp is lit little by little") {
-  const render::MapGroundLight light = withLamp();
+  const render::MapGroundLight light = withLamp(picture(200, 200), picture(60, 60));
   render::LayeredPush shown = hours(0.0F, 1.0F);
   shown.lampChange[0] = 1.0F;
   float before = render::modelLight(light.at({0.0F, 40.0F}, shown)).x;
@@ -85,6 +95,24 @@ TEST_CASE("a character that walks past a lamp is lit little by little") {
   CHECK(furthest < 0.04F);
 }
 
+TEST_CASE("a light wood keeps its hue when the lamp over it goes out") {
+  const auto light = withLamp(picture(255, 255), wood(200));
+  render::LayeredPush shown = hours(0.0F, 1.0F);
+  const glm::vec3 lit = light.at({140.0F, 40.0F}, shown);
+
+  shown.lampChange[0] = -0.05F;
+  const glm::vec3 lower = light.at({140.0F, 40.0F}, shown);
+  const float taken = lit.x - lower.x;
+  CHECK(taken == doctest::Approx(0.0225F).epsilon(0.1));
+  CHECK(lit.y - lower.y == doctest::Approx(taken).epsilon(0.1));
+
+  shown.lampChange[0] = -0.4F;
+  const glm::vec3 out = light.at({140.0F, 40.0F}, shown);
+  CHECK(out.x < 0.75F * lit.x);
+  CHECK(out.y > 0.37F * out.x);
+  CHECK(out.z > 0.03F);
+}
+
 TEST_CASE("the shade of the day is no lighter than the rest at night") {
   assets::MapLayerImages layers{.layers = {}, .mapSize = Map};
   layers.pictures = {{"day", picture(200, 150)}, {"night", picture(60, 60)}};
@@ -94,6 +122,27 @@ TEST_CASE("the shade of the day is no lighter than the rest at night") {
   CHECK(light.at({140.0F, 40.0F}, hours(1.0F, 0.0F)).x == doctest::Approx(1.0F));
   CHECK(light.at({140.0F, 40.0F}, hours(0.0F, 1.0F)).x ==
         doctest::Approx(light.at({20.0F, 40.0F}, hours(0.0F, 1.0F)).x).epsilon(0.05));
+}
+
+TEST_CASE("whoever stands behind a dark rock has the light of the ground beside it") {
+  assets::MapLayerImages layers{.layers = {}, .mapSize = Map};
+  layers.pictures = {{"day", picture(200, 20)}, {"night", picture(60, 5)}};
+  layers.layers.hours[assets::DayHour] = {.picture = "day"};
+  layers.layers.hours[assets::NightHour] = {.picture = "night"};
+  const auto night = [&layers](float x) {
+    return render::MapGroundLight::of({}, layers, Map).at({x, 40.0F}, hours(0.0F, 1.0F)).x;
+  };
+  const float open = night(20.0F);
+  CHECK(night(140.0F) > 2.0F * open);
+
+  assets::Image rock = picture(0, 0);
+  for (std::size_t pixel = 0; pixel < rock.pixels.size() / 4; ++pixel) {
+    const bool hides = pixel % rock.width >= rock.width / 2;
+    rock.pixels[(pixel * 4) + 3] = static_cast<std::byte>(hides ? 255 : 0);
+  }
+  layers.pictures.emplace_back("cover", std::move(rock));
+  layers.layers.cover = assets::MapCover{.picture = "cover"};
+  CHECK(night(140.0F) == doctest::Approx(open).epsilon(0.05));
 }
 
 TEST_CASE("a character is never lost in the dark, nor much brighter than by day") {

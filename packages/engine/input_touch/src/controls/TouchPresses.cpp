@@ -25,6 +25,13 @@ void pressMenuAction(Control& control, bool down, const TouchScene& game,
   }
 }
 
+void pressBack(HubFan& fan, bool down, bool careShown, std::vector<platform::Event>& out) {
+  const bool closesFan = down ? fan.pressBack(careShown) : fan.releaseBack();
+  if (!closesFan) {
+    sendButton(platform::GamepadButton::East, down, out);
+  }
+}
+
 } // namespace
 
 void TouchPresses::refresh(const Scene& scene, std::vector<platform::Event>& out) {
@@ -57,7 +64,7 @@ void TouchPresses::setPressed(Control& control, bool down, const Scene& scene,
     pressHub(down, scene, out);
     return;
   case ControlKind::Back:
-    pressBack(down, scene, out);
+    pressBack(fan_, down, scene.game.careShown, out);
     return;
   case ControlKind::FanItem:
     if (down) {
@@ -81,13 +88,6 @@ void TouchPresses::pressHub(bool down, const Scene& scene, std::vector<platform:
       down ? fan_.pressHub(!scene.game.careShown || scene.inPanel) : fan_.releaseHub();
   if (confirms) {
     sendButton(platform::GamepadButton::South, down, out);
-  }
-}
-
-void TouchPresses::pressBack(bool down, const Scene& scene, std::vector<platform::Event>& out) {
-  const bool closesFan = down ? fan_.pressBack(scene.game.careShown) : fan_.releaseBack();
-  if (!closesFan) {
-    sendButton(platform::GamepadButton::East, down, out);
   }
 }
 

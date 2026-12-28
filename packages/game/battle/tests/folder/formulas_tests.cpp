@@ -72,10 +72,10 @@ TEST_CASE("the folder formulas follow the ruleset's numbers") {
   CHECK(folder::barDrain(rules, 600, 0, 0) == 5);
   CHECK(folder::brokenStat(rules, 300) == 150);
   // The stance delay: VEL alone shortens it, by up to its own cut (dwe, folder-battle.md §6).
-  CHECK(folder::stanceDelayFrames(rules, 0) == 60);
-  CHECK(folder::stanceDelayFrames(rules, 500) == 51);
-  CHECK(folder::stanceDelayFrames(rules, 1000) == 42);
-  CHECK(folder::stanceDelayFrames(rules, 2000) == 42);
+  CHECK(folder::stanceDelayFrames(rules, 0) == 20);
+  CHECK(folder::stanceDelayFrames(rules, 500) == 17);
+  CHECK(folder::stanceDelayFrames(rules, 1000) == 14);
+  CHECK(folder::stanceDelayFrames(rules, 2000) == 14);
 }
 
 TEST_CASE("a technique's timing comes from its own entry, the finisher's or its MP tier") {

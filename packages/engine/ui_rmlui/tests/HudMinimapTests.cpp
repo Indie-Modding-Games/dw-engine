@@ -68,84 +68,74 @@ Disc minimapDisc(const Ui& ui) {
 } // namespace
 
 TEST_CASE("the HUD shows the minimap unless it is off or the game does not allow it now") {
-  Content content;
-  auto ui = hudUi(content);
-  ui->update();
-  // Unset, and the old auto, show it with either skin.
-  CHECK_FALSE(ui->elementHasClass("hud", "minimap", "hidden"));
-  ui->setSetting("minimap", std::string{"off"});
-  CHECK(ui->elementHasClass("hud", "minimap", "hidden"));
-  ui->setSetting("minimap", std::string{"on"});
-  CHECK_FALSE(ui->elementHasClass("hud", "minimap", "hidden"));
-  ui->setSetting("minimap", std::string{"auto"});
-  CHECK_FALSE(ui->elementHasClass("hud", "minimap", "hidden"));
-  // The old boolean setting's false is off too.
-  ui->setSetting("minimap", false);
-  CHECK(ui->elementHasClass("hud", "minimap", "hidden"));
-  ui->setSetting("minimap", std::string{"on"});
+  for (const std::string_view skin : {"original", "ribbon", "modern", "pixel", "devvago"}) {
+    CAPTURE(skin);
+    Content content;
+    auto ui = hudUi(content, skin);
+    const auto shownWith = [&ui](std::string_view setting, const UiValue& value) {
+      ui->setSetting(setting, value);
+      ui->update();
+      return ui->elementShown("hud", "minimap");
+    };
+    ui->update();
+    // Unset, and the old auto, show it with every skin.
+    CHECK(ui->elementShown("hud", "minimap"));
+    CHECK_FALSE(shownWith("minimap", std::string{"off"}));
+    CHECK(shownWith("minimap", std::string{"on"}));
+    CHECK(shownWith("minimap", std::string{"auto"}));
+    // The old boolean setting's false is off too.
+    CHECK_FALSE(shownWith("minimap", false));
+    CHECK(shownWith("minimap", std::string{"on"}));
 
-  // A scene, a talk, a menu or a minigame (hud.minimap_allowed false) and a battle hide it, and
-  // it comes back with the field.
-  ui->setSetting("hud.minimap_allowed", false);
-  CHECK(ui->elementHasClass("hud", "minimap", "hidden"));
-  ui->setSetting("hud.minimap_allowed", true);
-  CHECK_FALSE(ui->elementHasClass("hud", "minimap", "hidden"));
-  ui->setSetting("battle.active", true);
-  CHECK(ui->elementHasClass("hud", "minimap", "hidden"));
-  ui->setSetting("battle.active", false);
-  CHECK_FALSE(ui->elementHasClass("hud", "minimap", "hidden"));
+    // A scene, a talk, a menu or a minigame (hud.minimap_allowed false) and a battle hide it, and
+    // it comes back with the field.
+    CHECK_FALSE(shownWith("hud.minimap_allowed", false));
+    CHECK(shownWith("hud.minimap_allowed", true));
+    CHECK_FALSE(shownWith("battle.active", true));
+    CHECK(shownWith("battle.active", false));
+  }
 }
 
-TEST_CASE("the HUD shows the minimap of the current map round the player, north-up") {
+TEST_CASE("the HUD shows a small map whole, with the player and the partner where they are") {
   Content content;
   auto ui = hudUi(content);
 
+  // The disc shows 500 units round the middle of a map this small: (200, 100).
   MinimapGrid grid = walkableGrid(4, 2);
   ui->setMinimap(grid, "Ciudad <Archivo>");
   ui->setMinimapMarkers(MinimapMarker{.x = 200.0F, .z = 100.0F, .facingX = 1.0F, .facingZ = 0.0F},
                         std::nullopt);
   ui->update();
   CHECK(ui->elementText("hud", "minimap-name") == "Ciudad &lt;Archivo&gt;");
-  const auto frame = ui->elementCenter("hud", "minimap-frame");
+  const auto [centreX, centreY, discRadius] = minimapDisc(*ui);
   const auto player = ui->elementCenter("hud", "minimap-player");
-  REQUIRE(frame.has_value());
-  const Ui::Point frameAt = frame.value_or(Ui::Point{});
   REQUIRE(player.has_value());
-  const Ui::Point playerAt = player.value_or(Ui::Point{});
-  CHECK(playerAt.x == doctest::Approx(frameAt.x).epsilon(0.02));
-  CHECK(playerAt.y == doctest::Approx(frameAt.y).epsilon(0.02));
+  CHECK(player->x == doctest::Approx(centreX).epsilon(0.02));
+  CHECK(player->y == doctest::Approx(centreY).epsilon(0.02));
 
-  // The disc follows the player: its marker stays in the middle wherever it walks, and the partner
-  // shows where it stands from the player, east to the right and south down. The view's radius is
-  // the smallest (MinimapMinViewRadius: 800), so 200 units are a quarter of the disc's radius.
-  const auto radius = ui->elementRect("hud", "minimap-frame");
-  REQUIRE(radius.has_value());
-  const float discRadius = (radius->right - radius->left) / 2.0F;
+  // The map stays and the player walks on it; east is to the right and south down.
   ui->setMinimapMarkers(MinimapMarker{.x = 100.0F, .z = 150.0F, .facingX = 0.0F, .facingZ = 1.0F},
                         MinimapMarker{.x = 300.0F, .z = 50.0F, .facingX = 0.0F, .facingZ = -1.0F});
   ui->update();
-  const auto movedPlayer = ui->elementCenter("hud", "minimap-player");
+  const auto moved = ui->elementCenter("hud", "minimap-player");
   const auto partner = ui->elementCenter("hud", "minimap-partner");
-  REQUIRE(movedPlayer.has_value());
+  REQUIRE(moved.has_value());
   REQUIRE(partner.has_value());
-  const Ui::Point playerNow = movedPlayer.value_or(Ui::Point{});
-  const Ui::Point partnerNow = partner.value_or(Ui::Point{});
-  CHECK(playerNow.x == doctest::Approx(frameAt.x).epsilon(0.02));
-  CHECK(playerNow.y == doctest::Approx(frameAt.y).epsilon(0.02));
-  CHECK(partnerNow.x - frameAt.x == doctest::Approx(discRadius * 200.0F / 800.0F).epsilon(0.05));
-  CHECK(frameAt.y - partnerNow.y == doctest::Approx(discRadius * 100.0F / 800.0F).epsilon(0.05));
+  CHECK(centreX - moved->x == doctest::Approx(discRadius * 0.2F).epsilon(0.05));
+  CHECK(moved->y - centreY == doctest::Approx(discRadius * 0.1F).epsilon(0.05));
+  CHECK(partner->x - centreX == doctest::Approx(discRadius * 0.2F).epsilon(0.05));
+  CHECK(centreY - partner->y == doctest::Approx(discRadius * 0.1F).epsilon(0.05));
   CHECK_FALSE(ui->elementHasClass("hud", "minimap-partner", "pinned"));
 
   // A partner out of view waits on the rim, in its direction.
   ui->setMinimapMarkers(MinimapMarker{.x = 100.0F, .z = 150.0F, .facingX = 0.0F, .facingZ = 1.0F},
-                        MinimapMarker{.x = 3100.0F, .z = 150.0F, .facingX = 0.0F, .facingZ = 1.0F});
+                        MinimapMarker{.x = 3100.0F, .z = 100.0F, .facingX = 0.0F, .facingZ = 1.0F});
   ui->update();
   const auto pinned = ui->elementCenter("hud", "minimap-partner");
   REQUIRE(pinned.has_value());
   CHECK(ui->elementHasClass("hud", "minimap-partner", "pinned"));
-  CHECK(pinned.value_or(Ui::Point{}).x - frameAt.x ==
-        doctest::Approx(discRadius * 0.9F).epsilon(0.05));
-  CHECK(pinned.value_or(Ui::Point{}).y == doctest::Approx(frameAt.y).epsilon(0.02));
+  CHECK(pinned->x - centreX == doctest::Approx(discRadius * MinimapMarkRim).epsilon(0.05));
+  CHECK(pinned->y == doctest::Approx(centreY).epsilon(0.02));
 
   // A new map replaces the image.
   grid.columns = 2;
@@ -155,18 +145,68 @@ TEST_CASE("the HUD shows the minimap of the current map round the player, north-
   CHECK(ui->elementText("hud", "minimap-name") == "Casa");
 }
 
+TEST_CASE("the HUD's disc goes with the player over a wide map") {
+  Content content;
+  auto ui = hudUi(content);
+  ui->setMinimap(walkableGrid(80, 80), "Bosque");
+  for (const float x : {3000.0F, 4000.0F}) {
+    CAPTURE(x);
+    ui->setMinimapMarkers(MinimapMarker{.x = x, .z = 4000.0F}, MinimapMarker{.x = x, .z = 4900.0F});
+    ui->update();
+    const auto [centreX, centreY, discRadius] = minimapDisc(*ui);
+    const auto player = ui->elementCenter("hud", "minimap-player");
+    const auto partner = ui->elementCenter("hud", "minimap-partner");
+    REQUIRE(player.has_value());
+    REQUIRE(partner.has_value());
+    CHECK(player->x == doctest::Approx(centreX).epsilon(0.02));
+    CHECK(player->y == doctest::Approx(centreY).epsilon(0.02));
+    CHECK(partner->y - centreY == doctest::Approx(discRadius * 0.5F).epsilon(0.05));
+  }
+}
+
+TEST_CASE("the minimap marks the ways out, who talks and who sells, each in its own layer") {
+  Content content;
+  auto ui = minimapHud(content, "original", "Bosque");
+  const std::array<MinimapMark, 4> marks{
+      MinimapMark{.x = 400.0F, .z = 100.0F, .kind = MinimapMarkKind::Door},
+      MinimapMark{.x = 200.0F, .z = 4000.0F, .kind = MinimapMarkKind::Door, .pinned = true},
+      MinimapMark{.x = 100.0F, .z = 100.0F, .kind = MinimapMarkKind::Talker},
+      MinimapMark{.x = 4000.0F, .z = 100.0F, .kind = MinimapMarkKind::Shop}};
+  ui->setMinimapMarks(marks);
+  ui->setMinimapMarkers(MinimapMarker{.x = 200.0F, .z = 100.0F}, std::nullopt);
+  ui->update();
+  const auto [centreX, centreY, discRadius] = minimapDisc(*ui);
+  const auto door = ui->elementCenter("hud", "minimap-door-1");
+  const auto far = ui->elementCenter("hud", "minimap-door-2");
+  const auto talker = ui->elementCenter("hud", "minimap-talker-1");
+  REQUIRE(door.has_value());
+  REQUIRE(far.has_value());
+  REQUIRE(talker.has_value());
+  CHECK(door->x - centreX == doctest::Approx(discRadius * 0.4F).epsilon(0.05));
+  CHECK(centreX - talker->x == doctest::Approx(discRadius * 0.2F).epsilon(0.05));
+  // A door that waits is on the rim; what does not wait is hidden out of view.
+  CHECK(far->y - centreY == doctest::Approx(discRadius * MinimapMarkRim).epsilon(0.05));
+  CHECK(ui->elementHasClass("hud", "minimap-door-2", "pinned"));
+  CHECK(ui->styleProperty("hud", "minimap-shop-1", "display") == "none");
+
+  ui->setMinimapMarks({});
+  ui->setMinimapMarkers(MinimapMarker{.x = 200.0F, .z = 100.0F}, std::nullopt);
+  ui->update();
+  CHECK(ui->styleProperty("hud", "minimap-door-1", "display") == "none");
+  CHECK(ui->styleProperty("hud", "minimap-talker-1", "display") == "none");
+}
+
 TEST_CASE("the minimap marks the enemies in view round the player, under the player's arrow") {
   for (const std::string_view skin : {"original", "modern"}) {
     CAPTURE(skin);
     Content content;
     auto ui = minimapHud(content, skin, "Bosque");
-    // The view's radius is the smallest (MinimapMinViewRadius: 800): an enemy 400 east of the
-    // player is half way to the rim, one 400 north of it half way up, and one 2000 away is out of
-    // view.
+    // The disc shows 500 units round (200, 100): an enemy 250 east of there is half way to the rim,
+    // one 250 north of it half way up, and one 2000 away is out of view.
     const MinimapMarker player{.x = 100.0F, .z = 100.0F, .facingX = 0.0F, .facingZ = -1.0F};
     const std::array<MinimapMarker, 3> enemies{
-        MinimapMarker{.x = 500.0F, .z = 100.0F, .facingX = 0.0F, .facingZ = -1.0F},
-        MinimapMarker{.x = 100.0F, .z = -300.0F, .facingX = 0.0F, .facingZ = -1.0F},
+        MinimapMarker{.x = 450.0F, .z = 100.0F, .facingX = 0.0F, .facingZ = -1.0F},
+        MinimapMarker{.x = 200.0F, .z = -150.0F, .facingX = 0.0F, .facingZ = -1.0F},
         MinimapMarker{.x = 2100.0F, .z = 100.0F, .facingX = 0.0F, .facingZ = -1.0F}};
     ui->setMinimapMarkers(player, std::nullopt, enemies);
     ui->update();
@@ -193,9 +233,9 @@ TEST_CASE("the minimap marks the enemies in view round the player, under the pla
 
     // The enemies move with the frames: the east one walks closer, the far one comes into view.
     const std::array<MinimapMarker, 3> moved{
-        MinimapMarker{.x = 300.0F, .z = 100.0F, .facingX = 0.0F, .facingZ = -1.0F},
-        MinimapMarker{.x = 100.0F, .z = -300.0F, .facingX = 0.0F, .facingZ = -1.0F},
-        MinimapMarker{.x = 100.0F, .z = 500.0F, .facingX = 0.0F, .facingZ = -1.0F}};
+        MinimapMarker{.x = 325.0F, .z = 100.0F, .facingX = 0.0F, .facingZ = -1.0F},
+        MinimapMarker{.x = 200.0F, .z = -150.0F, .facingX = 0.0F, .facingZ = -1.0F},
+        MinimapMarker{.x = 200.0F, .z = 350.0F, .facingX = 0.0F, .facingZ = -1.0F}};
     ui->setMinimapMarkers(player, std::nullopt, moved);
     ui->update();
     const auto closer = ui->elementCenter("hud", "minimap-enemy-1");
@@ -223,11 +263,11 @@ TEST_CASE("the minimap marks the items on the ground in view, under the enemies'
     CAPTURE(skin);
     Content content;
     auto ui = minimapHud(content, skin, "Playa");
-    // The smallest view (800): an item 400 west of the player is half way to the rim, one 2000
-    // away is out of view; an enemy stands on the first item.
-    const MinimapMarker player{.x = 1000.0F, .z = 100.0F, .facingX = 0.0F, .facingZ = -1.0F};
+    // The disc shows 500 units round (200, 100): an item 250 west of there is half way to the rim,
+    // one far away is out of view; an enemy stands on the first item.
+    const MinimapMarker player{.x = 200.0F, .z = 100.0F, .facingX = 0.0F, .facingZ = -1.0F};
     const std::array<MinimapMarker, 2> items{
-        MinimapMarker{.x = 600.0F, .z = 100.0F, .facingX = 0.0F, .facingZ = -1.0F},
+        MinimapMarker{.x = -50.0F, .z = 100.0F, .facingX = 0.0F, .facingZ = -1.0F},
         MinimapMarker{.x = 3000.0F, .z = 100.0F, .facingX = 0.0F, .facingZ = -1.0F}};
     const std::array<MinimapMarker, 1> enemies{items[0]};
     ui->setMinimapMarkers(player, std::nullopt, enemies, items);

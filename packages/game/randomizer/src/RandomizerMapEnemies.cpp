@@ -77,6 +77,7 @@ void randomizeMapEnemies(const Randomizer& randomizer, std::string_view map,
     if (row == nullptr) {
       continue;
     }
+    npc.standIn = npc.standIn || row->id != original->id;
     npc.digimon = row->id;
     giveMoves(randomizer, map, slot, *row, npc);
   }

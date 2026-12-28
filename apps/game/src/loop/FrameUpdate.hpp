@@ -9,6 +9,8 @@
 namespace dwe::app {
 
 class Autotest;
+class CardDuelScreen;
+struct CardTableSound;
 class CoopLink;
 class FrameClock;
 class GameStarts;
@@ -38,6 +40,8 @@ public:
     CoopLink& coop;
     VersusLink& versus;
     SettingsApply& settings;
+    const CardDuelScreen& cardDuel;
+    CardTableSound& tableSound;
     SessionCommands& commands;
     FrameStats& frameStats;
     FrameClock& clock;

@@ -236,6 +236,11 @@ TEST_CASE("dget.c initTournamentSchedule: the registration's values read from th
   CHECK(rules.lastMinuteToday == 600);
   CHECK(rules.linesSection == 0x4D8);
   CHECK(rules.askOverlevelLine == 3);
+  CHECK(rules.away.counterScript == 213);
+  CHECK(rules.away.arenaTrigger == 205);
+  CHECK(rules.away.ownCounterScripts ==
+        std::vector<std::pair<std::int32_t, std::int32_t>>{{22, 102}});
+  CHECK(rules.away.ownCounterDays == std::vector<std::pair<std::int32_t, std::int32_t>>{{22, 21}});
   // pstat 2: today as is, tomorrow plus 0x80 (not wrapped at 30).
   CHECK(entryDay(rules, 12, 0) == 12);
   CHECK(entryDay(rules, 12, 1) == (13 | 0x80));
@@ -298,6 +303,14 @@ TEST_CASE("dget.c isTournamentEnabled: residents, the Grade A cup and the map's 
   CHECK_FALSE(cupOpen(rules, schedule, upTo, opening));
   set.insert(200 + 0x20);
   CHECK(cupOpen(rules, schedule, upTo, opening));
+  // How many it counts and asks for.
+  CHECK(cupProgress(rules, schedule, upTo, opening) ==
+        CupProgress{.rivals = 4, .rivalsNeeded = 1, .recruits = 2, .recruitsNeeded = 2});
+  CHECK(cupProgress(rules, schedule, mapList, opening) ==
+        CupProgress{.rivals = 1, .rivalsNeeded = 1, .recruitsNeeded = 2});
+  // A cup that asks for nothing counts its rivals all the same.
+  CHECK(cupProgress(rules, schedule, cupWith({0, 0, 0}, {0x10, 0x11}), opening) ==
+        CupProgress{.rivals = 1});
 }
 
 TEST_CASE("dget.c fillEnabledTournamentTable: five days, open cups packed, two days enterable") {

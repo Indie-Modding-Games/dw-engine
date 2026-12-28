@@ -147,3 +147,27 @@ TEST_CASE("a friendly duel: the other player's partner is the commanded rival, n
   CHECK(battle.result()->outcome == Outcome::Victory);
   CHECK(session->partner().state() == before);
 }
+
+TEST_CASE("in a Folder game the partner still attacks in a fight it has alone") {
+  using dwe::game::battle::BattleSystemId;
+  const TestPacks packs;
+  BattleRigAdapters adapters;
+  dwe::session::SessionDesc desc = dwe::session::testing::testSessionDesc(packs.files());
+  desc.modeId = "folder";
+  desc.battle = "folder";
+  desc.species = dwe::session::testing::fixtureFormsTable();
+  desc.systems = battleSystems(packs, adapters, nullptr);
+  const auto session = dwe::session::testing::startedSession(std::move(desc));
+  CHECK(startedMatch(adapters, *session, duelWithFoe()).system() == BattleSystemId::Folder);
+
+  BattleRequest request = duelWithFoe();
+  request.tamerless = true;
+  auto battle = startedMatch(adapters, *session, std::move(request));
+  CHECK(battle.system() == BattleSystemId::Classic);
+  constexpr int MostFrames = 3000;
+  for (int frame = 0; frame < MostFrames && !battle.finished(); ++frame) {
+    battle.step();
+  }
+  REQUIRE(battle.finished());
+  CHECK(battle.result()->outcome == Outcome::Victory);
+}

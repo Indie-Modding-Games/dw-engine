@@ -18,6 +18,13 @@ vcpkg_replace_string("${SOURCE_PATH}/tsf.h"
 vcpkg_replace_string("${SOURCE_PATH}/tsf.h"
     "{ 0                                , (0                                                  ) }, //16 ReverbEffectsSend (unsupported)"
     "{ GEN_INT                          , _TSFREGIONOFFSET(         int, reverbEffectsSend    ) }, //16 ReverbEffectsSend (stored)")
+
+# The original's sound chip smooths each sample over four neighbours, so slow notes stay clean; the
+# engine gives the synthesizer that filter in place of its straight line between two
+# (docs/architecture/audio.md, "Song levels").
+vcpkg_replace_string("${SOURCE_PATH}/tsf.h"
+    "val = (input[pos] * (1.0f - alpha) + input[nextPos] * alpha);"
+    "val = TSF_INTERPOLATE(input, pos, nextPos, alpha, region, isLooping, tmpLoopStart, tmpLoopEnd);")
 file(INSTALL "${SOURCE_PATH}/tsf.h" DESTINATION "${CURRENT_PACKAGES_DIR}/include")
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
 set(VCPKG_POLICY_EMPTY_PACKAGE enabled)

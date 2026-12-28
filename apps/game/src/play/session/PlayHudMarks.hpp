@@ -34,6 +34,9 @@ void publishFarmBubble(PlayParts& parts, bool fieldRunning);
 void refreshMinimap(PlayParts& parts);
 // The items lying on the ground the minimap marks now: none while minimap_items is off.
 [[nodiscard]] std::vector<ui::MinimapMarker> minimapItemMarkers(const PlayParts& parts);
+// The minimap's ways out and people (MinimapMarks.hpp), and the place the nearest way out leads
+// to, handed over when they changed.
+void publishMinimapMarks(PlayParts& parts, double frameSeconds);
 void publishMinimapAllowed(PlayParts& parts, const MinimapScene& scene);
 // The shop job's progress bar (ShopJobBar.hpp), published when what it shows changed.
 void publishShopJob(PlayParts& parts);

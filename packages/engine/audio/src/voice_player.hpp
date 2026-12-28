@@ -19,9 +19,10 @@ struct StereoGains {
   float right = 0.0F;
 };
 
-// The pan law: constant power for a mono clip (-3 dB per side in the centre), and balance for a
-// stereo clip, which keeps both sides whole in the centre.
-[[nodiscard]] StereoGains panGains(float pan, std::uint16_t channels);
+// Constant power, for a mono clip, is -3 dB per side in the centre. Balance keeps both sides whole
+// there: a stereo clip's, and the sound chip's for the voices of a bank.
+enum class PanLaw : std::uint8_t { ConstantPower, Balance };
+[[nodiscard]] StereoGains panGains(float pan, PanLaw law);
 
 // One voice on the audio thread: where it is in its clip, how fast it moves and how loud it is.
 class VoicePlayer {

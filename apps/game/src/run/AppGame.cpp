@@ -5,6 +5,8 @@
 
 #include "battle/PlayBattleOrders.hpp"
 #include "card_duel/CardDuelHub.hpp"
+#include "card_duel/CardDuelScreen.hpp"
+#include "card_duel/CardTableSound.hpp"
 #include "commands/ToolCommands.hpp"
 #include "core/settings/DisplayApply.hpp"
 #include "core/settings/OptionContents.hpp"
@@ -168,6 +170,9 @@ core::Result<void> addAppRoutes(AppGame& game) {
   if (auto added = game.composition->router().add(*game.routes.cardHub); !added) {
     return added;
   }
+  if (auto added = game.composition->router().add(game.routes.tableSound->cards); !added) {
+    return added;
+  }
   return game.composition->router().add(*game.display);
 }
 
@@ -241,9 +246,15 @@ std::expected<std::unique_ptr<AppGame>, int> AppGame::create(AppCore& core) {
                                         .files = core.shell.content().files(),
                                         .flow = game->flow,
                                         .newGameLook = game->newGame->look()}},
+      .controls =
+          ControlsController{
+              {.ui = core.ui.ui(), .input = game->input.input(), .config = core.config}},
   });
   game->routes.touchOptions = std::make_unique<TouchOptions>(
       TouchOptions::Deps{.ui = core.ui.ui(), .hud = core.touch->hud, .config = core.config});
+  game->composition->gameplay().cardDuel()->keepIn(&core.config);
+  game->routes.tableSound =
+      std::make_unique<CardTableSound>(*core.sound, core.shell.content().files());
   game->routes.cardHub = std::make_unique<CardDuelHub>(CardDuelHubDeps{
       .ui = core.ui.ui(),
       .files = core.shell.content().files(),

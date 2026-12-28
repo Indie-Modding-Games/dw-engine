@@ -1,0 +1,40 @@
+# The calendar (ui/calendar), opened from the pause menu: the cups of each day of the year.
+title: "Kalender"
+# The page's heading; the season follows when there are seasons.
+date: "Jaar {year} · Dag {day}"
+day: "Dag {day}"
+# {count} is two or more: today and tomorrow have their own words (collections.today, .tomorrow).
+in_days: "Over {count} dagen"
+# The cup the partner is entered in, or none.
+signed: "Ingeschreven"
+nobody: "Geen beker"
+# A day with no cups.
+none: "Geen bekers"
+none_note: "De arena rust op deze dag."
+# Before the city has its arena.
+no_arena: "De stad heeft nog geen arena."
+# What a cup is for the player. Won: once, whatever the day; not won yet is the collections screen's.
+open: "Open"
+closed: "Gesloten"
+won: "Al gewonnen"
+# A cup's card: its days of the year, the next one, when it takes entries (from the day before to an hour of that day) and
+# when the entered partner goes in.
+held: "Dagen"
+next: "Volgende"
+entries: "Inschrijving"
+entries_time: "dag {from} tot {to}, {time}"
+enter: "Toegang"
+enter_time: "{from} tot {to}"
+# After the partner's name.
+can: "Mag meedoen"
+cannot: "Mag niet meedoen"
+# What a closed cup asks for: how many of its rivals, and of those who can be recruited, live in the city.
+opens: "Gaat open"
+opens_how: "door winnen of werven"
+rivals: "Rivalen"
+recruits: "Te werven"
+result: "Resultaat"
+# What the keys at the foot do.
+key_day: "Dag"
+key_cup: "Beker"
+back: "Terug"

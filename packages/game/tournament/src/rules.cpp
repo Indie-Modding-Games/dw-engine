@@ -43,21 +43,7 @@ constexpr std::string_view MpDivisorKey = "mp_divisor";
 constexpr std::string_view PrioritiesKey = "priorities";
 constexpr std::string_view OpponentBaseStatsKey = "opponent_base_stats";
 constexpr std::string_view WinChancesKey = "win_chances";
-constexpr std::size_t PairSize = 2;
 constexpr std::size_t LevelSize = 3;
-
-std::vector<std::pair<std::int32_t, std::int32_t>> pairs(YamlReader& reader, const YamlNode& parent,
-                                                         std::string_view key) {
-  std::vector<std::pair<std::int32_t, std::int32_t>> values;
-  for (const YamlNode& pair : reader.sequence(reader.field(parent, key), key)) {
-    const auto both = reader.sequence(pair, key, PairSize);
-    if (both.size() == PairSize) {
-      values.emplace_back(reader.integer<std::int32_t>(both[0]),
-                          reader.integer<std::int32_t>(both[1]));
-    }
-  }
-  return values;
-}
 
 void readStory(YamlReader& reader, const YamlNode& root, TournamentRules& rules) {
   const YamlNode& story = reader.field(root, StoryKey);

@@ -160,13 +160,18 @@ void promptGlyph(void* user, const char* action, std::uint32_t length, HostPromp
             .symbol_length = hostLength(kept.symbol)};
 }
 
+std::uint32_t controlsRevision(void* user) {
+  return hostState(user).input.deviceInUse().controls;
+}
+
 constexpr HostInputTable InputTable{.size = sizeof(HostInputTable),
                                     .is_down = isDown,
                                     .was_pressed = wasPressed,
                                     .device = device,
                                     .gamepad_family = gamepadFamily,
                                     .prompt_label = promptLabel,
-                                    .prompt_glyph = promptGlyph};
+                                    .prompt_glyph = promptGlyph,
+                                    .controls_revision = controlsRevision};
 
 double nowSeconds(void* user) {
   return hostState(user).time.seconds();

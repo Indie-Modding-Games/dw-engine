@@ -30,6 +30,20 @@ bool moveOutOfCutOuts(UiCore& ui) {
   return moved;
 }
 
+// A screen drawn for the whole window keeps its size while it shows, whatever the menus take.
+void fitShownScreens(UiCore& ui) {
+  UiFit fit = menuFit();
+  ui.documents.forEachVisible([&fit](const Document& document) {
+    if (document.element->GetAttribute<Rml::String>(FitAttribute, "") == WindowFit) {
+      fit = UiFit::Design;
+    }
+  });
+  if (fit != ui.layout.fit) {
+    ui.layout.fit = fit;
+    applySize(ui, ui.desc.width, ui.desc.height);
+  }
+}
+
 } // namespace
 
 bool RmlUiFrame::handleEvent(const UiEvent& event) {
@@ -67,6 +81,7 @@ void RmlUiFrame::tick(double seconds) {
 }
 
 void RmlUiFrame::update() {
+  fitShownScreens(core_);
   warmOne(core_);
   const int windowWidth = core_.rml.context->GetDimensions().x;
   const std::vector<std::string>& modals = core_.documents.modalStack;

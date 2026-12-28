@@ -2,6 +2,8 @@
 
 #include <GamepadFamilies.hpp>
 
+#include <algorithm>
+
 namespace dwe::input {
 
 using namespace platform;
@@ -13,7 +15,7 @@ void InputEventVisitor::operator()(const KeyChanged& key) const {
   state_.devices_.useKeyboardMouse();
   state_.keyboardMouse_.setKey(key.key, key.down);
   if (key.down) {
-    notePressed(KeyBinding{key.key}, false);
+    notePressed(state_.controls_.player(), KeyBinding{key.key}, false);
   }
 }
 
@@ -21,7 +23,7 @@ void InputEventVisitor::operator()(const MouseButtonChanged& mouse) const {
   state_.devices_.useKeyboardMouse();
   state_.keyboardMouse_.setMouseButton(mouse.button, mouse.down);
   if (mouse.down) {
-    notePressed(MouseBinding{mouse.button}, true);
+    notePressed(state_.controls_.player(), MouseBinding{mouse.button}, true);
   }
 }
 
@@ -57,7 +59,7 @@ void InputEventVisitor::operator()(const GamepadButtonChanged& button) const {
   }
   state_.devices_.useGamepad(button.id);
   if (button.down) {
-    notePressed(GamepadButtonBinding{button.button}, false);
+    notePressed(padMap(button.id), GamepadButtonBinding{button.button}, false);
   }
 }
 
@@ -70,12 +72,21 @@ void InputEventVisitor::operator()(const GamepadAxisMoved& axis) const {
     state_.devices_.useGamepad(axis.id);
   }
   if (move->pressed) {
-    notePressed(*move->pressed, false);
+    notePressed(padMap(axis.id), *move->pressed, false);
   }
 }
 
-void InputEventVisitor::notePressed(const Binding& changed, bool byMouse) const {
-  state_.presses_.note(state_.map_, changed, byMouse);
+const ActionMap& InputEventVisitor::padMap(GamepadId id) const {
+  const bool touch = std::ranges::any_of(
+      state_.devices_.pads().connected(), [id](const gamepad::ConnectedGamepad& pad) {
+        return pad.id == id && pad.family == platform::GamepadFamily::Touch;
+      });
+  return touch ? state_.controls_.touch() : state_.controls_.player();
+}
+
+void InputEventVisitor::notePressed(const ActionMap& map, const Binding& changed,
+                                    bool byMouse) const {
+  state_.presses_.note(map, changed, byMouse);
 }
 
 } // namespace dwe::input

@@ -12,6 +12,7 @@
 #include <GameSession.hpp>
 #include <InventoryAdapter.hpp>
 #include <MapDocument.hpp>
+#include <MapVisits.hpp>
 #include <PartnerStatusView.hpp>
 #include <ScreenSettings.hpp>
 #include <SessionFieldFacts.hpp>
@@ -38,6 +39,8 @@
 #include <vector>
 
 #include "Composition.hpp"
+#include "MinimapMarks.hpp"
+#include "MinimapPicture.hpp"
 #include "battle_ground.hpp"
 #include "boss_arrival_scene.hpp"
 #include "care/field/FarmBubble.hpp"
@@ -84,6 +87,11 @@ constexpr float DangerMarkLift = 30.0F;
 // The farm bubble hangs this high over the farmer's feet: his three forms on the farm maps stand
 // 230 to 270 tall.
 constexpr float FarmBubbleLift = 280.0F;
+
+// How often the minimap looks for the ways out and for people to mark, in seconds, and the height
+// over somebody's feet that has to be in the window.
+constexpr double MarksLookSeconds = 0.25;
+constexpr float PersonMiddle = 80.0F;
 
 // How often a free field's snapshot is taken again, in real seconds.
 constexpr double SnapshotSeconds = 5.0;
@@ -236,8 +244,62 @@ void refreshMinimap(PlayParts& parts) {
   const std::span<const std::int32_t> stepExits =
       parts.core.scene->field().triggers().warps().stepExits();
   parts.hud.minimapStepExits.assign(stepExits.begin(), stepExits.end());
-  parts.core.ui.setMinimap(ui::minimapGridOf(parts.core.scene->queries().map(), stepExits),
-                           parts.core.scene->queries().mapNameKey());
+  const features::field::FieldQueries& field = parts.core.scene->queries();
+  ui::MinimapGrid grid = ui::minimapGridOf(field.map(), stepExits);
+  grid.picture = minimapPictureOf(field.smallPicture(), field.map(), grid);
+  parts.core.ui.setMinimap(grid, field.mapNameKey());
+  parts.hud.minimapMarks.people.enterMap();
+  parts.hud.minimapMarks.doors.clear();
+  parts.hud.minimapMarks.sinceLook = 0.0;
+}
+
+void publishMinimapMarks(PlayParts& parts, double frameSeconds) {
+  auto& marks = parts.hud.minimapMarks;
+  if (!parts.hud.minimapEnemies) {
+    return;
+  }
+  const FieldFeature& scene = *parts.core.scene;
+  const game::field::Field& field = scene.field();
+  const glm::vec3 host = field.actors().host().state().position;
+  const glm::vec2 player{host.x, host.z};
+  std::vector<MinimapPerson> people;
+  for (const game::field::NpcOnMap& npc : field.npcs().roster().all()) {
+    if (const std::optional<glm::vec3> at = field.npcs().roster().positionAt(npc.slot)) {
+      const std::optional<screens::WindowFraction> window =
+          npcMarkPoint(scene, npc.slot, PersonMiddle);
+      people.push_back({.slot = npc.slot,
+                        .scriptId = npc.scriptId,
+                        .at = {at->x, at->z},
+                        .inWindow = window && window->x > 0.0F && window->x < 1.0F &&
+                                    window->y > 0.0F && window->y < 1.0F});
+    }
+  }
+  marks.sinceLook += frameSeconds;
+  if (marks.sinceLook >= MarksLookSeconds) {
+    marks.sinceLook = 0.0;
+    const session::MapVisits* visits = parts.core.game.systems.world.mapVisits;
+    marks.people.meet(people, player);
+    marks.doors = minimapDoors(
+        field.terrain().collision(),
+        [&](std::int32_t trigger) { return game::field::triggerTargetOf(field, trigger); },
+        [&](std::string_view map) { return visits != nullptr && visits->visited(map); });
+  }
+  std::vector<ui::MinimapMark> shown = doorMarks(marks.doors);
+  shown.append_range(
+      marks.people.marks(people, parts.hud.minimapEnemies->allOf(storyMapScript(parts))));
+  if (shown != marks.shown) {
+    parts.core.ui.setMinimapMarks(shown);
+    marks.shown = std::move(shown);
+  }
+  const MinimapDoor* near = doorNear(marks.doors, player);
+  std::string exitKey = near == nullptr ? std::string{} : scene.queries().nameKeyOf(near->target);
+  if (exitKey == scene.queries().mapNameKey()) {
+    exitKey.clear();
+  }
+  if (exitKey != marks.exitKey) {
+    parts.core.ui.setSetting(MinimapExitSetting, exitKey);
+    marks.exitKey = std::move(exitKey);
+  }
 }
 
 std::vector<ui::MinimapMarker> minimapItemMarkers(const PlayParts& parts) {

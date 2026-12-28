@@ -27,6 +27,9 @@ public:
     const modules::OptionalPort<BattleBagPort>& battleBag;
     // What the partner or the bag changed, for the facts the game's guards read; may be empty.
     std::function<void()> changed;
+    // Plays the praise or the scold in the field (PraiseScoldCall::play); false when it cannot now,
+    // and then it counts at once. May be empty.
+    std::function<bool(bool scold)> gesture = {};
   };
 
   explicit PartnerMenuController(Deps deps) : deps_(std::move(deps)) {}
@@ -53,6 +56,7 @@ public:
   void scold();
 
 private:
+  void care(bool scold);
   void changed() const;
 
   Deps deps_;

@@ -22,6 +22,8 @@
 #include <vector>
 
 #include "common.hpp"
+#include "core/settings/StyleOptions.hpp"
+#include "inventory/field_items/ItemDrawingsChoice.hpp"
 
 namespace dwe::app {
 
@@ -254,6 +256,11 @@ void FieldItemsScreen::show(FieldFeature& scene) const {
           {.position = ground->position, .icon = icon->cell, .palette = icon->palette});
     }
   }
+  const ui::Ui& ui = *parts_.deps.ui;
+  const ui::UiValue style = ui.setting(ItemArtSetting);
+  const std::string* itemArt = std::get_if<std::string>(&style);
+  scene.parts().overlays.itemSprites.setDrawings(
+      itemDrawingsOf(ui.skin(), itemArt != nullptr ? *itemArt : std::string_view{}));
   scene.parts().overlays.itemSprites.setGroundItems(std::move(sprites));
   // map_object.c: renderChest draws each chest at its place turned by its rotation, and its drawer
   // (the second object, linked to the chest) moved along the chest's own z (the original's -z is

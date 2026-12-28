@@ -82,19 +82,21 @@ inline constexpr std::array<std::string_view, 18> GraphicsRows{
     "shadows",         "weather",       "seasons"};
 inline constexpr std::array<std::string_view, 3> SoundRows{"music-volume", "effects-volume",
                                                            "nature-volume"};
-inline constexpr std::array<std::string_view, 14> InterfaceRows{
-    "ui-skin",      "ui-scale",        "language",      "text-font",         "translated-signs",
-    "show-minimap", "minimap-enemies", "digital-time",  "need-bubble-style", "need-meters",
-    "danger-alert", "damage-arrows",   "favorite-food", "reduce-flashes"};
+inline constexpr std::array<std::string_view, 17> InterfaceRows{
+    "ui-skin",          "controls",     "ui-scale",        "language",      "text-font",
+    "translated-signs", "show-minimap", "minimap-enemies", "digital-time",  "need-bubble-style",
+    "need-meters",      "danger-alert", "damage-arrows",   "favorite-food", "reduce-flashes",
+    "reduced-motion",   "card-motion"};
 inline const std::array<Tab, 4> Tabs{{{.id = "game", .rows = GameRows},
                                       {.id = "graphics", .rows = GraphicsRows},
                                       {.id = "sound", .rows = SoundRows},
                                       {.id = "interface", .rows = InterfaceRows}}};
 // The original skin adds its font row after the original-look text's.
-inline constexpr std::array<std::string_view, 15> OriginalInterfaceRows{
-    "ui-skin",          "ui-scale",     "language",        "text-font",     "original-font",
-    "translated-signs", "show-minimap", "minimap-enemies", "digital-time",  "need-bubble-style",
-    "need-meters",      "danger-alert", "damage-arrows",   "favorite-food", "reduce-flashes"};
+inline constexpr std::array<std::string_view, 18> OriginalInterfaceRows{
+    "ui-skin",           "controls",         "ui-scale",     "language",        "text-font",
+    "original-font",     "translated-signs", "show-minimap", "minimap-enemies", "digital-time",
+    "need-bubble-style", "need-meters",      "danger-alert", "damage-arrows",   "favorite-food",
+    "reduce-flashes",    "reduced-motion",   "card-motion"};
 // The game's rows with the item icons' one in its place.
 inline constexpr auto RenewedIconGameRows = [] {
   constexpr std::size_t Place = 2;
@@ -176,7 +178,7 @@ inline void click(Screen& screen, std::string_view id) {
 template <class Check>
 void forEachLook(std::span<const std::string_view> languages, const Check& check) {
   for (const std::string_view language : languages) {
-    for (const std::string_view skin : {"original", "modern", "pixel", "devvago"}) {
+    for (const std::string_view skin : {"original", "ribbon", "modern", "pixel", "devvago"}) {
       CAPTURE(language);
       CAPTURE(skin);
       Screen screen{Menu, language};

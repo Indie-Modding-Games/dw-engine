@@ -25,6 +25,11 @@ constexpr std::string_view CycleDaysKey = "cycle_days";
 constexpr std::string_view RecruitTriggerEndKey = "recruit_trigger_end";
 constexpr std::string_view GradeAWonTriggerKey = "grade_a_won_trigger";
 constexpr std::string_view LocalListSectionKey = "local_list_section";
+constexpr std::string_view CountersKey = "counters";
+constexpr std::string_view ArenaTriggerKey = "arena_trigger";
+constexpr std::string_view CounterScriptKey = "script";
+constexpr std::string_view OwnCounterScriptsKey = "own";
+constexpr std::string_view OwnCounterDaysKey = "own_days";
 constexpr std::string_view LinesKey = "lines";
 constexpr std::string_view ScheduleLinesSectionKey = "section";
 constexpr std::string_view TitleKey = "title";
@@ -64,6 +69,20 @@ std::int32_t countSet(std::span<const std::int32_t> species, std::int32_t base,
       std::ranges::count_if(species, [&](std::int32_t number) { return trigger(base + number); }));
 }
 
+void readCounters(YamlReader& reader, const YamlNode& schedule, ScheduleRules& rules) {
+  const YamlNode* counters = schedule.find(CountersKey);
+  if (counters == nullptr ||
+      !reader.expectKeys(*counters, CountersKey,
+                         {CounterScriptKey, OwnCounterScriptsKey, OwnCounterDaysKey})) {
+    return;
+  }
+  rules.away.counterScript = integer(reader, *counters, CounterScriptKey);
+  rules.away.ownCounterScripts = pairs(reader, *counters, OwnCounterScriptsKey);
+  if (counters->find(OwnCounterDaysKey) != nullptr) {
+    rules.away.ownCounterDays = pairs(reader, *counters, OwnCounterDaysKey);
+  }
+}
+
 } // namespace
 
 core::Result<ScheduleRules> parseScheduleRules(const ruleset::Section& section) {
@@ -74,7 +93,7 @@ core::Result<ScheduleRules> parseScheduleRules(const ruleset::Section& section) 
                         {DayVariableKey, SpeciesVariableKey, TomorrowFlagKey, RegisteredTriggersKey,
                          OverlevelTriggerKey, LastMinuteTodayKey, CycleDaysKey,
                          RecruitTriggerEndKey, GradeAWonTriggerKey, LocalListSectionKey, LinesKey,
-                         SoundsKey, NoticeKey})) {
+                         SoundsKey, NoticeKey, CountersKey, ArenaTriggerKey})) {
     rules.dayVariable = integer(reader, schedule, DayVariableKey);
     rules.speciesVariable = integer(reader, schedule, SpeciesVariableKey);
     rules.tomorrowFlag = integer(reader, schedule, TomorrowFlagKey);
@@ -88,6 +107,8 @@ core::Result<ScheduleRules> parseScheduleRules(const ruleset::Section& section) 
     rules.recruitTriggerEnd = integer(reader, schedule, RecruitTriggerEndKey);
     rules.gradeAWonTrigger = integer(reader, schedule, GradeAWonTriggerKey);
     rules.localListSection = integer(reader, schedule, LocalListSectionKey);
+    rules.away.arenaTrigger = reader.optionalInteger<std::int32_t>(schedule, ArenaTriggerKey);
+    readCounters(reader, schedule, rules);
     const YamlNode& lines = reader.field(schedule, LinesKey);
     if (reader.expectKeys(
             lines, LinesKey,
@@ -164,40 +185,46 @@ core::Result<TournamentTable> parseTournamentTable(const YamlNode& document) {
   return table;
 }
 
-bool cupOpen(const TournamentRules& rules, const ScheduleRules& schedule, const CupData& data,
-             const CupOpening& opening) {
-  const std::int32_t triggersNeeded = requirement(data, TriggersAt);
-  const std::int32_t winsNeeded = requirement(data, WinsAt);
-  const std::int32_t type = requirement(data, TypeAt);
-  if (triggersNeeded == 0) {
-    return true;
-  }
+CupProgress cupProgress(const TournamentRules& rules, const ScheduleRules& schedule,
+                        const CupData& data, const CupOpening& opening) {
+  CupProgress progress{.rivalsNeeded = requirement(data, TriggersAt)};
   // The rivals' residents, or every resident trigger when the cup lists no rivals.
-  std::int32_t residents = 0;
   if (!data.rivals.empty()) {
-    residents = countSet(data.rivals, rules.recruitTriggerBase, opening.trigger);
+    progress.rivals = countSet(data.rivals, rules.recruitTriggerBase, opening.trigger);
   } else {
     for (std::int32_t trigger = rules.recruitTriggerBase; trigger < schedule.recruitTriggerEnd;
          ++trigger) {
-      residents += opening.trigger(trigger) ? 1 : 0;
+      progress.rivals += opening.trigger(trigger) ? 1 : 0;
     }
   }
-  if (residents < triggersNeeded) {
-    return false;
+  if (progress.rivalsNeeded == 0) {
+    return progress;
   }
+  const std::int32_t type = requirement(data, TypeAt);
   switch (static_cast<Requirement>(type)) {
   case Requirement::None:
-    return true;
+    return progress;
   case Requirement::GradeAWon:
-    return opening.trigger(schedule.gradeAWonTrigger);
+    progress.gradeANeeded = true;
+    progress.gradeAWon = opening.trigger(schedule.gradeAWonTrigger);
+    return progress;
   case Requirement::LocalList:
-    return countSet(opening.localList, rules.recruitTriggerBase, opening.trigger) >= winsNeeded;
+    progress.recruitsNeeded = requirement(data, WinsAt);
+    progress.recruits = countSet(opening.localList, rules.recruitTriggerBase, opening.trigger);
+    return progress;
   }
   // Any other type: the rivals up to the first of a higher species number than the type.
   const auto upTo =
       std::ranges::find_if(data.rivals, [&](std::int32_t number) { return number > type; });
   const std::span<const std::int32_t> counted{data.rivals.begin(), upTo};
-  return countSet(counted, rules.recruitTriggerBase, opening.trigger) >= winsNeeded;
+  progress.recruitsNeeded = requirement(data, WinsAt);
+  progress.recruits = countSet(counted, rules.recruitTriggerBase, opening.trigger);
+  return progress;
+}
+
+bool cupOpen(const TournamentRules& rules, const ScheduleRules& schedule, const CupData& data,
+             const CupOpening& opening) {
+  return cupProgress(rules, schedule, data, opening).open();
 }
 
 Schedule buildSchedule(const ScheduleRules& rules, const TournamentTable& table,

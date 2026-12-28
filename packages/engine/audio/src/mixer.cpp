@@ -3,28 +3,9 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <utility>
 #include <variant>
 
-#include "voices/VolumeRamp.hpp"
-
 namespace dwe::audio {
-
-namespace {
-
-constexpr std::size_t busVolume(Bus bus) {
-  switch (bus) {
-  case Bus::Music:
-    return std::to_underlying(VolumeControl::Music);
-  case Bus::Nature:
-    return std::to_underlying(VolumeControl::Nature);
-  case Bus::Effects:
-    break;
-  }
-  return std::to_underlying(VolumeControl::Effects);
-}
-
-} // namespace
 
 Mixer::Mixer(OrderQueue& orders, EndQueue& ends, VoicePositions& positions,
              std::atomic<std::uint64_t>& musicTaken)
@@ -75,7 +56,7 @@ void Mixer::apply(const LoudnessOrder& order) noexcept {
 }
 
 void Mixer::apply(const VolumeOrder& order) noexcept {
-  volumes_[std::to_underlying(order.control)].target = order.volume;
+  gains_.set(order.control, order.volume);
 }
 
 void Mixer::apply(const MusicOrder& order) noexcept {
@@ -100,12 +81,11 @@ void Mixer::renderPass(std::span<float> frames) {
   const std::size_t frameCount = frames.size() / OutputChannels;
   const std::span send = std::span{reverbSend_}.first(frames.size());
   std::ranges::fill(send, 0.0F);
-  rampBusGains(frameCount);
+  gains_.ramp(frameCount);
   for (std::size_t slot = 0; slot < voices_.size(); ++slot) {
     VoicePlayer& voice = voices_[slot];
     if (voice.state() == VoicePlayer::State::Playing) {
-      const auto& gains = busGains_[std::to_underlying(voice.bus())];
-      voice.mixInto(frames, send, std::span{gains}.first(frameCount));
+      voice.mixInto(frames, send, gains_.bus(voice.bus()).first(frameCount));
       positions_[slot].store(packVoicePosition(voice.voice().generation, voice.playedFrames()),
                              std::memory_order_relaxed);
     }
@@ -113,8 +93,9 @@ void Mixer::renderPass(std::span<float> frames) {
       reportEnd(voice);
     }
   }
-  music_.mixInto(frames, send,
-                 std::span{busGains_[std::to_underlying(Bus::Music)]}.first(frameCount));
+  if (!gains_.songWaits()) {
+    music_.mixInto(frames, send, gains_.song().first(frameCount));
+  }
   if (reverbOn_) {
     reverb_.process(send, frames);
   }
@@ -122,20 +103,6 @@ void Mixer::renderPass(std::span<float> frames) {
   // that got this far becomes silence instead of reaching the device.
   for (float& sample : frames) {
     sample = std::isnan(sample) ? 0.0F : std::clamp(sample, -1.0F, 1.0F);
-  }
-}
-
-void Mixer::rampBusGains(std::size_t frameCount) {
-  Ramp& master = volumes_[std::to_underlying(VolumeControl::Master)];
-  for (std::size_t i = 0; i < frameCount; ++i) {
-    for (Ramp& volume : volumes_) {
-      volume.current = rampToward(volume.current, volume.target);
-    }
-    for (const Bus bus : {Bus::Music, Bus::Effects, Bus::Nature}) {
-      const float lift = bus == Bus::Nature ? NatureLift : 1.0F;
-      busGains_[std::to_underlying(bus)][i] =
-          master.current * volumes_[busVolume(bus)].current * lift;
-    }
   }
 }
 

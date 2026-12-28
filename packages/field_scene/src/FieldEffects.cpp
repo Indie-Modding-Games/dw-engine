@@ -123,6 +123,13 @@ void FieldEffects::addCloud(std::int32_t x, std::int32_t z, FieldEffectBirth bir
   shown_.clouds.push_back({.x = x, .z = z, .state = state, .born = state});
 }
 
+void FieldEffects::addDust(OriginalPoint at, float size, glm::vec3 tint) {
+  if (shown_.clouds.size() < MaxClouds) {
+    shown_.clouds.push_back(
+        {.x = at.x, .z = at.z, .ground = at.y, .size = size, .tint = tint, .soft = true});
+  }
+}
+
 std::optional<glm::ivec3> fieldSparkColor(std::int32_t kind) {
   if (kind < 0 || kind >= static_cast<std::int32_t>(SparkColors.size())) {
     return std::nullopt;

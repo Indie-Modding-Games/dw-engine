@@ -5,6 +5,7 @@
 #include <CoreNumberText.hpp>
 #include <PoopCareAdapter.hpp>
 #include <SessionActivities.hpp>
+#include <SessionDateJump.hpp>
 
 #include <charconv>
 #include <string>
@@ -34,13 +35,19 @@ void CareCommands::bind(script::ScriptVm& scripts) {
   scripts.bindCommand(ScoldDebugCommand, queue(Kind::Scold));
   scripts.bindCommand(ClockSpeedCommand, queue(Kind::ClockSpeed));
   scripts.bindCommand(CarerPointsCommand, queue(Kind::CarerPoints));
+  scripts.bindCommand(DateCommand, queue(Kind::Date));
+  scripts.bindCommand(HealCommand, queue(Kind::Heal));
 }
 
-bool CareCommands::apply(session::GameSession& session, session::PoopCareAdapter* carer) {
+bool CareCommands::apply(session::GameSession& session, session::PoopCareAdapter* carer,
+                         const std::function<bool()>& scoldScene) {
   const std::vector<Queued> commands = std::exchange(queued_, {});
   for (const Queued& command : commands) {
     if (!session.playing()) {
       core::logWarning("{}", core::formatMessage(messages::CareCommandFailed, messages::NoGame));
+      continue;
+    }
+    if (command.kind == Kind::Scold && scoldScene && scoldScene()) {
       continue;
     }
     if (auto done = run(session, carer, command); !done) {
@@ -79,6 +86,11 @@ core::Result<void> CareCommands::run(session::GameSession& session, session::Poo
     return setClockSpeed(session, command.argument);
   case Kind::CarerPoints:
     return addCarerPoints(session, carer, command.argument);
+  case Kind::Date:
+    return changeDate(session, command.argument);
+  case Kind::Heal:
+    heal(session);
+    return {};
   }
   return {};
 }
@@ -109,6 +121,28 @@ core::Result<void> CareCommands::setClockSpeed(session::GameSession& session,
   session.clock().setSpeed(speed);
   core::logInfo("{}", core::formatMessage(messages::ClockSpeedSet, speed));
   return {};
+}
+
+core::Result<void> CareCommands::changeDate(session::GameSession& session,
+                                            std::string_view argument) {
+  const auto jump = session::readDateJump(argument, session.clock());
+  if (!jump) {
+    return std::unexpected{jump.error()};
+  }
+  if (auto moved = session::jumpToDate(session, *jump); !moved) {
+    return moved;
+  }
+  const ruleset::GameTime now = session.clock().time();
+  core::logInfo("{}", core::formatMessage(messages::DateSet, now.year + 1, now.day + 1, now.hour,
+                                          now.minute));
+  return {};
+}
+
+void CareCommands::heal(session::GameSession& session) {
+  game::partner::PartnerStats stats = session.partner().state().stats;
+  stats.refill();
+  session.partner().growth().setStats(stats);
+  core::logInfo("{}", messages::PartnerHealed);
 }
 
 core::Result<void> CareCommands::addCarerPoints(session::GameSession& session,

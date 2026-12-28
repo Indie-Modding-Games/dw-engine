@@ -133,9 +133,10 @@ void MusicPlayer::dispatch(const assets::SongEvent& event) noexcept {
     tsf_channel_note_off(synth_, channel, event.key);
     break;
   case Kind::Control:
-    // The original's channel volume is linear; the synthesizer's MIDI volume is a cubic curve.
+    // The original squares the channel volume; the synthesizer's MIDI volume is a cubic curve.
     if (event.key == ChannelVolume) {
-      tsf_channel_set_volume(synth_, channel, static_cast<float>(event.value) / MidiMax);
+      const float level = static_cast<float>(event.value) / MidiMax;
+      tsf_channel_set_volume(synth_, channel, level * level);
     } else {
       tsf_channel_midi_control(synth_, channel, event.key, static_cast<int>(event.value));
     }

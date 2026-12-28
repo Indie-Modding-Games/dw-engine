@@ -20,6 +20,7 @@ dwe_add_module(render
         src/MapCamera.cpp
         src/MapViewpoint.cpp
         src/MapLayerInstances.cpp
+        src/MapLayerPart.cpp
         src/RenderMapLayers.cpp
         src/RenderMapScene.cpp
         src/MapCutouts.cpp
@@ -47,6 +48,7 @@ dwe_add_module(render
         src/map/MapHdTarget.cpp
         src/map/MapHdUpscale.cpp
         src/map/MapLayerDrawer.cpp
+        src/map/MapSmallPicture.cpp
         src/map/MapLayeredCover.cpp
         src/map/LayeredBox.cpp
         src/map/MapLayeredFalls.cpp
@@ -61,7 +63,12 @@ dwe_add_module(render
         src/map/MapLayeredPipelines.cpp
         src/map/MapLayeredPlanes.cpp
         src/map/MapLayeredPoints.cpp
+        src/map/PieceCover.cpp
+        src/map/PieceOpenings.cpp
+        src/map/InsectPath.cpp
+        src/map/InsectWander.cpp
         src/map/MapLayeredGrit.cpp
+        src/map/MapLayeredInsects.cpp
         src/map/MapLayeredJets.cpp
         src/map/MapLayeredQuads.cpp
         src/map/MapLayeredScene.cpp

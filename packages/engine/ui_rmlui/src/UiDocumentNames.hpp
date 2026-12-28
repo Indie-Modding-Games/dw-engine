@@ -20,7 +20,7 @@ inline constexpr std::string_view MinimapPartner = "minimap-partner";
 // The enemies on the map (an engine improvement; the original has no minimap): the UI fills this
 // element of #minimap-frame with one <img class="marker enemy"> per enemy in view, with the ids
 // MinimapEnemyPrefix 1, 2..., placed in percent of the frame as the partner, and hides the ones it
-// does not need (display: none). An enemy out of the disc's view (MinimapEnemyRim) is hidden, not
+// does not need (display: none). An enemy out of the disc's view (MinimapMarkRim) is hidden, not
 // pinned. The element goes before the partner's and the player's markers so they draw over the
 // enemies.
 inline constexpr std::string_view MinimapEnemies = "minimap-enemies";
@@ -30,7 +30,21 @@ inline constexpr std::string_view MinimapEnemyPrefix = "minimap-enemy-";
 // before the enemies' so an enemy draws over an item at the same place.
 inline constexpr std::string_view MinimapItems = "minimap-items";
 inline constexpr std::string_view MinimapItemPrefix = "minimap-item-";
+// The ways out of the map, and who there is to talk to and to buy from: filled as the enemies are,
+// with <img class="marker door">, "marker talker" and "marker shop". A door the game names waits on
+// the rim (class pinned) when it is out of view.
+inline constexpr std::string_view MinimapDoors = "minimap-doors";
+inline constexpr std::string_view MinimapDoorPrefix = "minimap-door-";
+inline constexpr std::string_view MinimapTalkers = "minimap-talkers";
+inline constexpr std::string_view MinimapTalkerPrefix = "minimap-talker-";
+inline constexpr std::string_view MinimapShops = "minimap-shops";
+inline constexpr std::string_view MinimapShopPrefix = "minimap-shop-";
 } // namespace hud
+
+// <body data-ui-fit="window">: the screen is laid out for the whole window, so the menus' half
+// steps (DpScale.hpp) do not apply while it shows.
+inline constexpr const char* FitAttribute = "data-ui-fit";
+inline constexpr std::string_view WindowFit = "window";
 
 // The attribute that gives an element its text by key, in the player's language: <span
 // text-key="hud.menu"/>. The UI fills the element when the document loads and again when the

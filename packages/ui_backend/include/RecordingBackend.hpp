@@ -30,6 +30,7 @@ enum class StepKind : std::uint8_t {
   Cue,
   Minimap,
   Markers,
+  MinimapMarks,
   Image,
   Split,
   Skin,

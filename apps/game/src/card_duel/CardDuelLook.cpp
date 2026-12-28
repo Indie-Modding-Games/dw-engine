@@ -1,12 +1,14 @@
 #include "CardDuelLook.hpp"
 
 #include <AssetId.hpp>
+#include <CardDuelMusic.hpp>
 #include <CardDuelSeats.hpp>
 #include <CoreLog.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <format>
 #include <string_view>
+#include <utility>
 
 namespace dwe::app {
 namespace {
@@ -45,6 +47,17 @@ CardDuelSeatLook seatLook(const assets::VirtualFileSystem& files, const duel::Du
   return look;
 }
 
+CardTableScore tableScore(const assets::VirtualFileSystem& files, std::string_view theme) {
+  auto music = duel::loadDuelMusic(files);
+  if (!music) {
+    core::logWarning("[card_duel] {}", music.error().message);
+    return {};
+  }
+  return {.track = music->trackFor(theme),
+          .won = std::move(music->won),
+          .lost = std::move(music->lost)};
+}
+
 } // namespace
 
 std::string CardDuelLook::pictureOf(duel::CardId card) const {
@@ -81,6 +94,7 @@ CardDuelLook cardDuelLook(const assets::VirtualFileSystem& files, const duel::Ca
     look.table = pathOf(files, TableFolder, seats->rival.theme);
   }
   look.seats = {seatLook(files, seats->player), seatLook(files, rival)};
+  look.music = tableScore(files, rival.theme);
   return look;
 }
 

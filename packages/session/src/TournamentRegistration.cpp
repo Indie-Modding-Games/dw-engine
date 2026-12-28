@@ -128,6 +128,20 @@ bool TournamentRegistration::registered() const {
   return set && *set;
 }
 
+std::optional<CupEntry> TournamentRegistration::entry(std::int32_t daysPerYear) const {
+  const game::tournament::ScheduleRules* schedule = tables_->scheduleRules();
+  if (!registered() || schedule == nullptr || daysPerYear <= 0) {
+    return std::nullopt;
+  }
+  const game::story::StoryState& story = desc_.story->state();
+  const auto cup = story.variable(tables_->rules()->cupVariable);
+  const auto day = story.variable(schedule->dayVariable);
+  if (!cup || !day) {
+    return std::nullopt;
+  }
+  return CupEntry{.cup = *cup, .day = (*day & ~schedule->tomorrowFlag) % daysPerYear};
+}
+
 core::Result<game::tournament::Schedule>
 TournamentRegistration::openSchedule(GameSession& session) {
   const game::tournament::TournamentRules* rules = tables_->rules();

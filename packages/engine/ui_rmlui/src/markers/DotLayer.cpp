@@ -64,18 +64,34 @@ std::vector<DotLayer> findDotLayers(const DocumentMap& documents) {
   return layers;
 }
 
-std::vector<MarkerState> dotStates(const MinimapShown* minimap, const MinimapMarker& player,
+MarkerState markOnDisc(const MinimapShown& minimap, float x, float z, bool pinned) {
+  const MinimapDiscPoint at = locateOnDisc(minimap.centreX, minimap.centreZ,
+                                           minimap.stage.viewRadius, x, z, MinimapMarkRim);
+  return at.pinned && !pinned ? MarkerState{}
+                              : markerAt(0.5F + (at.x / 2.0F), 0.5F + (at.y / 2.0F), 0, at.pinned);
+}
+
+std::vector<MarkerState> dotStates(const MinimapShown* minimap,
                                    std::span<const MinimapMarker> points) {
   std::vector<MarkerState> states;
-  if (minimap == nullptr) {
-    return states;
+  if (minimap != nullptr) {
+    states.reserve(points.size());
+    for (const MinimapMarker& point : points) {
+      states.push_back(markOnDisc(*minimap, point.x, point.z, false));
+    }
   }
-  states.reserve(points.size());
-  for (const MinimapMarker& point : points) {
-    const MinimapDiscPoint at =
-        locateOnDisc(player.x, player.z, minimap->viewRadius, point.x, point.z, MinimapEnemyRim);
-    states.push_back(at.pinned ? MarkerState{}
-                               : markerAt(0.5F + (at.x / 2.0F), 0.5F + (at.y / 2.0F), 0, false));
+  return states;
+}
+
+std::vector<MarkerState> dotStates(const MinimapShown* minimap, std::span<const MinimapMark> marks,
+                                   MinimapMarkKind kind) {
+  std::vector<MarkerState> states;
+  if (minimap != nullptr) {
+    for (const MinimapMark& mark : marks) {
+      if (mark.kind == kind) {
+        states.push_back(markOnDisc(*minimap, mark.x, mark.z, mark.pinned));
+      }
+    }
   }
   return states;
 }

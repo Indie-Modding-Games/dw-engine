@@ -17,6 +17,10 @@ const assets::MapDocument& FieldQueriesView::map() const {
   return core_.map.document;
 }
 
+const assets::Image& FieldQueriesView::smallPicture() const {
+  return core_.map.smallPicture;
+}
+
 const std::string& FieldQueriesView::mapNameKey() const {
   return core_.shown.mapNameKey;
 }

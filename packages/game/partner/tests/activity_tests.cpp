@@ -45,6 +45,21 @@ TEST_CASE("care.md battles: a battle across midnight adds a day of age and an ev
   CHECK(has(raising.partner().takeEvents(), EventKind::NewDay));
 }
 
+TEST_CASE("care.md battles: a cup's match takes no time, not the day until the same minute") {
+  OriginalRuleset original;
+  Raising raising(original.rules());
+  raising.quiet();
+  raising.skipTo(10, 0);
+  static_cast<void>(raising.clock().advanceFrames(1));
+  const auto before = raising.clock().time();
+  BattleConsequences match = wonBattle(false);
+  match.elapsedMinutes = 0;
+  raising.partner().activities().applyBattle(match, raising.clock());
+  CHECK(raising.clock().time() == before);
+  CHECK(raising.state().life.age == 0);
+  CHECK_FALSE(has(raising.partner().takeEvents(), EventKind::NewDay));
+}
+
 TEST_CASE(
     "care.md battles: a battle's minutes bring the meal closer and move the toilet one step per poop step") {
   // tamer.c: advanceBattleTime: two toilet steps for its 20 minutes, one per

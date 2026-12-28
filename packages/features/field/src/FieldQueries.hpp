@@ -1,5 +1,6 @@
 #pragma once
 
+#include <AssetsImage.hpp>
 #include <MapDocument.hpp>
 #include <MapTable.hpp>
 #include <SceneWorld.hpp>
@@ -42,6 +43,8 @@ public:
 
   [[nodiscard]] virtual const scene::World& world() const = 0;
   [[nodiscard]] virtual const assets::MapDocument& map() const = 0;
+  // The map's picture by day, small and opaque; empty when it has none.
+  [[nodiscard]] virtual const assets::Image& smallPicture() const = 0;
   // The key of the current map's name among the texts (nameKeyOf), empty when it has none.
   [[nodiscard]] virtual const std::string& mapNameKey() const = 0;
   // The key of a map's name among the texts (mapNameKeyOf with the map table).

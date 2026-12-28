@@ -1,5 +1,6 @@
 #pragma once
 
+#include <AssetsImage.hpp>
 #include <AssetsMapPatch.hpp>
 #include <CoreError.hpp>
 #include <MapCamera.hpp>
@@ -62,10 +63,14 @@ struct MapSceneData {
   std::optional<assets::MapLayerImages> layers;
   // Where their water meets the land, if they have any.
   MapWaterShore shore;
-  // Whether the renewed art draws it: only then its props and doors are that art's too.
+  // Whether the renewed art draws it, or a pack over that art: only then its props and doors are
+  // that art's too.
   bool renewed = false;
   // How lit its ground is from place to place, if it is renewed.
   MapGroundLight ground{};
+
+  // The map by day, small and opaque, for the minimap (map/MapSmallPicture.hpp).
+  assets::Image smallPicture{};
 
   // Reads it, once what the map is drawn with is known.
   void lightGround();
@@ -87,10 +92,10 @@ struct MapSceneData {
 core::Result<MapSceneData> loadMapSceneData(const assets::VirtualFileSystem& vfs,
                                             std::string_view mapId);
 // The same with more patches applied last (assets::loadMapDocument's `extra`) and with the
-// backgrounds of an art.
-core::Result<MapSceneData> loadMapSceneData(const assets::VirtualFileSystem& vfs,
-                                            std::string_view mapId,
-                                            std::span<const assets::MapPatchText> extra,
-                                            assets::MapArt art);
+// backgrounds of an art, its layers' pictures as large as `detail` says.
+core::Result<MapSceneData>
+loadMapSceneData(const assets::VirtualFileSystem& vfs, std::string_view mapId,
+                 std::span<const assets::MapPatchText> extra, assets::MapArt art,
+                 assets::LayerDetail detail = assets::LayerDetail::Whole);
 
 } // namespace dwe::render

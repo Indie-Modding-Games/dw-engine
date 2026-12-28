@@ -89,10 +89,14 @@ void TouchControls::handle(const FingerEvent& finger, std::vector<platform::Even
     return;
   }
   presses_.fade().touch();
+  ScreenTap& tap = presses_.tap();
   const TouchPresses::Scene scene{layout_.controls(), scene_, layout_.inPanel()};
   if (finger.phase == FingerPhase::Up || finger.phase == FingerPhase::Cancel) {
+    tap.noteUse(holdsFinger());
     if (stick_.heldBy(finger.id)) {
       releaseStick(stick_, layout_, out);
+    } else if (tap.heldBy(finger.id)) {
+      tap.lift(finger.phase == FingerPhase::Up ? std::optional{finger.at * window_} : std::nullopt);
     }
     presses_.lift(finger.id);
     presses_.refresh(scene, out);
@@ -103,17 +107,26 @@ void TouchControls::handle(const FingerEvent& finger, std::vector<platform::Even
     stick_.move(point, out);
     return;
   }
+  if (tap.heldBy(finger.id)) {
+    return;
+  }
   if (const auto index = controlAt(*this, point)) {
     presses_.hold(finger.id, *index);
   } else {
     presses_.lift(finger.id);
-    if (finger.phase == FingerPhase::Down && !stick_.held() &&
-        layout_.startsStick(point, scene_.menuOpen)) {
+    const bool down = finger.phase == FingerPhase::Down;
+    if (down && tap.press(finger.id, point, scene_.screenButtons, layout_.reach())) {
+      presses_.buzz();
+    } else if (down && !stick_.held() && layout_.startsStick(point, scene_.menuOpen)) {
       stick_.grab(finger.id, point);
       presses_.buzz();
     }
   }
   presses_.refresh(scene, out);
+}
+
+void TouchControls::claimPointer(std::vector<platform::Event>& events) {
+  presses_.tap().claim(events, holdsFinger());
 }
 
 void TouchControls::releaseAll(std::vector<platform::Event>& out) {

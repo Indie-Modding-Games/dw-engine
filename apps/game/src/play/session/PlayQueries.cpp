@@ -71,7 +71,8 @@ namespace dwe::app::playing {
 
 bool takesText(const PlayParts& parts) {
   const WorldMapTour* tour = parts.venues.worldMapScreen.stage().tour();
-  return (parts.scenes.namingBox != nullptr && parts.scenes.namingBox->isOpen()) ||
+  return parts.menus.devMenu.takesText() ||
+         (parts.scenes.namingBox != nullptr && parts.scenes.namingBox->isOpen()) ||
          (tour != nullptr && tour->panels().search.isOpen());
 }
 

@@ -2,6 +2,7 @@
 
 #include <CoreMath.hpp>
 #include <MapLayerInstances.hpp>
+#include <MapSwitches.hpp>
 #include <MapTie.hpp>
 #include <RenderDrawer.hpp>
 
@@ -38,7 +39,7 @@ struct LayeredView {
 [[nodiscard]] std::optional<LayeredRegion> partOf(const LayeredRegion& region,
                                                   const LayeredBox& box);
 
-// The boxes of what a map draws over its ground, seen as the sprites each goes with say.
+// The boxes of what a map draws over its ground, seen as what each goes with says.
 class TiedBoxes {
 public:
   void add(const LayeredBox& box, const assets::MapTie& tie);
@@ -46,7 +47,7 @@ public:
     boxes_.clear();
     entries_.clear();
   }
-  void follow(const MapLayerInstances& objects);
+  void follow(const MapLayerInstances& objects, const MapSwitches& switches);
 
   // All of them: the ground has to be drawn again under what is no longer seen, too.
   [[nodiscard]] std::span<const LayeredBox> all() const { return boxes_; }

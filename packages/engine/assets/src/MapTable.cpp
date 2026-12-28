@@ -54,11 +54,12 @@ std::vector<MapToilet> readOwnToilets(YamlReader& reader, const YamlNode* node) 
 }
 
 MapEntry readEntry(YamlReader& reader, const YamlNode& node) {
-  if (!reader.expectKeys(
-          node, "a map",
-          {"id", EntryIndexKey, "filename", "images_8bpp", "images_4bpp", "flags", "sound_id",
-           "fixed_time_of_day", "has_npcs", "doors", "toilet", "loading_name"},
-          {"concave", "mist", "arena", "climate", "finished_picture", "toilet_points"})) {
+  if (!reader.expectKeys(node, "a map",
+                         {"id", EntryIndexKey, "filename", "images_8bpp", "images_4bpp", "flags",
+                          "sound_id", "fixed_time_of_day", "has_npcs", "doors", "toilet",
+                          "loading_name"},
+                         {"concave", "mist", "arena", "climate", "finished_picture",
+                          "toilet_points", "evolves_as"})) {
     return {};
   }
   const auto integer = integerFields(reader, node);
@@ -66,12 +67,14 @@ MapEntry readEntry(YamlReader& reader, const YamlNode& node) {
   if (arena && *arena < 0) {
     reader.fail(reader.field(node, "arena"), "an arena counts from 0");
   }
-  const YamlNode* climate = node.find("climate");
+  const auto optionalText = [&](std::string_view key) {
+    const YamlNode* text = node.find(key);
+    return text != nullptr ? reader.text(*text) : std::string{};
+  };
   return {.id = reader.text(reader.field(node, "id")),
           .index = integer(EntryIndexKey),
           .filename = reader.text(reader.field(node, "filename")),
-          .images8bpp = integer("images_8bpp"),
-          .images4bpp = integer("images_4bpp"),
+          .images = {.eightBit = integer("images_8bpp"), .fourBit = integer("images_4bpp")},
           .flags = integer("flags"),
           .soundId = integer("sound_id"),
           .fixedTimeOfDay = reader.boolean(reader.field(node, "fixed_time_of_day")),
@@ -82,7 +85,8 @@ MapEntry readEntry(YamlReader& reader, const YamlNode& node) {
           .concave = optionalFlag(reader, node, "concave"),
           .mist = optionalFlag(reader, node, "mist"),
           .arena = arena,
-          .climate = climate != nullptr ? reader.text(*climate) : std::string{},
+          .climate = optionalText("climate"),
+          .evolvesAs = optionalText("evolves_as"),
           .finishedPicture = node.find("finished_picture") != nullptr
                                  ? std::optional{optionalFlag(reader, node, "finished_picture")}
                                  : std::nullopt,

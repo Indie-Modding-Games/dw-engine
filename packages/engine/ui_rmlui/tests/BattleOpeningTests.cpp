@@ -31,7 +31,7 @@ void openWithAnger(fixture::Screen& screen) {
 }
 
 void inEverySkin(void (*play)(fixture::Screen&)) {
-  for (const std::string_view skin : {"original", "modern", "pixel", "devvago"}) {
+  for (const std::string_view skin : {"original", "ribbon", "modern", "pixel", "devvago"}) {
     CAPTURE(skin);
     fixture::Screen screen{BattleScreen, "en"};
     screen.skin(skin);

@@ -27,7 +27,7 @@ struct MenuNavigation {
   bool capturedThisTick = false;
   // A key may be two steps (W is up and a stance): the cursor sounds once a tick.
   bool movedThisTick = false;
-  // The device of the last tick: a change tells the shown documents (on_device).
+  // The device and the controls of the last tick: a change tells the shown documents (on_device).
   DeviceInUse device;
 
   void tick(const HostInput& input, double seconds, Rml::Context& context, Documents& documents,

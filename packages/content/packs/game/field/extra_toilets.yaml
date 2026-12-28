@@ -2,12 +2,21 @@
 # off by default; docs/modules/apps/game.md, extra toilets section; packages/content/schemas/field_extra_toilets.schema.json).
 # One entry gives everything: the drawn booth, its solid tiles, the ones in front with the toilet trigger and the
 # original's toilet routine. A mod can add more entries or change the model.
-# model: the booth model (props/toilet_booth, ours, made by packages/tooling/art/make_toilet_booth.py); an
-# entry can carry its own. map: the map. position: the booth's center, where the partner goes (x, z in the
-# original's axes, like the toilet points of the map table); on a tile corner (multiples of
-# 100) it takes up exactly 2 x 2. facing: the original's Y rotation (0-4095) the open front faces toward; in front
-# are the tiles that must be stepped on.
+# model, size, clear: the booth (props/toilet_booth*, ours, made by packages/tooling/art/toilet_booth), the side of
+# the square it stands on (200 without it: 2 x 2 tiles) and the height free under its roof. larger: the bigger booths,
+# in order; the one that stands is the first the partner fits in as it is drawn, else the last.
+# map: the map. position: the booth's middle (x, z in the original's axes, like the toilet points of the map table).
+# largest: the middle of the biggest booth, when it must grow to one side; the sizes between stand between.
+# facing: the original's Y rotation (0-4095) the open front faces toward; in front are the tiles that must be stepped
+# on. An entry can carry its own model, which has one size.
 model: props/toilet_booth
+size: 260
+clear: 280
+larger:
+  - {model: props/toilet_booth_tall, size: 320, clear: 345}
+  - {model: props/toilet_booth_big, size: 385, clear: 420}
+  - {model: props/toilet_booth_giant, size: 450, clear: 495}
 toilets:
-  # The green gym: the grass next to the fence, to the left of the sign, open toward the camera and the path.
-  - {map: trai00, position: [-800, -3400], facing: 3584}
+  # The green gym: the grass next to the fence, to the left of the sign, open toward the camera and the path. The
+  # corners by the bush and by the fence keep their lines at every size: it grows toward the free grass.
+  - {map: trai00, position: [-757, -3443], largest: [-623, -3577], facing: 3584}

@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -32,6 +33,31 @@ TEST_CASE("a reload of the field's data brings new script map changes and rules"
 
   field.reloadData(originalRules(), {});
   CHECK_FALSE(field.triggers().warpsOn(ScriptStep));
+}
+
+TEST_CASE("a way out leads somewhere only while the story and the filter leave it open") {
+  constexpr std::uint8_t Door = 112;
+  constexpr std::uint8_t ScriptStep = 51;
+  constexpr std::uint8_t ExitWithoutMap = 113;
+  MapDocument house = roomMap("house");
+  house.warps[2].targetMapId = "town";
+  scene::World world;
+  Field open{world, originalRules(), {.warps = {houseDoor()}, .facts = triggersSet({})}};
+  open.enterMapAt(house, at(0.0F, 1000.0F));
+  CHECK(triggerTargetOf(open, Door) == "town");
+  CHECK(triggerTargetOf(open, ScriptStep) == "town");
+  CHECK_FALSE(triggerTargetOf(open, ExitWithoutMap).has_value());
+  CHECK_FALSE(triggerTargetOf(open, 0).has_value());
+
+  scene::World shutWorld;
+  Field shut{shutWorld, originalRules(), {.warps = {houseDoor()}, .facts = triggersSet({203})}};
+  shut.enterMapAt(house, at(0.0F, 1000.0F));
+  CHECK(triggerTargetOf(shut, Door) == "town");
+  CHECK_FALSE(triggerTargetOf(shut, ScriptStep).has_value());
+
+  shut.triggers().exits().setFilter(
+      [](std::string_view, std::string_view to) { return to != "town"; });
+  CHECK_FALSE(triggerTargetOf(shut, Door).has_value());
 }
 
 TEST_CASE("a walk to a door keeps off the cells whose script changes the map") {

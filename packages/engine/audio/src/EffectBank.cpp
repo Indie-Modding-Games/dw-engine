@@ -141,12 +141,16 @@ core::Result<std::vector<PlayRequest>> EffectBank::requests(std::uint32_t value)
   return voices;
 }
 
-core::Result<std::vector<VoiceId>> EffectBank::play(Audio& audio, std::uint32_t value) const {
+core::Result<std::vector<VoiceId>> EffectBank::play(Audio& audio, std::uint32_t value,
+                                                    float level) const {
   auto voices = requests(value);
   if (!voices) {
     core::logDebug("[port:audio] startSound (sound.c:602): sound={} failed: {}", value,
                    voices.error().message);
     return std::unexpected{voices.error()};
+  }
+  for (PlayRequest& voice : *voices) {
+    voice.gain *= level;
   }
   // sound.c: startSound. A sound plays often: only a failure is logged.
   auto started = audio.playAll(*voices);

@@ -1,5 +1,6 @@
 #include "CardDuelPresenter.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <format>
@@ -21,7 +22,7 @@ std::string_view nameIn(const std::array<std::string_view, N>& names, Enum value
 }
 
 std::string_view viewName(CardDuelView view) {
-  constexpr std::array<std::string_view, 3> Names{"closed", "duel", "deck"};
+  constexpr std::array<std::string_view, 4> Names{"closed", "duel", "deck", "guide"};
   return nameIn(Names, view);
 }
 
@@ -91,6 +92,23 @@ void addNote(ScreenSettings& out, const CardDuelPlay& play) {
   addSetting(out, "card_duel.note.value", note == nullptr ? 0 : note->value);
 }
 
+// The lesson's line; without one its step is 0, and without a lesson its steps are too.
+void addLesson(ScreenSettings& out, const CardDuelTable& table, const CardDuelLook& look) {
+  constexpr std::array<std::string_view, 6> Acts{"read",   "place",  "charge",
+                                                 "evolve", "attack", "support"};
+  const CardDuelLesson* lesson = table.lesson();
+  const duel::LessonStep* told =
+      lesson != nullptr && table.tableHasKeys() ? lesson->told() : nullptr;
+  addTextSetting(out, "card_duel.lesson.line", told == nullptr ? "" : told->line);
+  addTextSetting(out, "card_duel.lesson.zone", told == nullptr ? "" : told->zone);
+  addTextSetting(out, "card_duel.lesson.do", told == nullptr ? "" : nameIn(Acts, told->act));
+  addSetting(out, "card_duel.lesson.step",
+             told == nullptr ? 0 : static_cast<double>(std::min(lesson->step(), lesson->steps())));
+  addSetting(out, "card_duel.lesson.steps",
+             lesson == nullptr ? 0 : static_cast<double>(lesson->steps()));
+  addTextSetting(out, "card_duel.lesson.portrait", lesson == nullptr ? "" : look.seats[1].portrait);
+}
+
 void addDuel(ScreenSettings& out, const CardDuelTable& table, const CardDuelLook& look) {
   const CardDuelPlay& play = table.play();
   const duel::DuelState& board = *play.board();
@@ -107,12 +125,20 @@ void addDuel(ScreenSettings& out, const CardDuelTable& table, const CardDuelLook
   addTextSetting(out, "card_duel.ask", askName(play.question().asked));
   addSetting(out, "card_duel.ask.yes", play.question().yes ? 1 : 0);
   addSetting(out, "card_duel.menu",
-             table.menu().open ? static_cast<double>(table.menu().cursor) : -1);
+             table.over().menu.open ? static_cast<double>(table.over().menu.cursor) : -1);
   addTextSetting(out, "card_duel.table", look.table);
   addBoardSettings(out, table, look);
   addHand(out, table, look);
   addChoices(out, play);
   addNote(out, play);
+  addLesson(out, table, look);
+}
+
+void addGuide(ScreenSettings& out, const CardDuelTable& table, const CardDuelLook& look) {
+  for (std::size_t i = 0; i < look.guide.size(); ++i) {
+    addCardSettings(out, std::format("card_duel.guide.{}", i), *table.data(), look,
+                    look.guide.at(i));
+  }
 }
 
 void addDeck(ScreenSettings& out, const CardDuelTable& table, const CardDuelLook& look) {
@@ -128,13 +154,18 @@ ScreenSettings cardDuelSettings(const CardDuelTable& table, const CardDuelLook& 
   ScreenSettings out;
   addTextSetting(out, "card_duel.view", viewName(table.view()));
   addSetting(out, "card_duel.cursor", static_cast<double>(table.deck().cursor));
-  addSetting(out, "card_duel.details", table.panel().isOpen() ? 1 : 0);
+  addSetting(out, "card_duel.details", table.over().panel.isOpen() ? 1 : 0);
+  const bool guide = table.over().guide || table.view() == CardDuelView::Guide;
+  addSetting(out, "card_duel.guide", guide ? 1 : 0);
   if (table.data() == nullptr) {
     return out;
   }
-  addCardSettings(out, "card_duel.detail", *table.data(), look, table.panel().card());
-  addSetting(out, "card_duel.detail.index", static_cast<double>(table.panel().index()));
-  addSetting(out, "card_duel.detail.count", static_cast<double>(table.panel().count()));
+  addCardSettings(out, "card_duel.detail", *table.data(), look, table.over().panel.card());
+  addSetting(out, "card_duel.detail.index", static_cast<double>(table.over().panel.index()));
+  addSetting(out, "card_duel.detail.count", static_cast<double>(table.over().panel.count()));
+  if (guide) {
+    addGuide(out, table, look);
+  }
   if (table.view() == CardDuelView::Deck) {
     addDeck(out, table, look);
   } else if (table.play().match() != nullptr && table.play().board() != nullptr) {

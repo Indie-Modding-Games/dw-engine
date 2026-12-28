@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "messages.hpp"
+#include "synth_render.hpp"
 
 namespace dwe::audio {
 
@@ -67,6 +68,7 @@ core::Result<std::shared_ptr<SoundFont>> SoundFont::load(std::span<const std::by
       tsf_channel_set_pitchwheel(synth, MusicChannels - 1, 8192) == 0) {
     return core::fail(std::string{messages::FontNoMemory});
   }
+  useSongLevels(synth);
   return font;
 }
 

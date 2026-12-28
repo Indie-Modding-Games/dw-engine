@@ -106,7 +106,8 @@ InventoryAdapter::buy(GameSession& session, assets::ItemHandle item, std::int32_
 
 std::vector<game::inventory::Stack> InventoryAdapter::loseOnDefeat(GameSession& session) {
   auto lost = parts().bag.hasInventory()
-                  ? game::inventory::loseOnDefeat(parts().bag.inventory(), session.random())
+                  ? game::inventory::loseOnDefeat(parts().bag.inventory(), parts().catalog.items(),
+                                                  session.random())
                   : std::vector<game::inventory::Stack>{};
   if (lossListener_ && !lost.empty()) {
     lossListener_(lost);

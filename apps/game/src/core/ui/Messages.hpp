@@ -236,6 +236,8 @@ inline constexpr std::string_view CarerOff = "the poop cleanup is off";
 inline constexpr std::string_view BadCarerPoints = "carer_points needs a whole number, got '{}'";
 inline constexpr std::string_view CarerPointsAdded = "game: carer points {:+}, score {}";
 inline constexpr std::string_view ClockSpeedSet = "game: clock speed {}";
+inline constexpr std::string_view DateSet = "game: year {} day {}, {:02}:{:02}";
+inline constexpr std::string_view PartnerHealed = "game: the partner has full HP and MP";
 
 // The save debug command (save_command.cpp).
 inline constexpr std::string_view NotAManualSlot = "'{}' is not a save slot such as slot_01";

@@ -78,4 +78,19 @@ void SlideOrders::moveToAxisWithCamera(std::int64_t character, std::int64_t posi
   slideAlong("entity_move_to_axis_with_camera", character, position, axis, frames, true);
 }
 
+void SlideOrders::fall(std::int64_t character, float depth, float pull) {
+  if (const auto slot = slots_->slotFor("fall", character)) {
+    const float floor = characters_->position(character).y - depth;
+    slots_->fill(*slot, character, Fall{.floor = floor, .pull = pull});
+  }
+}
+
+void SlideOrders::fallFrom(std::int64_t character, float height, float pull) {
+  if (const auto slot = slots_->slotFor("fall_from", character)) {
+    const glm::vec3 ground = characters_->position(character);
+    characters_->place(character, ground + glm::vec3{0.0F, height, 0.0F});
+    slots_->fill(*slot, character, Fall{.floor = ground.y, .pull = pull});
+  }
+}
+
 } // namespace dwe::game::story::motion

@@ -12,7 +12,10 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
+
+#include "DevMenuFacts.hpp"
 
 namespace dwe::app {
 
@@ -27,6 +30,11 @@ struct DevMenuEntry {
   // same name, and its {number} when that is not enough; empty for the name alone.
   std::string formKey{};
   int formNumber = 0;
+  // Its picture from the player's packs, the part of it to show (all of it when empty), and the
+  // group the page's buttons pick by: an item's sorting category, a species' level.
+  std::string picture{};
+  std::string pictureRect{};
+  int group = 0;
 };
 
 // The text keys of a species copy another species shares its name with: a map character's, whose
@@ -59,11 +67,11 @@ struct DevMenuLists {
   bool game = true;
 };
 
-// The developer menu (docs/modules/apps/game.md, «Developer tools»): F2 opens it over a
-// game while the developer tools option is on. Its pages run the console's commands (give items,
-// money, the clock's speed, the partner's stats and care, evolve, learn every technique, warp)
-// through the dev_menu_run command (dev_tools.hpp), and saves with the game menu's own quick_save.
-// The field and the game time wait while it is open.
+// The developer menu (docs/modules/apps/game.md, «Developer tools»): its keys open it over a game
+// or the title. Its pages run the console's commands (give items, money, the date and the clock's
+// speed, the partner's stats and care, evolve, learn every technique, warp) through the
+// dev_menu_run command (dev_tools.hpp), and saves with the game menu's own quick_save. The field
+// and the game time wait while it is open.
 class DevMenuScreen {
 public:
   explicit DevMenuScreen(ui::Ui& ui) : ui_(&ui) {}
@@ -74,14 +82,36 @@ public:
   void open(const DevMenuLists& lists);
   void close();
 
+  // The game's values as they are now; the document redraws when one changed.
+  void show(const DevMenuFacts& facts);
+  // A line of the menu was handed to the console; takeLines() says whether any was since the last
+  // call, and answer() tells the document that the values shown already count them.
+  void lineSent() { linesSent_ = true; }
+  [[nodiscard]] bool takeLines() { return std::exchange(linesSent_, false); }
+  void answer();
+
+  // Whether the keyboard writes the lists' filter (dev_menu.filter), and what it wrote.
+  [[nodiscard]] bool takesText() const { return filtering_ && isOpen(); }
+  void type(std::string_view text, bool enter);
+
   static constexpr std::string_view Name = "dev_menu";
   static constexpr auto routes() {
-    return routing::commands(routing::on<contract::CommandId::DevMenuClose>(&DevMenuScreen::close));
+    using contract::CommandId;
+    return routing::commands(routing::on<CommandId::DevMenuClose>(&DevMenuScreen::close),
+                             routing::on<CommandId::DevMenuFilter>(&DevMenuScreen::filter));
   }
   core::Result<void> addRoutes(auto& router) { return router.add(*this); }
 
 private:
+  // "open" starts writing the filter, "erase" takes its last letter back (or stops, with none
+  // left), "close" stops and "clear" empties it.
+  void filter(const ui::UiValue& what);
+  void publishFilter();
+
   ui::Ui* ui_;
+  bool linesSent_ = false;
+  bool filtering_ = false;
+  std::string filter_;
 };
 
 // The settings that publish the lists (open() sends them; tests read them).

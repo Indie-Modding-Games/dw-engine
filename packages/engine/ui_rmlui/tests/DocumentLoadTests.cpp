@@ -1,6 +1,7 @@
 #include <ActionMap.hpp>
 #include <AssetsImage.hpp>
 #include <CoreLog.hpp>
+#include <DpScale.hpp>
 #include <FileSystem.hpp>
 #include <InputKeys.hpp>
 #include <InputState.hpp>
@@ -144,19 +145,20 @@ TEST_CASE("the UI scale is clamped, and the UI follows high-density displays") {
   const auto small = ui->elementCenter("test", "second");
   REQUIRE(small.has_value());
 
-  // The same window on a display with twice the pixels: everything is twice as far from the corner.
+  // The same window on a display with twice the pixels: the button stays in the middle and grows.
   ui->resize(2560, 1440);
   ui->update();
-  CHECK(ui->dpRatio() == doctest::Approx(2.0F));
+  const float ratio = dpRatioFor(2560, 1440, 1.0F, menuFit());
+  CHECK(ui->dpRatio() == doctest::Approx(ratio));
   const auto large = ui->elementCenter("test", "second");
   REQUIRE(large.has_value());
   CHECK(large.value_or(Ui::Point{}).x ==
         doctest::Approx(small.value_or(Ui::Point{}).x * 2.0F).epsilon(0.01));
   CHECK(large.value_or(Ui::Point{}).y ==
-        doctest::Approx(small.value_or(Ui::Point{}).y * 2.0F).epsilon(0.01));
+        doctest::Approx(small.value_or(Ui::Point{}).y * ratio).epsilon(0.01));
 
   ui->setScale(1.5F);
-  CHECK(ui->dpRatio() == doctest::Approx(3.0F));
+  CHECK(ui->dpRatio() == doctest::Approx(ratio * 1.5F));
   ui->setScale(100.0F);
   CHECK(ui->scale() == doctest::Approx(Ui::MaxScale));
   ui->setScale(0.01F);
@@ -166,6 +168,26 @@ TEST_CASE("the UI scale is clamped, and the UI follows high-density displays") {
   ui->setScale(std::numeric_limits<float>::infinity());
   CHECK(ui->scale() == doctest::Approx(Ui::MinScale));
   CHECK(std::isfinite(ui->dpRatio()));
+}
+
+TEST_CASE("a screen drawn for the whole window keeps the design's size while it shows") {
+  Content content;
+  addTestDocument(content);
+  content.add("ui/table/document.rml",
+              "<rml><head><link type='text/rcss' href='/ui/common/base.rcss'/></head>"
+              "<body data-ui-fit='window'><div id='cloth'/></body></rml>");
+  auto ui = createUi(content.mount());
+  loadDocuments(*ui, {"test", "table"});
+  ui->resize(1920, 1080);
+  ui->show("test");
+  ui->update();
+  CHECK(ui->dpRatio() == doctest::Approx(dpRatioFor(1920, 1080, 1.0F, menuFit())));
+  ui->show("table");
+  ui->update();
+  CHECK(ui->dpRatio() == doctest::Approx(1.5F));
+  ui->hide("table");
+  ui->update();
+  CHECK(ui->dpRatio() == doctest::Approx(dpRatioFor(1920, 1080, 1.0F, menuFit())));
 }
 
 TEST_CASE("hot reload keeps the old document when the edit is broken, and keeps its place") {

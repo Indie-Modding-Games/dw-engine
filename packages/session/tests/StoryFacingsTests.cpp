@@ -1,5 +1,6 @@
 #include <GameClock.hpp>
 #include <GameSession.hpp>
+#include <SaveStorage.hpp>
 #include <ScriptVm.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryFacings.hpp>
@@ -49,7 +50,7 @@ struct FacingGame {
   StoryAdapter* story = nullptr;
   std::unique_ptr<dwe::session::GameSession> session;
 
-  FacingGame() {
+  explicit FacingGame(dwe::game::save::SaveStorage* storage = nullptr, bool started = true) {
     auto adapter =
         std::make_unique<StoryAdapter>(dwe::session::StoryAdapterDesc{.files = &packs.files()});
     story = adapter.get();
@@ -61,7 +62,13 @@ struct FacingGame {
     auto desc = dwe::session::testing::testSessionDesc(packs.files());
     desc.species = dwe::session::testing::madeUpTable();
     desc.systems = std::move(systems);
-    session = dwe::session::testing::startedSession(std::move(desc));
+    desc.storage = storage;
+    auto created = dwe::session::GameSession::create(std::move(desc));
+    REQUIRE_MESSAGE(created.has_value(), errorOf(created));
+    session = std::move(*created);
+    if (started) {
+      REQUIRE(session->startNewGame().has_value());
+    }
   }
 
   std::optional<double> facingAt(std::string_view name, std::int64_t minute) {
@@ -82,6 +89,16 @@ TEST_CASE("a piece faces where a patch says, and moves on with the day and the t
   CHECK_FALSE(game.facingAt("vane", 3 * Day + 6 * Hour).has_value());
   REQUIRE(game.story->state().setTrigger(300, false));
   CHECK(game.facingAt("vane", 3 * Day + 6 * Hour) == 135.0);
+}
+
+TEST_CASE("a loaded game faces its pieces before its first tick") {
+  dwe::game::save::MemorySaveStorage storage;
+  constexpr dwe::game::save::SlotId Slot{.kind = dwe::game::save::SlotKind::Manual, .index = 1};
+  REQUIRE(FacingGame{&storage}.session->saves().save(Slot).has_value());
+
+  FacingGame loaded{&storage, false};
+  REQUIRE(loaded.session->saves().load(Slot).has_value());
+  CHECK(loaded.facingAt("vane", 2 * Day + 6 * Hour) == 90.0);
 }
 
 TEST_CASE("a name no patch gives, or whose function fails or waits, faces nowhere") {

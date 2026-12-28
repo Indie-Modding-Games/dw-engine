@@ -56,7 +56,11 @@ void PartnerActivities::passTime(const PassedTime& passed) {
 
 void PartnerActivities::passBattleTime(ruleset::GameClock& clock,
                                        const BattleConsequences& battle) {
-  // tamer.c: advanceBattleTime.
+  // tamer.c: advanceBattleTime. A cup's fight takes no time: jumping to the minute already running
+  // would be a jump to tomorrow's.
+  if (battle.elapsedMinutes == 0) {
+    return;
+  }
   const ruleset::GameTime before = clock.time();
   const std::int32_t minutes =
       (before.hour * constants::MinutesPerHour) + before.minute + battle.elapsedMinutes;
@@ -106,6 +110,13 @@ void PartnerActivities::skipHours(std::int32_t hours, const ruleset::GameClock& 
 void PartnerActivities::startWorldDay(const ruleset::GameClock& clock) {
   core_->useClock(clock);
   PartnerDays{*core_}.startDay(frameAt(clock.elapsedFrames(), core_->clockRules));
+}
+
+void PartnerActivities::crossDays(std::int64_t days, const ruleset::GameClock& clock) {
+  core_->useClock(clock);
+  // A bedtime left behind is no night awake: the schedule makes it sleepy again.
+  core_->state.conditions.clear(Condition::Sleepy);
+  PartnerDays{*core_}.addDays(days, false);
 }
 
 std::int32_t PartnerActivities::unhappyChecksWhileSkipping(std::int32_t hour,

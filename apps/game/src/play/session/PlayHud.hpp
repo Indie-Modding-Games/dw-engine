@@ -8,11 +8,11 @@
 #include <optional>
 #include <vector>
 
+#include "MinimapMarks.hpp"
 #include "chart_requirements.hpp"
 #include "danger_alert.hpp"
 #include "field_hud.hpp"
 #include "minimap_enemies.hpp"
-#include "minimap_items.hpp"
 #include "minimap_setting.hpp"
 #include "partner/PartnerMenuController.hpp"
 #include "partner/menu/PartnerMenu.hpp"
@@ -24,8 +24,10 @@ struct PlayScenes;
 
 // What the field shows over itself: the partner's menu, the HUD, the minimap and the recruit bar.
 struct PlayHud {
-  // The partner's menu calls guardFactsChanged when what the script warps' guards read changed.
-  PlayHud(PlayCore& core, PlayScenes& scenes, std::function<void()> guardFactsChanged);
+  // The partner's menu calls guardFactsChanged when what the script warps' guards read changed,
+  // and `gesture` to play a praise or a scold (PraiseScoldCall::play).
+  PlayHud(PlayCore& core, PlayScenes& scenes, std::function<void()> guardFactsChanged,
+          std::function<bool(bool)> gesture);
 
   PartnerMenu partnerMenu;
   PartnerMenuController partnerMenuRoutes;
@@ -47,6 +49,14 @@ struct PlayHud {
   std::optional<ShopJobRulesView> shopJobBonus;
   // The improved job's perfect score while its bar shows (publishShopJob).
   std::optional<std::int64_t> shopJobTop;
+  // The ways out and the people on the minimap.
+  struct {
+    std::vector<MinimapDoor> doors;
+    MinimapPeople people;
+    double sinceLook = 0.0;
+    std::vector<ui::MinimapMark> shown;
+    std::string exitKey;
+  } minimapMarks;
   // The step cells the minimap paints as exits (Field::stepExits when it was last drawn).
   std::vector<std::int32_t> minimapStepExits;
   // What hud.minimap_allowed last said (minimap_setting.hpp: minimapAllowed); nothing before the

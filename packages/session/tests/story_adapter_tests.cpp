@@ -118,21 +118,24 @@ TEST_CASE("the story is saved in its section and loaded back") {
   CHECK(loaded.story->state() == saved.story->state());
 }
 
-TEST_CASE("a save neither keeps nor brings back the trigger of a fight that cannot be fled") {
+TEST_CASE("a save neither keeps nor brings back the triggers of a story fight") {
   constexpr std::int32_t FixedFightTrigger = 1;
+  constexpr std::int32_t TamerlessTrigger = 2;
   const TestPacks packs{{"data/digimon.yaml", digimonTable},
                         {"data/new_game_story.yaml", newGameStory}};
   const auto unaware = storySession(packs);
   REQUIRE(unaware.story->state().setTrigger(FixedFightTrigger, true).has_value());
+  REQUIRE(unaware.story->state().setTrigger(TamerlessTrigger, true).has_value());
   REQUIRE(unaware.story->state().setTrigger(PlayedTrigger, true).has_value());
   auto stale = unaware.session->saves().saveFile();
   REQUIRE_MESSAGE(stale.has_value(), errorOf(stale));
 
   const auto loaded = storySession(packs);
-  loaded.story->saves().setFixedFightTrigger(FixedFightTrigger);
+  loaded.story->saves().setBattleTriggers({FixedFightTrigger, TamerlessTrigger});
   const auto read = loaded.session->saves().loadFile(*stale);
   REQUIRE_MESSAGE(read.has_value(), errorOf(read));
   CHECK_FALSE(isSet(*loaded.story, FixedFightTrigger));
+  CHECK_FALSE(isSet(*loaded.story, TamerlessTrigger));
   CHECK(isSet(*loaded.story, PlayedTrigger));
 
   auto adapter =

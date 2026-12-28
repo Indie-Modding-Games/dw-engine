@@ -145,6 +145,8 @@ struct InventoryRules {
   std::vector<std::array<std::int32_t, SortCategoryCount>> sortOrders;
   UseRules use{};
   std::int32_t defeatLostPercent = 0;
+  // Whether a defeat never takes a key item (isKeyItem).
+  bool defeatKeepsKeyItems = false;
   ShopRules shop{};
   FairTrades fairTrades{};
   EffectRules effects{};

@@ -12,7 +12,8 @@ constexpr float FillSteps = 20.0F;
 } // namespace
 
 bool CancelHold::step(bool down) {
-  frames_ = down ? std::min(frames_ + 1, Frames) : std::max(frames_ - Drain, 0);
+  released_ = released_ || !down;
+  frames_ = down && released_ ? std::min(frames_ + 1, Frames) : std::max(frames_ - Drain, 0);
   return frames_ >= Frames;
 }
 

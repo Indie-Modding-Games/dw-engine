@@ -1,0 +1,40 @@
+# The calendar (ui/calendar), opened from the pause menu: the cups of each day of the year.
+title: "Kalendar"
+# The page's heading; the season follows when there are seasons.
+date: "Godina {year} · Dan {day}"
+day: "Dan {day}"
+# {count} is two or more: today and tomorrow have their own words (collections.today, .tomorrow).
+in_days: "Za {count} d."
+# The cup the partner is entered in, or none.
+signed: "Prijavljen"
+nobody: "Nijedan kup"
+# A day with no cups.
+none: "Nema kupova"
+none_note: "Arena se tog dana odmara."
+# Before the city has its arena.
+no_arena: "Grad još nema arenu."
+# What a cup is for the player. Won: once, whatever the day; not won yet is the collections screen's.
+open: "Otvoren"
+closed: "Zatvoren"
+won: "Već osvojen"
+# A cup's card: its days of the year, the next one, when it takes entries (from the day before to an hour of that day) and
+# when the entered partner goes in.
+held: "Dani"
+next: "Sledeći"
+entries: "Prijava"
+entries_time: "od {from}. do {to}, {time}"
+enter: "Ulaz"
+enter_time: "od {from} do {to}"
+# After the partner's name.
+can: "Može da učestvuje"
+cannot: "Ne može da učestvuje"
+# What a closed cup asks for: how many of its rivals, and of those who can be recruited, live in the city.
+opens: "Otvara se"
+opens_how: "pobedom ili regrutovanjem"
+rivals: "Rivali"
+recruits: "Za regrutovanje"
+result: "Rezultat"
+# What the keys at the foot do.
+key_day: "Dan"
+key_cup: "Kup"
+back: "Nazad"

@@ -136,6 +136,8 @@ struct ClimateArea {
   // How much the seasons move this area, 0 (not at all) to 1: an area with a climate of its own
   // (snow, desert, jungle) is only nudged by them.
   float seasonStrength = 1.0F;
+  // Whether petals and leaves fall in it: not where nothing grows.
+  bool foliageFalls = true;
   // Whether a cold season turns part of its rain into snow.
   bool snowFromRain = true;
   // What its wind blows about.

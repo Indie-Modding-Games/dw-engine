@@ -1,7 +1,10 @@
 #include <AssetsPak.hpp>
 #include <FileSystem.hpp>
 #include <MapCamera.hpp>
+#include <MapLayerInstances.hpp>
 #include <MapRenderer.hpp>
+#include <MapSwitches.hpp>
+#include <MapTie.hpp>
 #include <RenderMapLayers.hpp>
 #include <RenderMapScene.hpp>
 #include <TestSupportUserAssets.hpp>
@@ -13,7 +16,9 @@
 #include <cstdint>
 #include <cstdlib>
 #include <filesystem>
+#include <numbers>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -24,6 +29,7 @@ using dwe::assets::MapObjectInstance;
 using dwe::assets::MapSprite;
 using dwe::assets::MapSpriteFrame;
 using dwe::assets::MapSpriteSheet;
+using dwe::assets::MapTie;
 using dwe::assets::SpriteBlend;
 using dwe::render::DepthLayerQuad;
 using dwe::render::MapCamera;
@@ -145,6 +151,44 @@ TEST_CASE("the sprites a new picture leaves out are not drawn, and keep their pl
   CHECK(layers.position(0) == glm::vec2{1.0F, 0.0F});
 }
 
+TEST_CASE("a broken sprite is drawn by the rows of its parts, each where it has gone") {
+  const MapCamera camera{dwe::render::mapCameraDesc(roomCamera)};
+  MapDepthLayers layers{twoInstances(0), camera};
+  layers.breakUp(0,
+                 {{.rows = {{.origin = {2, 0}, .size = {6, 1}}, {.origin = {3, 1}, .size = {4, 1}}},
+                   .middle = {6, 1}},
+                  {.rows = {{.origin = {2, 5}, .size = {6, 1}}}, .middle = {6, 6}}});
+  layers.movePart(0, 2, {-3, 40}, 0.5F);
+  layers.movePart(0, 3, {9, 9}, 1.0F);
+  const auto& quads = layers.quads();
+  REQUIRE(quads.size() == 4);
+  std::vector<const DepthLayerQuad*> broken;
+  for (const DepthLayerQuad& quad : quads) {
+    if (quad.instance == 0) {
+      broken.push_back(&quad);
+    }
+  }
+  REQUIRE(broken.size() == 3);
+  CHECK(broken[1]->texel == glm::vec2{3.0F, 1.0F});
+  CHECK(broken[1]->position == glm::vec2{4.0F, 1.0F});
+  CHECK(broken[1]->size == glm::vec2{4.0F, 1.0F});
+  REQUIRE(broken[2]->part != nullptr);
+  CHECK(broken[2]->part->offset == glm::vec2{-3.0F, 40.0F});
+  CHECK(layers.part(0, 1)->offset == glm::vec2{0.0F});
+  CHECK(layers.part(0, 3) == nullptr);
+  CHECK(layers.part(1, 1) == nullptr);
+  // No parts mends it.
+  layers.breakUp(0, {});
+  CHECK(layers.quads().size() == 2);
+}
+
+TEST_CASE("what goes with a part turns about its own middle and then moves") {
+  const dwe::render::MapLayerPart part{.offset = {10, 20}, .turn = std::numbers::pi_v<float> / 2};
+  const glm::vec2 now = dwe::render::movedWith(part, {5, 0}, {0, 0});
+  CHECK(now.x == doctest::Approx(10.0F));
+  CHECK(now.y == doctest::Approx(25.0F));
+}
+
 TEST_CASE("a map of one light follows the clock while its layers bring other hours") {
   dwe::render::MapSceneData scene;
   CHECK(scene.keepsTime(true));
@@ -218,6 +262,27 @@ TEST_CASE("in one ordering-table entry the instance added last is drawn first") 
   layers.setOrderValue(3, 10);
   CHECK(layers.orderValue(3) == 10);
   CHECK(order() == std::vector<std::size_t>{2, 1, 3});
+}
+
+TEST_CASE("what goes with a trigger of the story shows as the story goes on, on any map") {
+  const dwe::render::MapLayerInstances none;
+  std::set<std::int32_t> set;
+  const dwe::render::MapSwitches switches = [&set](std::int32_t trigger) {
+    return set.contains(trigger);
+  };
+  const MapTie after{.after = 727};
+  const MapTie before{.before = 727};
+  CHECK_FALSE(none.shown(after, switches));
+  CHECK(none.shown(before, switches));
+  set.insert(727);
+  CHECK(none.shown(after, switches));
+  CHECK_FALSE(none.shown(before, switches));
+  // Where nobody tells the story, it is at its start.
+  CHECK_FALSE(none.shown(after, {}));
+  CHECK(none.shown(before, {}));
+  CHECK(none.shown(MapTie{}, {}));
+  // Both have to say so.
+  CHECK_FALSE(none.shown({.object = 0, .after = 727}, switches));
 }
 
 TEST_CASE("instances start hidden with their hidden flag until shown") {

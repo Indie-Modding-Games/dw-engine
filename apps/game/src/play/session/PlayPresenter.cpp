@@ -137,6 +137,7 @@ void PlayPresenter::update(SessionCommands& commands, Autotest* autotest, FrameS
   // every frame.
   bool guardFactsChanged = std::exchange(parts_.flags.guardFactsChanged, false);
   guardFactsChanged = console_.apply(commands, autotest, species) || guardFactsChanged;
+  devMenu_.update();
   if (parts_.core.scene->queries().mapSerial() != parts_.flags.mapSerial) {
     enterMap(autotest, stats);
   }
@@ -144,6 +145,7 @@ void PlayPresenter::update(SessionCommands& commands, Autotest* autotest, FrameS
   parts_.core.ui.setMinimapMarkers(
       markerOf(field.actors().host().state()), markerOf(field.actors().partner().state()),
       playing::minimapEnemyMarkers(parts_), playing::minimapItemMarkers(parts_));
+  playing::publishMinimapMarks(parts_, frameSeconds);
   const ScreensIdle idle = updateScreens(frameSeconds);
   guardFactsChanged = idle.guardFactsChanged || guardFactsChanged;
   showItemEffects();
@@ -161,7 +163,7 @@ void PlayPresenter::update(SessionCommands& commands, Autotest* autotest, FrameS
 
 void PlayPresenter::enterMap(Autotest* autotest, FrameStats& stats) {
   parts_.flags.mapSerial = parts_.core.scene->queries().mapSerial();
-  parts_.core.scene->parts().maps.props.showExtraToilets();
+  parts_.core.scene->parts().maps.booths.show();
   if (parts_.field.fieldCare != nullptr) {
     parts_.field.fieldCare->setResidents(recruitedResidents());
     parts_.field.fieldCare->enterMap(*parts_.core.scene);
@@ -198,6 +200,7 @@ PlayPresenter::ScreensIdle PlayPresenter::updateScreens(double frameSeconds) {
                                            : game::inventory::UseContext::Field);
   parts_.hud.partnerMenu.update();
   parts_.menus.collectionViews.update();
+  parts_.menus.calendarPage.update();
   parts_.hud.chartRequirements.update(*parts_.core.game.session);
   parts_.menus.shopScreen.update();
   parts_.menus.itemKeeperScreen.update();
@@ -388,8 +391,8 @@ void PlayPresenter::showStoryTextbox(const assets::DigimonTable* species) {
 void PlayPresenter::advanceField(double frameSeconds, float alpha) {
   session::GameSession& session = *parts_.core.game.session;
   parts_.scenes.fieldPoop.show();
+  parts_.scenes.storyProps.advance(frameSeconds, playing::fieldClock(parts_));
   if (!playing::paused(parts_)) {
-    parts_.scenes.storyProps.advance(frameSeconds);
     parts_.scenes.bossArrival.advance(frameSeconds);
   }
   parts_.scenes.storyProps.show();

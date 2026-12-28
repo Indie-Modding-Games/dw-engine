@@ -24,10 +24,11 @@ inline constexpr std::string_view EvolutionNoticeStageSetting = "evolution_notic
 inline constexpr std::string_view EvolutionTimerInfoSetting = "evolution_timer_info";
 
 // The hold that stops an evolution: each scene frame with cancel down fills it by one, each one
-// without drains it by Drain, and Frames in a row (about a second of the scene) fill it.
+// without drains it by Drain, and Frames in a row (about two seconds of the scene) fill it. A press
+// from before the prompt does not count: cancel must be seen up first.
 class CancelHold {
 public:
-  static constexpr std::int32_t Frames = 20;
+  static constexpr std::int32_t Frames = 40;
   static constexpr std::int32_t Drain = 2;
 
   // One scene frame; returns whether the hold is full.
@@ -35,10 +36,14 @@ public:
   [[nodiscard]] float fill() const {
     return static_cast<float>(frames_) / static_cast<float>(Frames);
   }
-  void reset() { frames_ = 0; }
+  void reset() {
+    frames_ = 0;
+    released_ = false;
+  }
 
 private:
   std::int32_t frames_ = 0;
+  bool released_ = false;
 };
 
 // The short-life warning: it starts at most once a game day, on the field, while the option is on

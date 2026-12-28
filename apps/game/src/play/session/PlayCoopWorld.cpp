@@ -120,7 +120,8 @@ void PlayCoopWorld::followCoopFacts(std::span<const CoopFactChange> facts,
   const bool ready = !field.terrain().mapId().empty() && !field.transition().mapChangePending() &&
                      !story->scriptRunning();
   game::field::GuardFacts now = session::fieldGuardFacts(
-      *parts_.core.game.session, parts_.core.game.systems.raising.inventory, *story);
+      *parts_.core.game.session, parts_.core.game.systems.raising.inventory,
+      parts_.core.game.systems.raising.tools, *story);
   now.variables = [story](std::int32_t variable) -> std::optional<std::int64_t> {
     const auto value = story->state().variable(variable);
     return value ? std::optional<std::int64_t>{*value} : std::nullopt;

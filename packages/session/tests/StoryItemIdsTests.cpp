@@ -3,6 +3,8 @@
 #include <InventoryAdapter.hpp>
 #include <ItemKeeper.hpp>
 #include <ItemTable.hpp>
+#include <PlayerToolsAdapter.hpp>
+#include <SessionFieldFacts.hpp>
 #include <StoryItem.hpp>
 
 #include <doctest/doctest.h>
@@ -33,6 +35,7 @@ namespace {
 constexpr std::string_view Claw = "my_mod:claw";
 // The number the engine gave the pack's item: past the original's, never one of them.
 constexpr std::int32_t ClawNumber = 131;
+constexpr std::int32_t FluteNumber = 115;
 
 // The made-up items and one a pack adds.
 ItemTable itemsWithClaw() {
@@ -46,6 +49,15 @@ ItemTable itemsWithClaw() {
                      .sortingValue = 5,
                      .itemColor = 0,
                      .droppable = 1});
+  return ItemTable{std::move(entries)};
+}
+
+// The made-up items and the original's flute, one of the player page's tools.
+ItemTable itemsWithFlute() {
+  std::vector<ItemEntry> entries{items::fixtureItems().entries().begin(),
+                                 items::fixtureItems().entries().end()};
+  std::erase_if(entries, [](const ItemEntry& entry) { return entry.index == FluteNumber; });
+  entries.push_back({.id = "blue_flute", .index = FluteNumber, .droppable = 0});
   return ItemTable{std::move(entries)};
 }
 
@@ -93,4 +105,37 @@ TEST_CASE("a pack's item is found by its id, never by the number the engine gave
   CHECK(placement.itemOf(StoryItem{std::string{Claw}}) == game.inventory->items().handleOf(Claw));
   CHECK(placement.itemOf(StoryItem{std::int64_t{39}}) == game.inventory->items().handleOf("steak"));
   CHECK_FALSE(placement.itemOf(StoryItem{std::int64_t{ClawNumber}}).has_value());
+}
+
+TEST_CASE("the story counts a key item the player page holds, which takes no bag slot") {
+  const TestPacks packs;
+  const ItemStory game = storyWithItems(packs, itemsWithFlute(), true);
+  const auto flute = game.inventory->items().handleOf("blue_flute");
+  REQUIRE(flute.has_value());
+  const auto facts =
+      dwe::session::fieldGuardFacts(*game.session, game.inventory, game.tools, *game.story);
+  CHECK(facts.itemCount(115) == 0);
+
+  game.run(R"lua(
+    assert(story.items(115) == 0)
+    story.give_item(115, 1)
+    assert(not story.trigger(0))
+    assert(story.items(115) == 1)
+    assert(story.items_with_keeper("blue_flute") == 1)
+  )lua");
+  CHECK(game.inventory->inventory().countOf(*flute) == 0);
+  CHECK(game.tools->box().held.contains("blue_flute"));
+  CHECK(facts.itemCount(115) == 1);
+
+  game.run("story.remove_item(115, 1) assert(story.items(115) == 0)");
+  CHECK_FALSE(game.tools->holdsItem("blue_flute"));
+}
+
+TEST_CASE("a flute in the bag of an older save moves to the player page and still counts") {
+  const TestPacks packs;
+  const ItemStory game = storyWithItems(packs, itemsWithFlute(), true);
+  game.inventory->inventory().add(*game.inventory->items().handleOf("blue_flute"), 1);
+  game.run("assert(story.items(115) == 1)");
+  CHECK(game.tools->takeFromBag());
+  game.run("assert(story.items(115) == 1)");
 }

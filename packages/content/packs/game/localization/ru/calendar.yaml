@@ -1,0 +1,40 @@
+# The calendar (ui/calendar), opened from the pause menu: the cups of each day of the year.
+title: "Календарь"
+# The page's heading; the season follows when there are seasons.
+date: "Год {year} · День {day}"
+day: "День {day}"
+# {count} is two or more: today and tomorrow have their own words (collections.today, .tomorrow).
+in_days: "Через {count} дн."
+# The cup the partner is entered in, or none.
+signed: "Запись"
+nobody: "Нет записи"
+# A day with no cups.
+none: "Кубков нет"
+none_note: "Арена отдыхает в этот день."
+# Before the city has its arena.
+no_arena: "В городе ещё нет арены."
+# What a cup is for the player. Won: once, whatever the day; not won yet is the collections screen's.
+open: "Открыт"
+closed: "Закрыт"
+won: "Уже выигран"
+# A cup's card: its days of the year, the next one, when it takes entries (from the day before to an hour of that day) and
+# when the entered partner goes in.
+held: "Дни"
+next: "Следующий"
+entries: "Запись"
+entries_time: "с {from} по {to}, {time}"
+enter: "Вход"
+enter_time: "с {from} до {to}"
+# After the partner's name.
+can: "Может участвовать"
+cannot: "Не может участвовать"
+# What a closed cup asks for: how many of its rivals, and of those who can be recruited, live in the city.
+opens: "Откроется"
+opens_how: "победи или найми"
+rivals: "Соперники"
+recruits: "Можно нанять"
+result: "Итог"
+# What the keys at the foot do.
+key_day: "День"
+key_cup: "Кубок"
+back: "Назад"

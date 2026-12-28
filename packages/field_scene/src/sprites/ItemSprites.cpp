@@ -39,7 +39,6 @@ namespace {
 constexpr std::string_view ItemImage = "texture/etcdat/item";
 constexpr std::int32_t IconSide = 16;
 constexpr std::int32_t IconsPerRow = 16;
-constexpr std::int32_t LastIconTexel = 0xF0;
 // item.c: renderOverworldItem: a square facing the camera, centred on the item, of
 // (VIEWPORT_DISTANCE << 7) / (otz * 4) pixels where otz is the depth / 4: 128 units in the world.
 constexpr float IconWorldSide = 128.0F;
@@ -103,21 +102,23 @@ void ItemSprites::drawGroundItems() {
       billboards.push_back(core_.map.images.finished ? render::shadowOnPicture(spot) : spot);
     }
   }
+  const std::optional<std::size_t> drawn = drawnTexture();
   const auto addIcon = [&](glm::vec3 centre, std::int32_t number, std::uint8_t palette) {
-    const std::optional<std::size_t> icon = groundItemTexture(palette);
+    const std::optional<std::size_t> icon = drawn ? drawn : groundItemTexture(palette);
     if (!icon) {
       return;
     }
-    const std::int32_t u = (number % IconsPerRow) * IconSide;
-    const std::int32_t v = (number / IconsPerRow) * IconSide;
-    const glm::vec2 texels{u == LastIconTexel ? IconSide - 1 : IconSide,
-                           v == LastIconTexel ? IconSide - 1 : IconSide};
+    const std::int32_t side = drawn ? state_.drawings->side : IconSide;
+    const glm::ivec2 cell{number % IconsPerRow, number / IconsPerRow};
+    const auto texels = [&](std::int32_t place) {
+      return !drawn && place == IconsPerRow - 1 ? side - 1 : side;
+    };
     billboards.push_back({.centre = centre,
                           .size = glm::vec2{IconWorldSide},
                           .flat = false,
                           .texture = *icon,
-                          .texel = {static_cast<float>(u), static_cast<float>(v)},
-                          .texels = texels,
+                          .texel = glm::vec2{cell * side},
+                          .texels = glm::vec2{glm::ivec2{texels(cell.x), texels(cell.y)}},
                           .blend = assets::SpriteBlend::Opaque,
                           .color = glm::vec3{1.0F}});
   };
@@ -145,6 +146,27 @@ void ItemSprites::drawGroundItems() {
   battleVisualModels_.addBattleVisualBillboards(billboards);
   statusBillboards_.addFlatFighterBillboards(billboards);
   core_.mapRenderer->billboards().set(billboards);
+}
+
+std::optional<std::size_t> ItemSprites::drawnTexture() {
+  if (!state_.drawings) {
+    return std::nullopt;
+  }
+  const std::string_view image = state_.drawings->image;
+  if (const auto found = state_.drawnTextures.find(image); found != state_.drawnTextures.end()) {
+    return found->second;
+  }
+  const auto added = addBillboard(
+      *core_.mapRenderer,
+      ui::parseImageReference(image).and_then([&](const ui::ImageReference& reference) {
+        return ui::loadImage(*core_.files, reference);
+      }));
+  const std::optional<std::size_t> texture = added ? std::optional{*added} : std::nullopt;
+  if (!added) {
+    core::logWarning("field: no drawn items {}: {}", image, added.error().message);
+  }
+  state_.drawnTextures.emplace(image, texture);
+  return texture;
 }
 
 std::optional<std::size_t> ItemSprites::groundItemTexture(std::optional<std::uint8_t> palette) {

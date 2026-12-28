@@ -1,0 +1,40 @@
+# The calendar (ui/calendar), opened from the pause menu: the cups of each day of the year.
+title: "Ημερολόγιο"
+# The page's heading; the season follows when there are seasons.
+date: "Έτος {year} · Ημέρα {day}"
+day: "Ημέρα {day}"
+# {count} is two or more: today and tomorrow have their own words (collections.today, .tomorrow).
+in_days: "Σε {count} ημέρες"
+# The cup the partner is entered in, or none.
+signed: "Δήλωση"
+nobody: "Κανένα κύπελλο"
+# A day with no cups.
+none: "Δεν έχει κύπελλα"
+none_note: "Η αρένα ξεκουράζεται αυτή την ημέρα."
+# Before the city has its arena.
+no_arena: "Η πόλη δεν έχει ακόμα αρένα."
+# What a cup is for the player. Won: once, whatever the day; not won yet is the collections screen's.
+open: "Ανοιχτό"
+closed: "Κλειστό"
+won: "Ήδη κερδήθηκε"
+# A cup's card: its days of the year, the next one, when it takes entries (from the day before to an hour of that day) and
+# when the entered partner goes in.
+held: "Ημέρες"
+next: "Επόμενο"
+entries: "Δηλώσεις"
+entries_time: "από {from} έως {to}, {time}"
+enter: "Είσοδος"
+enter_time: "{from} έως {to}"
+# After the partner's name.
+can: "Μπορεί να συμμετάσχει"
+cannot: "Δεν μπορεί να συμμετάσχει"
+# What a closed cup asks for: how many of its rivals, and of those who can be recruited, live in the city.
+opens: "Ανοίγει"
+opens_how: "με νίκη ή πρόσληψη"
+rivals: "Αντίπαλοι"
+recruits: "Για πρόσληψη"
+result: "Αποτέλεσμα"
+# What the keys at the foot do.
+key_day: "Ημέρα"
+key_cup: "Κύπελλο"
+back: "Πίσω"

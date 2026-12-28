@@ -9,6 +9,8 @@ Read [the UI architecture](https://docs.project-folder.com/architecture/ui) and 
 ## Public files
 
 - `BackendMessages.hpp`: the backend's log messages
+- `DiscBands.hpp`: the round bands and texts round the minimap
+- `DiscMesh.hpp`: the round shapes of the minimap as meshes
 - `NativeUiContract.hpp`: the engine's own Lua API, which every game's contract starts with
 - `RmlUiBackend.hpp`: the backend: its entry for `ui::createUi` (`entry`), its C table's
   (`dwe_ui_backend_entry_rmlui`) and its skins (`of`)

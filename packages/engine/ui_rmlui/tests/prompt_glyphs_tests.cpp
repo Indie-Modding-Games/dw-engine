@@ -83,7 +83,7 @@ TEST_CASE("the story box's button characters and its waiting button follow the d
 }
 
 TEST_CASE("the story box takes each skin's own look, the modern one its slate panel") {
-  for (const std::string_view skin : {"modern", "original", "pixel", "devvago"}) {
+  for (const std::string_view skin : {"modern", "original", "ribbon", "pixel", "devvago"}) {
     CAPTURE(skin);
     Screen screen{"story_textbox"};
     screen.skin(skin);
@@ -128,7 +128,8 @@ TEST_CASE(
 
 TEST_CASE("the pause box's hint is centred on it and fits with every language, skin and pad") {
   using platform::GamepadFamily;
-  constexpr std::array<std::string_view, 4> Skins{"original", "modern", "pixel", "devvago"};
+  constexpr std::array<std::string_view, 5> Skins{"original", "ribbon", "modern", "pixel",
+                                                  "devvago"};
   for (const std::string_view language : testlang::ShippedLanguages) {
     Screen screen{"pause_box", language};
     for (const std::optional<GamepadFamily> family :

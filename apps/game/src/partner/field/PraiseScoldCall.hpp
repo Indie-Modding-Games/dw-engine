@@ -37,8 +37,12 @@ public:
                              routing::on<CommandId::Scold>(&S::scold),
                              routing::hold<CommandId::OpenMenu>(routing::when<&S::active>));
   }
-  void praise() { call(false); }
-  void scold() { call(true); }
+  void praise() { play(false); }
+  void scold() { play(true); }
+
+  // Starts the scene and closes the menu it was asked from. False, and nothing happens, when the
+  // field is not free for it or the partner takes neither.
+  bool play(bool scold);
 
   // Once per frame: whether the pause menu could open over the field, which praise and scold need;
   // the menu greys them out for a partner that takes none (pause_menu.praise_enabled).
@@ -48,7 +52,6 @@ public:
   bool tick(FieldFeature& scene, float seconds, const session::FieldItemsAdapter& fieldItems);
 
 private:
-  void call(bool scold);
   enum class Step : std::uint8_t { None, Walk, Gesture, Answer };
 
   // The partner is beside the player: the sounds and the clips start.

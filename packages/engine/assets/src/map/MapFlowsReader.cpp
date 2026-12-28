@@ -24,7 +24,7 @@ constexpr float FastestWhirl = 0.25F;
 MapFlow readFall(YamlReader& reader, const YamlNode& node) {
   MapFlow fall;
   if (!reader.expectKeys(node, "a fall", {PictureKey, "box", SpeedKey},
-                         {FallLengthKey, ObjectKey, UnlessKey})) {
+                         {FallLengthKey, ObjectKey, UnlessKey, AfterKey, BeforeKey})) {
     return fall;
   }
   fall.picture = hourNames(reader, node);
@@ -45,7 +45,7 @@ bool eyeInside(const MapWhirl& whirl) {
 MapFlow readWhirl(YamlReader& reader, const YamlNode& node) {
   MapFlow flow;
   if (!reader.expectKeys(node, "a whirl", {CentreKey, RadiusKey, SpeedKey},
-                         {EyeKey, ObjectKey, UnlessKey})) {
+                         {EyeKey, ObjectKey, UnlessKey, AfterKey, BeforeKey})) {
     return flow;
   }
   MapWhirl whirl{.centre = pair(reader, reader.field(node, CentreKey), CentreKey),

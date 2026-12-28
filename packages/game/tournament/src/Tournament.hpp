@@ -213,6 +213,18 @@ struct ScheduleRules {
   std::int32_t recruitTriggerEnd = 0;
   std::int32_t gradeAWonTrigger = 0;
   std::int32_t localListSection = 0;
+  // What whoever asks for the cups away from a counter reads.
+  struct Away {
+    // The map scripts with the cups' lists: every cup's, and the cups with a counter of their own
+    // ([cup, script]). Empty when the ruleset does not say.
+    std::optional<std::int32_t> counterScript;
+    std::vector<std::pair<std::int32_t, std::int32_t>> ownCounterScripts;
+    // The days those counters hold their cups ([cup, day of the cycle]): the schedule lists none.
+    std::vector<std::pair<std::int32_t, std::int32_t>> ownCounterDays;
+    // The trigger that says the city has its arena; always open when the ruleset names none.
+    std::optional<std::int32_t> arenaTrigger;
+  };
+  Away away;
   // The MAPHEAD lines the registration says (showMapHeadTextbox(n, ..., 0x4d8)): the schedule's
   // title, the question, the question for an overlevel partner and the choice.
   std::int32_t linesSection = 0;
@@ -258,6 +270,24 @@ struct CupOpening {
   // The active map's list of requirement type 2.
   std::span<const std::int32_t> localList;
 };
+
+// How far the story is from putting a cup on the schedule: the residents it counts, those of its
+// second list and the Grade A cup, each with what it asks for (0: nothing).
+struct CupProgress {
+  std::int32_t rivals = 0;
+  std::int32_t rivalsNeeded = 0;
+  std::int32_t recruits = 0;
+  std::int32_t recruitsNeeded = 0;
+  bool gradeANeeded = false;
+  bool gradeAWon = false;
+
+  [[nodiscard]] bool open() const {
+    return rivals >= rivalsNeeded && recruits >= recruitsNeeded && (!gradeANeeded || gradeAWon);
+  }
+  friend bool operator==(const CupProgress&, const CupProgress&) = default;
+};
+CupProgress cupProgress(const TournamentRules& rules, const ScheduleRules& schedule,
+                        const CupData& data, const CupOpening& opening);
 
 // dget.c: isTournamentEnabled: whether the cup is on the schedule at all.
 bool cupOpen(const TournamentRules& rules, const ScheduleRules& schedule, const CupData& data,

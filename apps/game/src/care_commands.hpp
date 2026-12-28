@@ -5,6 +5,7 @@
 #include <ScriptVm.hpp>
 
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -28,6 +29,9 @@ inline constexpr std::string_view ClockSpeedCommand =
     "clock_speed"; // clock_speed("<multiplier>"): setSpeed
 inline constexpr std::string_view CarerPointsCommand =
     "carer_points"; // carer_points("<points>"): the carer score, its levels and prizes
+inline constexpr std::string_view DateCommand =
+    "date"; // date("days <n>"): moves the calendar (SessionDateJump.hpp)
+inline constexpr std::string_view HealCommand = "heal"; // heal(""): full HP and MP
 
 // Queues the care commands the console and the scripts send, and runs them between frames, like the
 // menus' commands.
@@ -37,14 +41,25 @@ public:
   void bind(script::ScriptVm& scripts);
 
   // Runs the queued commands on the session, in order; a command that fails is logged and the rest
-  // still run. Whether any ran.
-  bool apply(session::GameSession& session, session::PoopCareAdapter* carer);
+  // still run. Whether any ran. `scoldScene` plays a scold in the field; without it, or when it
+  // says false, the scold counts at once.
+  bool apply(session::GameSession& session, session::PoopCareAdapter* carer,
+             const std::function<bool()>& scoldScene = {});
 
   // Whether a command is queued.
   [[nodiscard]] bool pending() const { return !queued_.empty(); }
 
 private:
-  enum class Kind : std::uint8_t { Toilet, Sleep, Train, Scold, ClockSpeed, CarerPoints };
+  enum class Kind : std::uint8_t {
+    Toilet,
+    Sleep,
+    Train,
+    Scold,
+    ClockSpeed,
+    CarerPoints,
+    Date,
+    Heal
+  };
   struct Queued {
     Kind kind = Kind::Toilet;
     std::string argument;
@@ -57,6 +72,8 @@ private:
                                            std::string_view argument);
   static core::Result<void> train(session::GameSession& session, std::string_view argument);
   static core::Result<void> setClockSpeed(session::GameSession& session, std::string_view argument);
+  static core::Result<void> changeDate(session::GameSession& session, std::string_view argument);
+  static void heal(session::GameSession& session);
 
   std::vector<Queued> queued_;
 };

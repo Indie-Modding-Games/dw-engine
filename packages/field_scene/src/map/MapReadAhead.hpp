@@ -22,6 +22,8 @@ struct FieldCore;
 // waits for the thread: the files must outlive it.
 class MapReadAhead {
 public:
+  // Off on a device short of memory, which would hold two maps at once: then none is started.
+  void allow(bool allowed) { allowed_ = allowed; }
   // Starts reading a map; false if it is the one already under way.
   bool start(const assets::VirtualFileSystem& files, std::string_view mapId, assets::MapArt art);
   // Uploads one more picture of the map's layers, once it is read.
@@ -39,6 +41,7 @@ private:
     std::optional<core::Result<render::MapSceneData>> scene;
   };
 
+  bool allowed_ = true;
   std::optional<Reading> reading_;
 };
 

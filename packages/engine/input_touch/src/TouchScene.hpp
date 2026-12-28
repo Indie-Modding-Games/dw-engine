@@ -1,11 +1,18 @@
 #pragma once
 
+#include <CoreMath.hpp>
 #include <PlatformEvents.hpp>
 #include <TouchAction.hpp>
 
 #include <vector>
 
 namespace dwe::input::touch {
+
+// A button the game's own screen draws (the HUD's), in pixels of the window.
+struct ScreenButton {
+  glm::vec2 low{0.0F};
+  glm::vec2 high{0.0F};
+};
 
 // What the game shows, which decides the controls on screen and where they sit.
 struct TouchScene {
@@ -18,6 +25,8 @@ struct TouchScene {
   bool ownButtons = false;
   // The pad buttons of the menu on screen; the controls keep the first MaxMenuActions.
   std::vector<platform::GamepadButton> menuActions;
+  // The buttons shown where the stick can start: a finger on one presses it.
+  std::vector<ScreenButton> screenButtons = {};
 };
 
 // The touch screen's own panel under the game (the two-screen layout): its menu, or its home.

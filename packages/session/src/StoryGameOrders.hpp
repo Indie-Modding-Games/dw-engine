@@ -28,6 +28,7 @@ class FieldItemsAdapter;
 class GymAdapter;
 class InventoryAdapter;
 class ItemKeeper;
+class PlayerToolsAdapter;
 class PoopAdapter;
 class ResidentChallenges;
 class StoryAdapter;
@@ -104,6 +105,8 @@ struct StoryGameOrdersDesc {
   ResidentChallenges* challenges = nullptr;
   // What items_with_keeper adds to the bag's count.
   ItemKeeper* itemKeeper = nullptr;
+  // The player's tools, whose items give_item, remove_item and items count as the bag's.
+  PlayerToolsAdapter* tools = nullptr;
   // The weather that changes the farm's harvest (weather_effects' harvest block).
   const WorldWeather* weather = nullptr;
 };
@@ -113,9 +116,9 @@ struct StoryGameContext;
 // The story orders that change the game besides the story's own state
 // (docs/reference/scripts.md, "Items, money, techniques, cards and stats" and "Triggers,
 // variables and date"): the bag and the money, the partner's stats, conditions and moves, the date,
-// and the map's objects and collision. It publishes them in the story's script VM the first time it
-// ticks after the story built it, and points them at the session it ticks with. It ticks before the
-// story, so the orders a section runs see this tick's session.
+// and the map's objects and collision. It publishes them in the story's script VM when a game
+// starts or loads, before a map is drawn, and points them at the session it ticks with. It ticks
+// before the story, so the orders a section runs see this tick's session.
 class StoryGameOrders final : public SessionSystem {
 public:
   explicit StoryGameOrders(StoryGameOrdersDesc desc);
@@ -128,6 +131,7 @@ public:
   [[nodiscard]] ruleset::SectionChecks sectionChecks() const override;
   core::Result<void> readRules(const ruleset::Ruleset& rules) override;
   core::Result<void> startNewGame(GameSession& session) override;
+  void afterLoad(GameSession& session) override;
   // Binds the session and publishes the orders once.
   void tick(GameSession& session, const ruleset::ClockAdvance& advance) override;
 
@@ -140,9 +144,10 @@ public:
   // The systems made after the orders, for the service orders.
   void attachGym(GymAdapter* gym);
   void attachPoop(PoopAdapter* poop);
-  void attachPackState(StoryPackState* packState, CityAdapter* city);
-  void attachChallenges(ResidentChallenges* challenges);
-  void attachItemKeeper(ItemKeeper* keeper);
+  void attachPackState(StoryPackState* packState, CityAdapter* city,
+                       ResidentChallenges* challenges);
+  // Where the player's items are besides the bag.
+  void attachItemPlaces(ItemKeeper* keeper, PlayerToolsAdapter* tools);
   void attachWeather(const WorldWeather* weather);
 
 private:

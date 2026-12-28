@@ -204,7 +204,8 @@ EveningLamp eveningLamp(const assets::MapLampLight& light, float level, float st
 }
 
 bool foreignToLamps(const assets::MapPiece& piece, std::span<const assets::MapLampLight> lights) {
-  return piece.tie.object && std::ranges::none_of(lights, &assets::MapLampLight::apart);
+  return (piece.tie.object || piece.tie.after) &&
+         std::ranges::none_of(lights, &assets::MapLampLight::apart);
 }
 
 float breathOf(const assets::MapPlane& plane, double seconds) {

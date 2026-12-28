@@ -1,5 +1,4 @@
 #include <AssetsContentCheck.hpp>
-#include <AssetsImage.hpp>
 #include <FileSystem.hpp>
 #include <MapDocument.hpp>
 #include <MapImages.hpp>
@@ -17,12 +16,13 @@
 #include <format>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
+#include "LayeredMap.hpp"
 #include "map_documents.hpp"
 
 using dwe::assets::AssetId;
-using dwe::assets::Image;
 using dwe::assets::loadMapLayers;
 using dwe::assets::MapArt;
 using dwe::assets::MapImages;
@@ -33,10 +33,10 @@ using dwe::assets::MapTie;
 using dwe::assets::MapWaterKind;
 using dwe::assets::MemoryFileSystem;
 using dwe::assets::parseMapLayers;
+using dwe::assets::testing::LayeredMap;
+using dwe::assets::testing::OnlyDay;
 
 namespace {
-
-constexpr std::string_view OnlyDay = "hours: {day: {picture: day}}\n";
 
 constexpr std::string_view Everything = R"(hours:
   day: {picture: day}
@@ -69,42 +69,6 @@ std::string failureOf(std::string_view yaml) {
   REQUIRE_FALSE(layers.has_value());
   return layers.error().message;
 }
-
-std::vector<std::byte> picture(std::uint32_t width, std::uint32_t height,
-                               std::byte value = std::byte{200}) {
-  Image image{.width = width, .height = height, .pixels = {}};
-  image.pixels.assign(std::size_t{width} * height * 4, value);
-  return dwe::assets::encodePng(image).value();
-}
-
-// The fixture map is 3 x 2 tiles: 384 x 256 background pixels.
-struct LayeredMap {
-  MemoryFileSystem memory;
-
-  explicit LayeredMap(std::string_view yaml) {
-    memory.addFile("base/pack.yaml", "id: base\nversion: 1.0.0\nlayer: base\n");
-    memory.addFile("base/map/m/data.yaml", dwe::assets::testing::fixtureMap());
-    memory.addFile("base/map/m/layers.yaml", yaml);
-  }
-
-  LayeredMap& with(std::string_view name, std::uint32_t width, std::uint32_t height,
-                   std::byte value = std::byte{200}) {
-    memory.addFile(std::format("base/map/m/layers/{}.png", name), picture(width, height, value));
-    return *this;
-  }
-
-  dwe::assets::VirtualFileSystem mount() {
-    const std::vector<std::filesystem::path> roots{"base"};
-    return dwe::assets::VirtualFileSystem::mount(memory, roots).value();
-  }
-
-  std::string failure() {
-    const auto vfs = mount();
-    const auto layers =
-        dwe::assets::checkMapLayers(vfs, AssetId::parse("map/m/layers").value(), MapArt::Classic);
-    return layers ? "" : layers.error().message;
-  }
-};
 
 std::string manyPieces(int count, std::string_view move) {
   std::string pieces = "pieces:\n";
@@ -294,6 +258,40 @@ TEST_CASE("a piece stands for a sprite, or shows without it, and never both of t
   CHECK(same.error().message.contains("with a sprite and without it"));
 }
 
+TEST_CASE("a piece shows once a trigger of the story is set, or until one is") {
+  const auto piece = [](const std::string& keys) {
+    return parseMapLayers(std::string{OnlyDay} +
+                          "pieces: [{picture: day, box: [0, 0, 4, 4], depth: 9, " + keys + "}]\n");
+  };
+  const auto parsed = piece("trigger: 5, after: 727, before: 308");
+  REQUIRE(parsed.has_value());
+  CHECK(parsed->pieces[0].tie == MapTie{.after = 727, .before = 308});
+  CHECK(parsed->pieces[0].trigger == 5);
+  for (const auto& [keys, problem] :
+       {std::pair{"after: 7, before: 7", "both before and after a trigger"},
+        std::pair{"after: -1", "a trigger is 0 or more"}}) {
+    const auto wrong = piece(keys);
+    REQUIRE_FALSE(wrong.has_value());
+    CHECK(wrong.error().message.contains(problem));
+  }
+}
+
+TEST_CASE("a piece can be one part of a sprite that breaks up") {
+  const auto piece = [](const std::string& keys) {
+    return parseMapLayers(std::string{OnlyDay} +
+                          "pieces: [{picture: day, box: [0, 0, 4, 4], depth: 9, " + keys + "}]\n");
+  };
+  const auto parsed = piece("object: 2, part: 3");
+  REQUIRE(parsed.has_value());
+  CHECK(parsed->pieces[0].part == 3);
+  CHECK(piece("object: 2")->pieces[0].part == 0);
+  for (const std::string_view wrong : {"part: 1", "object: 2, part: 0"}) {
+    const auto failed = piece(std::string{wrong});
+    REQUIRE_FALSE(failed.has_value());
+    CHECK(failed.error().message.contains("a part is 1 or more"));
+  }
+}
+
 TEST_CASE("a jet out of the map is told") {
   LayeredMap map{std::string{OnlyDay} + "pieces: [{picture: day, box: [0, 0, 4, 4], depth: 9, "
                                         "jets: [{from: [2, 87], top: 69, lands: [5, 2]}]}]\n"};
@@ -307,9 +305,9 @@ TEST_CASE("a fall goes with a sprite as a piece does") {
         "flows: {mask: seen, falls: [{picture: day, box: [0, 0, 4, 4], speed: 9, " + keys +
         "}]}\n");
   };
-  const auto parsed = fall("object: 3");
+  const auto parsed = fall("object: 3, after: 4");
   REQUIRE(parsed.has_value());
-  CHECK(parsed->flows->list[0].tie == MapTie{.object = 3});
+  CHECK(parsed->flows->list[0].tie == MapTie{.object = 3, .after = 4});
   const auto same = fall("object: 2, unless: 2");
   REQUIRE_FALSE(same.has_value());
   CHECK(same.error().message.contains("a fall cannot show"));

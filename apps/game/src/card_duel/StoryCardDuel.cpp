@@ -48,9 +48,12 @@ bool StoryCardDuel::open(CardDuelMode mode) {
     core::logWarning("[card_duel] {}", setup.error().message);
     return false;
   }
-  const CardDuelLook look =
+  CardDuelLook look =
       desc_.files != nullptr ? cardDuelLook(*desc_.files, data, *setup) : CardDuelLook{};
-  if (auto started = desc_.screen->startDuel(data, *setup, look); !started) {
+  if (const game::card_duel::CardDuelRules* rules = desc_.adapter->rules()) {
+    look.guide = rules->guide;
+  }
+  if (auto started = desc_.screen->startDuel(data, *setup, std::move(look)); !started) {
     core::logWarning("[card_duel] {}", started.error().message);
     return false;
   }

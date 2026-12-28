@@ -242,6 +242,10 @@ core::Result<void> StoryGameOrders::startNewGame(GameSession& session) {
   return {};
 }
 
+void StoryGameOrders::afterLoad(GameSession& session) {
+  bind(*context_, published_, session);
+}
+
 void StoryGameOrders::tick(GameSession& session, const ruleset::ClockAdvance& /*advance*/) {
   bind(*context_, published_, session);
 }
@@ -262,17 +266,16 @@ void StoryGameOrders::attachPoop(PoopAdapter* poop) {
   context_->desc.poop = poop;
 }
 
-void StoryGameOrders::attachPackState(StoryPackState* packState, CityAdapter* city) {
+void StoryGameOrders::attachPackState(StoryPackState* packState, CityAdapter* city,
+                                      ResidentChallenges* challenges) {
   context_->desc.packState = packState;
   context_->desc.city = city;
-}
-
-void StoryGameOrders::attachChallenges(ResidentChallenges* challenges) {
   context_->desc.challenges = challenges;
 }
 
-void StoryGameOrders::attachItemKeeper(ItemKeeper* keeper) {
+void StoryGameOrders::attachItemPlaces(ItemKeeper* keeper, PlayerToolsAdapter* tools) {
   context_->desc.itemKeeper = keeper;
+  context_->desc.tools = tools;
 }
 
 void StoryGameOrders::attachWeather(const WorldWeather* weather) {

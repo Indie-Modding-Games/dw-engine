@@ -18,24 +18,38 @@
 
 namespace dwe::ui {
 
-// The kinds of marks the UI makes as many of as the game asks: the enemies' dots and the ground
-// items' marks, each in its own layer of the disc.
+// The kinds of marks the UI makes as many of as the game asks, each in its own layer of the disc.
 struct DotKind {
   std::string_view container;
   std::string_view prefix;
   std::string_view className;
   std::string_view source;
 };
-inline constexpr std::array<DotKind, 2> DotKinds{DotKind{.container = hud::MinimapEnemies,
+inline constexpr std::array<DotKind, 5> DotKinds{DotKind{.container = hud::MinimapEnemies,
                                                          .prefix = hud::MinimapEnemyPrefix,
                                                          .className = "enemy",
                                                          .source = "generated:minimap_enemy"},
                                                  DotKind{.container = hud::MinimapItems,
                                                          .prefix = hud::MinimapItemPrefix,
                                                          .className = "item",
-                                                         .source = "generated:minimap_item"}};
+                                                         .source = "generated:minimap_item"},
+                                                 DotKind{.container = hud::MinimapDoors,
+                                                         .prefix = hud::MinimapDoorPrefix,
+                                                         .className = "door",
+                                                         .source = "generated:minimap_door"},
+                                                 DotKind{.container = hud::MinimapTalkers,
+                                                         .prefix = hud::MinimapTalkerPrefix,
+                                                         .className = "talker",
+                                                         .source = "generated:minimap_talker"},
+                                                 DotKind{.container = hud::MinimapShops,
+                                                         .prefix = hud::MinimapShopPrefix,
+                                                         .className = "shop",
+                                                         .source = "generated:minimap_shop"}};
 inline constexpr std::size_t EnemyDots = 0;
 inline constexpr std::size_t ItemDots = 1;
+inline constexpr std::size_t DoorDots = 2;
+inline constexpr std::size_t TalkerDots = 3;
+inline constexpr std::size_t ShopDots = 4;
 
 // One kind's marks in one document's layer element (DotKind::container): the marks made in it,
 // in order, and what each one shows.
@@ -51,11 +65,15 @@ struct DotLayer {
 // "minimap-items" and "minimap-enemies" are no layers.
 [[nodiscard]] std::vector<DotLayer> findDotLayers(const DocumentMap& documents);
 
-// Where the points stand from the player on the north-up disc; one out of view (farther than
-// MinimapEnemyRim) is hidden. None without a minimap.
+// Where a place of the world falls on the disc; out of view (MinimapMarkRim) it waits on the rim
+// when `pinned`, and is hidden when not.
+[[nodiscard]] MarkerState markOnDisc(const MinimapShown& minimap, float x, float z, bool pinned);
+
+// The marks of the points, and those of one kind of `marks`. None without a minimap.
 [[nodiscard]] std::vector<MarkerState> dotStates(const MinimapShown* minimap,
-                                                 const MinimapMarker& player,
                                                  std::span<const MinimapMarker> points);
+[[nodiscard]] std::vector<MarkerState>
+dotStates(const MinimapShown* minimap, std::span<const MinimapMark> marks, MinimapMarkKind kind);
 
 // Each layer of the kind gets as many marks as states, made the first time they are needed, and
 // hides the rest.

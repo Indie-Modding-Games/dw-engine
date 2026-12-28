@@ -5,6 +5,7 @@
 #include <MapFlows.hpp>
 #include <MapGrit.hpp>
 #include <MapHours.hpp>
+#include <MapInsects.hpp>
 #include <MapJet.hpp>
 #include <MapTie.hpp>
 #include <MapWater.hpp>
@@ -102,6 +103,8 @@ struct MapPiece {
   std::optional<std::int32_t> trigger{};
   // It moves with the sprite it stands for.
   MapTie tie{};
+  // Which part of that sprite it is once the story breaks it up, from 1; 0, none.
+  std::int32_t part = 0;
   // Background pixels: how near the player may come before it goes, and how far it goes. 0, never.
   float shy = 0.0F;
   // Water that rises from it, right in front of its picture.
@@ -157,6 +160,7 @@ struct MapLayers {
   std::vector<MapPlane> front;
   std::vector<MapPoints> points;
   std::vector<MapGrit> grit{};
+  std::vector<MapInsects> insects{};
   std::optional<MapWater> water{};
   std::optional<MapFlows> flows{};
   // Which way and how fast the painting of the ground is carried, by pixel, or nothing: red and

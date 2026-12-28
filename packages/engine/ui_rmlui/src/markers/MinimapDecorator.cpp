@@ -7,7 +7,6 @@
 #include <RmlUi/Core/StringUtilities.h>
 
 #include <cstdint>
-#include <format>
 #include <utility>
 
 #include "document/TextKeys.hpp"
@@ -15,37 +14,41 @@
 namespace dwe::ui {
 
 void MinimapDecorator::install() {
-  instancer_ = std::make_unique<MinimapDiscInstancer>(disc_);
-  Rml::Factory::RegisterDecoratorInstancer(MinimapDiscDecorator, instancer_.get());
+  disc_.paintings = &paintings_;
+  instancers_ = std::make_unique<Instancers>(disc_);
+  Rml::Factory::RegisterDecoratorInstancer(MinimapDiscDecorator, &instancers_->disc);
+  Rml::Factory::RegisterDecoratorInstancer(MinimapGroundDecorator, &instancers_->ground);
+  Rml::Factory::RegisterDecoratorInstancer(DiscBandDecorator, &instancers_->band);
+  Rml::Factory::RegisterDecoratorInstancer(DayArcDecorator, &instancers_->day);
 }
 
 void MinimapDecorator::addMarkerImages(TextureSources& sources) {
   constexpr std::uint32_t MarkerSize = 64;
-  sources.setGenerated("minimap_marker", buildMinimapMarker(MarkerSize));
-  sources.setGenerated("minimap_enemy", buildMinimapDot(MarkerSize));
-  sources.setGenerated("minimap_item", buildMinimapDiamond(MarkerSize));
+  for (const auto& [name, shape] : {std::pair{"minimap_marker", MinimapShape::Player},
+                                    {"minimap_partner", MinimapShape::Partner},
+                                    {"minimap_enemy", MinimapShape::Enemy},
+                                    {"minimap_item", MinimapShape::Item},
+                                    {"minimap_talker", MinimapShape::Talker},
+                                    {"minimap_shop", MinimapShape::Shop},
+                                    {"minimap_door", MinimapShape::Door},
+                                    {"minimap_north", MinimapShape::North},
+                                    {"minimap_sun", MinimapShape::Sun},
+                                    {"minimap_moon", MinimapShape::Moon}}) {
+    sources.setGenerated(name, buildMinimapMark(shape, MarkerSize));
+  }
 }
 
 void MinimapDecorator::show(const MinimapGrid& grid, std::string_view mapNameKey,
                             TextureSources& sources) {
-  if (shown_) {
-    Rml::ReleaseTexture(shown_->source);
-    sources.dropGenerated(shown_->source.substr(GeneratedPrefix.size()));
-  }
   shown_.reset();
-  if (auto built = buildMinimap(grid)) {
-    const std::string name = std::format("minimap/{}", ++generation_);
-    shown_ = MinimapShown{
-        .layout = built->layout,
-        .source = std::string{GeneratedPrefix} + name,
-        .mapNameKey = std::string{mapNameKey},
-        .viewRadius = minimapViewRadius(built->layout),
-    };
-    sources.setGenerated(name, std::move(built->image));
+  MinimapGrid ground = minimapGroundOf(grid);
+  if (const std::optional<MinimapStage> stage = minimapStageOf(ground)) {
+    shown_ = MinimapShown{.stage = *stage, .mapNameKey = std::string{mapNameKey}};
+    paintings_.show(std::move(ground), *stage, sources);
   } else {
+    paintings_.clear();
     log_->warning("ui: the map {} has no walkable cell for the minimap", mapNameKey);
   }
-  disc_.source = shown_ ? shown_->source : std::string{};
 }
 
 void MinimapDecorator::showName(Rml::ElementDocument& document, const HostText& texts,
@@ -61,8 +64,12 @@ void MinimapDecorator::showName(Rml::ElementDocument& document, const HostText& 
 }
 
 void MinimapDecorator::follow(const MinimapMarker& player) {
+  paintings_.tidy();
   if (shown_) {
-    disc_.view = minimapDiscView(shown_->layout, player.x, player.z, shown_->viewRadius);
+    shown_->centreX = shown_->stage.centreX(player.x);
+    shown_->centreZ = shown_->stage.centreZ(player.z);
+    disc_.view = minimapDiscView(shown_->stage.layout, shown_->centreX, shown_->centreZ,
+                                 shown_->stage.viewRadius);
   }
 }
 

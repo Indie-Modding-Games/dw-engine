@@ -255,13 +255,15 @@ void DocHud::setMinimap(const MinimapGrid& grid, std::string_view mapNameKey) {
   for (const MinimapCell cell : grid.cells) {
     cells.push_back(static_cast<std::uint8_t>(cell));
   }
+  const dwe_ui_minimap_picture picture = pictureOf(grid.picture);
   const dwe_ui_minimap_f made{.size = sizeof(dwe_ui_minimap_f),
                               .columns = grid.columns,
                               .rows = grid.rows,
                               .cells = cells.data(),
                               .cell_size = grid.cellSize,
                               .origin_x = grid.originX,
-                              .origin_z = grid.originZ};
+                              .origin_z = grid.originZ,
+                              .picture = grid.picture.empty() ? nullptr : &picture};
   calls_->minimap(link_->backend(), &made, sliceOf(mapNameKey));
 }
 
@@ -271,6 +273,14 @@ void DocHud::setMinimapMarkers(const MinimapMarker& player,
                                std::span<const MinimapMarker> items) {
   sendMarkers(docMarkerOf, player, partner, enemies, items,
               [&](auto... markers) { calls_->markers(link_->backend(), markers...); });
+}
+
+void DocHud::setMinimapMarks(std::span<const MinimapMark> marks) {
+  if (calls_->size > offsetof(dwe_ui_doc_hud_api, minimap_marks) &&
+      calls_->minimap_marks != nullptr) {
+    const std::vector<dwe_ui_minimap_mark> made = marksOf(marks);
+    calls_->minimap_marks(link_->backend(), made.data(), static_cast<std::uint32_t>(made.size()));
+  }
 }
 
 std::string DocHud::setGeneratedImage(std::string_view name, assets::Image image) {

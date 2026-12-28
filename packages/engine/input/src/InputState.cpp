@@ -14,20 +14,29 @@ using namespace platform;
 
 namespace {
 
+using gamepad::PadSet;
+
 float bindingValue(const keyboard_mouse::KeyboardMouse& keyboardMouse,
-                   const gamepad::Gamepads& gamepads, const Binding& binding) {
-  return std::visit(Overloaded{
-                        [&](const KeyBinding& key) { return keyboardMouse.value(key); },
-                        [&](const MouseBinding& mouse) { return keyboardMouse.value(mouse); },
-                        [&](const GamepadButtonBinding& button) { return gamepads.value(button); },
-                        [&](const GamepadAxisBinding& axis) { return gamepads.value(axis); },
-                    },
-                    binding);
+                   const gamepad::Gamepads& gamepads, const Binding& binding, PadSet pads) {
+  return std::visit(
+      Overloaded{
+          [&](const KeyBinding& key) { return keyboardMouse.value(key); },
+          [&](const MouseBinding& mouse) { return keyboardMouse.value(mouse); },
+          [&](const GamepadButtonBinding& button) { return gamepads.value(button, pads); },
+          [&](const GamepadAxisBinding& axis) { return gamepads.value(axis, pads); },
+      },
+      binding);
+}
+
+bool isPadControl(const Binding& binding) {
+  return std::holds_alternative<GamepadButtonBinding>(binding) ||
+         std::holds_alternative<GamepadAxisBinding>(binding);
 }
 
 } // namespace
 
-InputState::InputState(ActionMap map, float deadzone) : map_{std::move(map)}, devices_{deadzone} {}
+InputState::InputState(ActionMap map, float deadzone)
+    : controls_{std::move(map)}, devices_{deadzone} {}
 
 void InputState::handle(const Event& event) {
   std::visit(InputEventVisitor{*this}, event);
@@ -45,8 +54,15 @@ void InputState::endTick() {
 
 float InputState::value(std::string_view action) const {
   float strongest = 0.0F;
-  for (const Binding& binding : map_.bindings(action)) {
-    strongest = std::max(strongest, bindingValue(keyboardMouse_, devices_.pads(), binding));
+  for (const Binding& binding : controls_.player().bindings(action)) {
+    strongest =
+        std::max(strongest, bindingValue(keyboardMouse_, devices_.pads(), binding, PadSet::Pads));
+  }
+  for (const Binding& binding : controls_.touch().bindings(action)) {
+    if (isPadControl(binding)) {
+      strongest = std::max(strongest,
+                           bindingValue(keyboardMouse_, devices_.pads(), binding, PadSet::Touch));
+    }
   }
   return strongest;
 }

@@ -32,6 +32,8 @@ public:
   // The step cells of the current map that warp: those whose script changes the map now. The
   // minimap paints them as exits.
   [[nodiscard]] std::span<const std::int32_t> stepExits() const { return stepExits_; }
+  // The map one of those step cells leads to now; none for a cell that does not warp.
+  [[nodiscard]] std::optional<std::string> stepTarget(std::int32_t value) const;
   // The map change the cell's script takes now, if its guards decide one and the exit is open.
   std::optional<MapChange> take(WarpVia via, std::int32_t value);
   // The warps free exploration may take from the cell.

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <AssetsImage.hpp>
 #include <FieldQueries.hpp>
 #include <MapDocument.hpp>
 #include <MapTable.hpp>
@@ -21,6 +22,7 @@ public:
   explicit FieldQueriesView(FieldCore& core) : core_(core) {}
   [[nodiscard]] const scene::World& world() const override;
   [[nodiscard]] const assets::MapDocument& map() const override;
+  [[nodiscard]] const assets::Image& smallPicture() const override;
   [[nodiscard]] const std::string& mapNameKey() const override;
   [[nodiscard]] std::string nameKeyOf(std::string_view mapId) const override;
   [[nodiscard]] std::uint32_t mapSerial() const override;

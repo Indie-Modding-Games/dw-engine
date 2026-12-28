@@ -46,6 +46,9 @@ struct FieldStage {
   float playerFade = 1.0F;
   // The player drawn as additive light (endi.c: ENDI_setModelSemiTrans).
   bool playerAdditive = false;
+  // The floor the shadows of those above it lie on, while someone falls to it; under the feet when
+  // there is none (drop_shadow.c: renderDropShadow).
+  std::optional<float> shadowFloor;
   // The scene's own primitives, back to front, drawn over the models with their depth.
   std::vector<ScenePrim> prims;
   // A stage of the scene's own instead of the map (a tournament arena: std_setup.c:

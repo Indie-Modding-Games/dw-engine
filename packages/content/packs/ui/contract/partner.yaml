@@ -25,9 +25,9 @@ entries:
   - kind: Query
     name: "partner.care"
     value: Table
-    fields: [rows*9.need:text, rows*9.filter:text, rows*9.urgent:bool, urgent:bool]
+    fields: [rows*9.need:text, rows*9.filter:text, rows*9.urgent:bool, rows*9.slot?:int, rows*9.item:key, rows*9.item_count:int, urgent:bool]
     signature: "(): table"
-    summary: "The care menu's rows, the most urgent first: need, filter and urgent; and urgent, whether any is."
+    summary: "The care menu's rows, the most urgent first: need, filter, urgent and the item it spends at once (slot, or nil, item and item_count); and urgent, whether any is."
   - kind: Query
     name: "partner.gauges"
     value: Table

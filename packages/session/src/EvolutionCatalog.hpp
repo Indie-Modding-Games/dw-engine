@@ -55,6 +55,9 @@ public:
   [[nodiscard]] std::vector<std::string> cheatTargets() const;
   // EvolutionRoutes::drawnAs by name; an unknown species is returned as it is.
   [[nodiscard]] std::string drawnSpecies(std::string_view species) const;
+  // The map the special rules take `map` for: the one its entry names (MapEntry::evolvesAs), or
+  // itself.
+  [[nodiscard]] std::string evolutionMap(std::string_view map) const;
   // The level of a form of the tables; Level::None for an unknown one.
   [[nodiscard]] game::evolution::Level levelOf(std::string_view species) const;
   // The level of the form an evolution item turns into, if it is one.

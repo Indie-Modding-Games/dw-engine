@@ -25,8 +25,9 @@ using fixture::walkableGrid;
 
 constexpr float Width = 1280.0F;
 constexpr float Height = 720.0F;
-constexpr std::array Skins{std::string_view{"original"}, std::string_view{"modern"},
-                           std::string_view{"pixel"}, std::string_view{"devvago"}};
+constexpr std::array Skins{std::string_view{"original"}, std::string_view{"ribbon"},
+                           std::string_view{"modern"}, std::string_view{"pixel"},
+                           std::string_view{"devvago"}};
 constexpr std::array Settings{std::string_view{"safe_area.left"}, std::string_view{"safe_area.top"},
                               std::string_view{"safe_area.right"},
                               std::string_view{"safe_area.bottom"}};

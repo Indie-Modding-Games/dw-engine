@@ -1,0 +1,79 @@
+# The controls page (apps/game: controls/ControlsController.cpp): each action with its keys and its pad buttons.
+screen: controls
+entries:
+  - kind: Setting
+    name: "controls.actions"
+    value: Text
+    summary: "The page's rows in order, each as group/action (movement/move_up), separated by spaces."
+  - kind: Setting
+    name: "controls.keyboard.<action>"
+    index: [control_action]
+    value: Text
+    summary: "The action's keys and mouse buttons (key:space mouse:middle), the one the prompts show first; empty for none."
+  - kind: Setting
+    name: "controls.gamepad.<action>"
+    index: [control_action]
+    value: Text
+    summary: "The action's gamepad controls (gamepad:south gamepad:left_stick_up), the one the prompts show first."
+  - kind: Setting
+    name: "controls.changed.<action>"
+    index: [control_action]
+    value: Boolean
+    summary: "Whether the player changed the action's controls."
+  - kind: Setting
+    name: "controls.any_changed"
+    value: Boolean
+    summary: "Whether any action's controls differ from the game's."
+  - kind: Setting
+    name: "controls.capture"
+    value: Text
+    summary: "The action waiting for its new control, while the next key or button is taken for it; empty otherwise."
+  - kind: Setting
+    name: "controls.capture_side"
+    value: Text
+    summary: "The column that waits: keyboard or gamepad."
+  - kind: Setting
+    name: "controls.capture_seconds"
+    value: Number
+    unit: seconds
+    summary: "The whole seconds left before the wait ends by itself."
+  - kind: Setting
+    name: "controls.taken"
+    value: Text
+    summary: "The control just pressed that something else has; empty when there is nothing to tell."
+  - kind: Setting
+    name: "controls.taken_by"
+    value: Text
+    summary: "The actions that have it, separated by spaces; empty for a control the game keeps for itself."
+  - kind: Setting
+    name: "controls.can_swap"
+    value: Boolean
+    summary: "Whether those actions can take the old control in exchange (controls_swap)."
+  - kind: Command
+    name: "controls_open"
+    value: None
+    summary: "Opens the controls page."
+  - kind: Command
+    name: "controls_done"
+    value: None
+    summary: "Closes the controls page."
+  - kind: Command
+    name: "controls_capture"
+    value: Text
+    summary: "Waits for the action's new control: keyboard/care takes a key or a mouse button, gamepad/care a pad's."
+  - kind: Command
+    name: "controls_capture_cancel"
+    value: None
+    summary: "Stops waiting, or leaves the taken control where it was."
+  - kind: Command
+    name: "controls_swap"
+    value: None
+    summary: "Exchanges the control just pressed with the actions that have it."
+  - kind: Command
+    name: "controls_reset"
+    value: Text
+    summary: "Gives an action the game's own controls back."
+  - kind: Command
+    name: "controls_reset_all"
+    value: None
+    summary: "Gives every action the game's own controls back."

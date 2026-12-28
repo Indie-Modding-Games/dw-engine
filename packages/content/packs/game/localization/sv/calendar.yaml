@@ -1,0 +1,40 @@
+# The calendar (ui/calendar), opened from the pause menu: the cups of each day of the year.
+title: "Kalender"
+# The page's heading; the season follows when there are seasons.
+date: "År {year} · Dag {day}"
+day: "Dag {day}"
+# {count} is two or more: today and tomorrow have their own words (collections.today, .tomorrow).
+in_days: "Om {count} dagar"
+# The cup the partner is entered in, or none.
+signed: "Anmäld"
+nobody: "Ingen cup"
+# A day with no cups.
+none: "Inga cuper"
+none_note: "Arenan vilar den här dagen."
+# Before the city has its arena.
+no_arena: "Staden har ingen arena än."
+# What a cup is for the player. Won: once, whatever the day; not won yet is the collections screen's.
+open: "Öppen"
+closed: "Stängd"
+won: "Redan vunnen"
+# A cup's card: its days of the year, the next one, when it takes entries (from the day before to an hour of that day) and
+# when the entered partner goes in.
+held: "Dagar"
+next: "Nästa"
+entries: "Anmälan"
+entries_time: "dag {from} till {to}, {time}"
+enter: "Insläpp"
+enter_time: "{from} till {to}"
+# After the partner's name.
+can: "Får delta"
+cannot: "Får inte delta"
+# What a closed cup asks for: how many of its rivals, and of those who can be recruited, live in the city.
+opens: "Öppnar"
+opens_how: "genom seger eller värvning"
+rivals: "Rivaler"
+recruits: "Kan värvas"
+result: "Resultat"
+# What the keys at the foot do.
+key_day: "Dag"
+key_cup: "Cup"
+back: "Tillbaka"

@@ -1,5 +1,6 @@
 # The card expansion's first screen (ui/card_duel_hub): a quick duel against the computer, the deck, or quitting.
 subtitle: "Duelleer tegen de computer of bekijk je stapel."
 duel: "Snel duel"
+lesson: "Leren spelen"
 deck: "Stapel"
 no_cards: "Het kaartpakket is niet geïnstalleerd: pak de schijf van het kaartspel uit om te spelen."

@@ -45,6 +45,18 @@ struct StoryFightMarks {
 [[nodiscard]] std::set<std::int32_t> wildFightingSections(const core::YamlNode& listing,
                                                           const StoryFightMarks& marks);
 
+// The sections from which a text can be reached, and those that open a shop's menu.
+[[nodiscard]] std::set<std::int32_t> talkingSections(const core::YamlNode& listing);
+[[nodiscard]] std::set<std::int32_t> sellingSections(const core::YamlNode& listing);
+
+// What the sections of a map's script do.
+struct MapSections {
+  std::set<std::int32_t> fighting;
+  std::set<std::int32_t> wild;
+  std::set<std::int32_t> talking;
+  std::set<std::int32_t> selling;
+};
+
 // Where a map NPC stands on the field by its script id, or nothing when it is not on the map (not
 // put there by the story, unloaded, or beaten and gone).
 using NpcPosition = std::function<std::optional<glm::vec3>(std::int32_t scriptId)>;
@@ -59,14 +71,15 @@ using NpcPosition = std::function<std::optional<glm::vec3>(std::int32_t scriptId
                                                             const std::set<std::int32_t>& fighting,
                                                             const NpcPosition& positionOf);
 
-// The fighting sections of the map's active script, read from its listing again only when the
-// script changes. No script (the story does not run the map) or no listing: no section fights.
+// What the sections of the map's active script do, read from its listing again only when the
+// script changes. No script (the story does not run the map) or no listing: none does anything.
 class MinimapEnemyFinder {
 public:
   // The files must outlive the finder.
   explicit MinimapEnemyFinder(const assets::VirtualFileSystem& files, StoryFightMarks marks = {})
       : files_{&files}, marks_{marks} {}
 
+  [[nodiscard]] const MapSections& allOf(std::optional<std::uint16_t> script);
   [[nodiscard]] const std::set<std::int32_t>& sectionsOf(std::optional<std::uint16_t> script);
   // Those of them whose battle can be a wild one (wildFightingSections).
   [[nodiscard]] const std::set<std::int32_t>& wildSectionsOf(std::optional<std::uint16_t> script);
@@ -77,8 +90,7 @@ private:
   const assets::VirtualFileSystem* files_;
   StoryFightMarks marks_;
   std::optional<std::optional<std::uint16_t>> read_;
-  std::set<std::int32_t> sections_;
-  std::set<std::int32_t> wildSections_;
+  MapSections sections_;
 };
 
 } // namespace dwe::app

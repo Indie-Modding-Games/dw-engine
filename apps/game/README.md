@@ -10,6 +10,8 @@ tests are `dwe_game_tests`. Documentation: [modules/apps/game](https://docs.proj
 - `Composition.hpp`: the hand-written composition root that builds every feature with its ports
 - `FieldClaims.hpp`: what has the field on this frame
 - `GameSpeed.hpp`: game speed: one, two or four logic ticks for each of the clock's
+- `MinimapMarks.hpp`: what the minimap marks: doors, people and the way out beside the player
+- `MinimapPicture.hpp`: a map's small picture as the minimap lays it under its grid
 - `ScreenshotTaker.hpp`: the player's screenshot: F8 or Print Screen saves the next frame as a PNG
 - `SessionFeatures.hpp`: the features and controllers that live as long as one game, and their routes
 - `SessionLifecycle.hpp`: the features' lifecycle as a session system (a new game, a loaded save)

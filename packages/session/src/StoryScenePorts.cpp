@@ -137,8 +137,8 @@ public:
   }
 
   void startBattle(const ScriptedBattle& battle) override {
-    core::logDebug("[port:battle] startBattle (tamer.c:832): {} enemies, fixed={}",
-                   battle.enemies.size(), battle.fixedFight);
+    core::logDebug("[port:battle] startBattle (tamer.c:832): {} enemies, fixed={} tamerless={}",
+                   battle.enemies.size(), battle.fixedFight, battle.tamerless);
     scenes_->requests.battleOutcome.reset();
     scenes_->requests.battleRequest = battle;
   }

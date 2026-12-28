@@ -1,0 +1,40 @@
+# The calendar (ui/calendar), opened from the pause menu: the cups of each day of the year.
+title: "Kalender"
+# The page's heading; the season follows when there are seasons.
+date: "Jahr {year} · Tag {day}"
+day: "Tag {day}"
+# {count} is two or more: today and tomorrow have their own words (collections.today, .tomorrow).
+in_days: "In {count} Tagen"
+# The cup the partner is entered in, or none.
+signed: "Angemeldet"
+nobody: "Kein Pokal"
+# A day with no cups.
+none: "Keine Pokale"
+none_note: "Die Arena ruht an diesem Tag."
+# Before the city has its arena.
+no_arena: "Die Stadt hat noch keine Arena."
+# What a cup is for the player. Won: once, whatever the day; not won yet is the collections screen's.
+open: "Offen"
+closed: "Geschlossen"
+won: "Schon gewonnen"
+# A cup's card: its days of the year, the next one, when it takes entries (from the day before to an hour of that day) and
+# when the entered partner goes in.
+held: "Tage"
+next: "Nächster"
+entries: "Anmeldung"
+entries_time: "Tag {from} bis {to}, {time}"
+enter: "Einlass"
+enter_time: "{from} bis {to}"
+# After the partner's name.
+can: "Darf teilnehmen"
+cannot: "Darf nicht teilnehmen"
+# What a closed cup asks for: how many of its rivals, and of those who can be recruited, live in the city.
+opens: "Öffnet"
+opens_how: "durch Sieg o. Anwerben"
+rivals: "Rivalen"
+recruits: "Anwerbbar"
+result: "Ergebnis"
+# What the keys at the foot do.
+key_day: "Tag"
+key_cup: "Pokal"
+back: "Zurück"

@@ -38,8 +38,10 @@ public:
   // The voices of an effect: each tone at its gain, pan, pitch and envelope.
   [[nodiscard]] core::Result<std::vector<PlayRequest>> requests(std::uint32_t value) const;
 
-  // Starts every voice of an effect, or none when any of them would fail.
-  core::Result<std::vector<VoiceId>> play(Audio& audio, std::uint32_t value) const;
+  // Starts every voice of an effect at `level` times its own gain, or none when any of them would
+  // fail.
+  core::Result<std::vector<VoiceId>> play(Audio& audio, std::uint32_t value,
+                                          float level = 1.0F) const;
 
 private:
   assets::SoundBank bank_;

@@ -29,13 +29,17 @@ private:
   bool open_ = false;
 };
 
-// The entries of the menu over the duel, top to bottom.
-enum class CardDuelMenuEntry : std::uint8_t { Resume, Cards, Leave };
-inline constexpr std::size_t CardDuelMenuEntries = 3;
+// The entries of the menu over the duel, by the number a UI knows them by; Guide (How to play) came
+// last and stands before Leave (CardDuelMenu::act).
+enum class CardDuelMenuEntry : std::uint8_t { Resume, Cards, Leave, Guide };
+inline constexpr std::size_t CardDuelMenuEntries = 4;
 
 struct CardDuelMenu {
   bool open = false;
+  // The number of the entry under it.
   std::size_t cursor = 0;
+  // Whether the UI draws How to play, so that its entry is there.
+  bool guide = false;
 
   // The arrows move, confirm or entry:<n> choose and cancel goes back to the duel; the entry
   // chosen, if any, with the menu closed.

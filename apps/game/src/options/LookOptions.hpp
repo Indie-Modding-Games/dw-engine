@@ -34,6 +34,9 @@ struct LookOptions {
   // off, graphics_options.hpp). The launcher's low-performance mode. Off by default.
   bool lowPerformance = false;
   std::string softwareMode = "auto";
+  // Runs as a phone with this many MiB of memory (--phone-memory <MiB>, DeviceMemory.hpp): to
+  // see on a computer what one does with the maps. 0, off.
+  int phoneMemory = 0;
   // The language of the texts (--lang en|es...), instead of the saved one or the system's; for
   // autotests.
   std::optional<std::string> language;

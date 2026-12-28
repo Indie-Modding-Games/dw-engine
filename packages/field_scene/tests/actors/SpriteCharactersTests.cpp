@@ -143,6 +143,13 @@ TEST_CASE("the game pack's sprite characters read, each with a species and its s
   }
   CHECK(table->of("tend01").size() == 9);
   CHECK(table->of("tend02").size() == 9);
+  // The ending's residents look at the player, who stands where the first exit places them.
+  for (const std::string_view map : {"tend01", "tend02"}) {
+    for (const SpriteCharacter& character : table->of(map)) {
+      CAPTURE(character.species);
+      CHECK(character.lookAt == std::optional<glm::vec2>{glm::vec2{302.0F, -2261.0F}});
+    }
+  }
   CHECK(table->of("twna02").size() == 2);
   CHECK(table->of("room08").size() == 2);
   // The market stall's keeper lies on the rug in every town variant, as its drawing shows: a held
@@ -160,6 +167,20 @@ TEST_CASE("the game pack's sprite characters read, each with a species and its s
       if (character.shadow) {
         CHECK_FALSE(std::ranges::contains(character.sprites, *character.shadow));
       }
+    }
+  }
+}
+
+TEST_CASE("only the characters drawn towards the camera are left facing it") {
+  const auto table =
+      parseSpriteCharacters(dwe::test_support::readGamePackFile("field/sprite_characters.yaml"));
+  REQUIRE(table);
+  for (const auto& [map, characters] : table->maps) {
+    const bool drawnTowardsCamera = map.starts_with("twna") || map == "room08";
+    for (const SpriteCharacter& character : characters) {
+      CAPTURE(map);
+      CAPTURE(character.species);
+      CHECK((drawnTowardsCamera || character.facing || character.lookAt));
     }
   }
 }

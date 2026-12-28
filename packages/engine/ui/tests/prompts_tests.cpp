@@ -58,8 +58,28 @@ TEST_CASE("prompts follow rebinding") {
         "Clic izquierdo");
   CHECK(promptLabel(map, DeviceKind::Gamepad, GamepadFamily::Xbox, "confirm", labels) ==
         "Gatillo derecho");
+  // The first control of the side is the one named, a key or a mouse button.
   map.bind("confirm", input::KeyBinding{input::keys::E});
+  CHECK(promptLabel(map, DeviceKind::KeyboardMouse, GamepadFamily::Xbox, "confirm", labels) ==
+        "Clic izquierdo");
+  map = input::ActionMap{};
+  map.bind("confirm", input::KeyBinding{input::keys::E});
+  map.bind("confirm", input::MouseBinding{platform::MouseButton::Left});
   CHECK(promptLabel(map, DeviceKind::KeyboardMouse, GamepadFamily::Xbox, "confirm", labels) == "E");
+}
+
+TEST_CASE("a prompt can name a control of its own, on whatever device is in use") {
+  const input::ActionMap map = input::defaultActionMap();
+  const GameTexts texts{"es"};
+  const localization::Catalog& labels = *texts.catalog;
+  const auto label = [&](DeviceKind device, std::string_view control) {
+    return promptLabel(map, device, GamepadFamily::Xbox, control, labels);
+  };
+  CHECK(label(DeviceKind::Gamepad, "control:key:space") == "Espacio");
+  CHECK(label(DeviceKind::KeyboardMouse, "control:gamepad:south") == "A");
+  CHECK(label(DeviceKind::KeyboardMouse, "control:gamepad:left_stick_up") ==
+        label(DeviceKind::Gamepad, "control:gamepad:left_stick_down"));
+  CHECK(label(DeviceKind::KeyboardMouse, "control:key:keypad_7").contains('7'));
 }
 
 TEST_CASE("a modifier bound on both sides is named once, and one side alone by its side") {
@@ -214,7 +234,7 @@ TEST_CASE("a cap shows the key as the player's keyboard prints it, and the pad's
 
 TEST_CASE("every language draws every cap whole") {
   std::vector<KeyCode> keys;
-  for (KeyCode key = 4; key <= 82; ++key) {
+  for (KeyCode key = 4; key <= 101; ++key) {
     if (!keyControl(key).empty()) {
       keys.push_back(key);
     }
@@ -275,6 +295,7 @@ TEST_CASE("a glyph follows rebinding") {
       promptGlyph(map, DeviceKind::Gamepad, GamepadFamily::Xbox, "confirm", labels);
   CHECK(trigger.kind == GlyphKind::Stick);
   CHECK(trigger.symbol == "RT");
+  map = input::ActionMap{};
   map.bind("confirm", input::KeyBinding{input::keys::E});
   map.bind("confirm", input::GamepadButtonBinding{platform::GamepadButton::East});
   CHECK(

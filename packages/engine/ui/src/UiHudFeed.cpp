@@ -19,6 +19,10 @@ void UiHudFeed::setMinimapMarkers(const MinimapMarker& player,
   calls_.setMinimapMarkers(player, partner, enemies, items);
 }
 
+void UiHudFeed::setMinimapMarks(std::span<const MinimapMark> marks) {
+  calls_.setMinimapMarks(marks);
+}
+
 std::string UiHudFeed::setGeneratedImage(std::string_view name, assets::Image image) {
   return calls_.setGeneratedImage(name, std::move(image));
 }

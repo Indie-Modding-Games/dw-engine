@@ -1,0 +1,40 @@
+# The calendar (ui/calendar), opened from the pause menu: the cups of each day of the year.
+title: "Kalender"
+# The page's heading; the season follows when there are seasons.
+date: "Tahun {year} · Hari {day}"
+day: "Hari {day}"
+# {count} is two or more: today and tomorrow have their own words (collections.today, .tomorrow).
+in_days: "{count} hari lagi"
+# The cup the partner is entered in, or none.
+signed: "Terdaftar"
+nobody: "Tidak ada piala"
+# A day with no cups.
+none: "Tidak ada piala"
+none_note: "Arena libur pada hari ini."
+# Before the city has its arena.
+no_arena: "Kota belum punya arena."
+# What a cup is for the player. Won: once, whatever the day; not won yet is the collections screen's.
+open: "Terbuka"
+closed: "Tertutup"
+won: "Sudah menang"
+# A cup's card: its days of the year, the next one, when it takes entries (from the day before to an hour of that day) and
+# when the entered partner goes in.
+held: "Hari"
+next: "Berikutnya"
+entries: "Pendaftaran"
+entries_time: "hari {from} s.d. {to}, {time}"
+enter: "Masuk"
+enter_time: "{from} s.d. {to}"
+# After the partner's name.
+can: "Bisa ikut"
+cannot: "Tidak bisa ikut"
+# What a closed cup asks for: how many of its rivals, and of those who can be recruited, live in the city.
+opens: "Terbuka"
+opens_how: "dengan menang atau merekrut"
+rivals: "Rival"
+recruits: "Bisa direkrut"
+result: "Hasil"
+# What the keys at the foot do.
+key_day: "Hari"
+key_cup: "Piala"
+back: "Kembali"

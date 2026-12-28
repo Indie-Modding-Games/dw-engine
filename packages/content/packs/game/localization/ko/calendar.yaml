@@ -1,0 +1,40 @@
+# The calendar (ui/calendar), opened from the pause menu: the cups of each day of the year.
+title: "달력"
+# The page's heading; the season follows when there are seasons.
+date: "{year}년차 · {day}일"
+day: "{day}일"
+# {count} is two or more: today and tomorrow have their own words (collections.today, .tomorrow).
+in_days: "{count}일 후"
+# The cup the partner is entered in, or none.
+signed: "참가 신청"
+nobody: "없음"
+# A day with no cups.
+none: "대회가 없습니다"
+none_note: "이날은 경기장이 쉽니다."
+# Before the city has its arena.
+no_arena: "도시에 아직 경기장이 없습니다."
+# What a cup is for the player. Won: once, whatever the day; not won yet is the collections screen's.
+open: "참가 가능"
+closed: "미개방"
+won: "이미 우승"
+# A cup's card: its days of the year, the next one, when it takes entries (from the day before to an hour of that day) and
+# when the entered partner goes in.
+held: "개최일"
+next: "다음"
+entries: "접수"
+entries_time: "{from}일~{to}일 {time}"
+enter: "입장"
+enter_time: "{from}~{to}"
+# After the partner's name.
+can: "출전 가능"
+cannot: "출전 불가"
+# What a closed cup asks for: how many of its rivals, and of those who can be recruited, live in the city.
+opens: "개방 조건"
+opens_how: "승리 또는 영입"
+rivals: "라이벌"
+recruits: "영입 가능"
+result: "결과"
+# What the keys at the foot do.
+key_day: "날짜"
+key_cup: "대회"
+back: "뒤로"

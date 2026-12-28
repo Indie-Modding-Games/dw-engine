@@ -9,6 +9,7 @@
 
 #include <memory>
 #include <optional>
+#include <string_view>
 
 #include "app_flow.hpp"
 #include "options.hpp"
@@ -47,7 +48,7 @@ public:
   // Back from a dialog that started nothing: to the list when it was shown; false without one.
   bool back();
   // Tells the player a chosen game did not start, or could not be saved to its slot.
-  void startFailed(const PlayStart& start, bool saveFailed);
+  void startFailed(const PlayStart& start, bool saveFailed, std::string_view cause);
 
 private:
   void showDialog(const SaveDialog& dialog);

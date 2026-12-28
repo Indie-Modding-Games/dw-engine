@@ -2,6 +2,7 @@
 
 #include <ShopJobRulesPanel.hpp>
 
+#include "calendar/CalendarPage.hpp"
 #include "collections/CollectionViews.hpp"
 #include "dev/tools/DevMenuScreen.hpp"
 #include "gym/training/GymScreen.hpp"
@@ -16,7 +17,7 @@ namespace dwe::app {
 struct PlayCore;
 
 // The menus the story and the field open: the shops, the shop job, the gym, the item keeper, the
-// discard menu, the jukebox, the developer menu and the collections screen.
+// discard menu, the jukebox, the developer menu, the collections screen and the calendar.
 struct PlayMenus {
   explicit PlayMenus(PlayCore& core);
 
@@ -30,6 +31,7 @@ struct PlayMenus {
   DiscardScreen discardScreen;
   JukeboxScreen jukeboxScreen;
   CollectionViews collectionViews;
+  CalendarPage calendarPage;
 };
 
 } // namespace dwe::app

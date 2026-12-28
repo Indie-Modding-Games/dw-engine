@@ -1,6 +1,7 @@
 // The battle's floating numbers in every skin: a number is read next to its fighter, so it steps
 // aside for the HUD only a little (ui/battle/effects/damage.lua).
 
+#include <AssetId.hpp>
 #include <Ui.hpp>
 
 #include <doctest/doctest.h>
@@ -19,7 +20,8 @@ namespace dwe::ui {
 namespace {
 
 constexpr std::string_view Battle = "battle";
-constexpr std::array<std::string_view, 4> NumberSkins{"original", "modern", "pixel", "devvago"};
+constexpr std::array<std::string_view, 5> NumberSkins{"original", "ribbon", "modern", "pixel",
+                                                      "devvago"};
 // Two digits' width, and what the layout rounds.
 constexpr double Reach = 48.0;
 constexpr double Rounding = 2.0;
@@ -93,6 +95,51 @@ TEST_CASE("a battle's number stays by its fighter wherever the HUD is, in every 
           }
         }
       }
+    }
+  }
+}
+
+// A foe by a panel has no clear spot near it: the number goes over the panel, never under it.
+TEST_CASE("the battle draws its numbers over the HUD (#604)") {
+  const fixture::Content content;
+  const auto id = assets::AssetId::parse("ui/battle/document");
+  REQUIRE(id.has_value());
+  const auto bytes = content.files->read(*id);
+  REQUIRE(bytes.has_value());
+  const std::string_view page{reinterpret_cast<const char*>(bytes->data()), bytes->size()};
+  const std::size_t numbers = page.find(R"(id="damage")");
+  REQUIRE(numbers != std::string_view::npos);
+  CHECK(page.find(R"(id="fight")") < numbers);
+  CHECK(page.find(R"(id="partner-panel")") < numbers);
+  CHECK(page.find(R"(id="folder-panel")") < numbers);
+}
+
+TEST_CASE("the number of a fighter off the window shows at its edge, in every skin (#604)") {
+  constexpr Spot Window{.x = 1280, .y = 720};
+  constexpr double Digits = 48.0;
+  // The number's own place over the feet: 8 pixels of the original up.
+  constexpr double Lift = 24.0;
+  for (const std::string_view skin : NumberSkins) {
+    fixture::Screen screen{Battle, "es"};
+    screen.skin(skin);
+    Ui& ui = *screen.ui;
+    showFighters(ui);
+    fixture::showBattle(ui, 4);
+    screen.frames();
+    int revision = 0;
+    for (const Spot feet : {Spot{.x = 118, .y = 50}, Spot{.x = -15, .y = 50},
+                            Spot{.x = 50, .y = 125}, Spot{.x = 50, .y = -20}}) {
+      showNumbers(ui, feet, 1, ++revision);
+      screen.frames(2);
+      const auto digit = ui.elementRect(Battle, "dd-0-0");
+      REQUIRE(digit.has_value());
+      CAPTURE(skin);
+      CAPTURE(feet.x);
+      CAPTURE(feet.y);
+      CHECK(digit->left >= -Rounding);
+      CHECK(digit->left + Digits <= Window.x + Rounding);
+      CHECK(digit->top - Lift >= -Rounding);
+      CHECK(digit->top <= Window.y + Rounding);
     }
   }
 }

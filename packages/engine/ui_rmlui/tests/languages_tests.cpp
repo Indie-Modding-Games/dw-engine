@@ -185,7 +185,7 @@ void openLanguageBox(Screen& screen, std::string_view skin) {
 } // namespace
 
 TEST_CASE("the language box lists every language in its own language, two columns a page") {
-  for (const std::string_view skin : {"original", "pixel", "devvago"}) {
+  for (const std::string_view skin : {"original", "ribbon", "pixel", "devvago"}) {
     CAPTURE(skin);
     Screen screen{"main_menu"};
     openLanguageBox(screen, skin);

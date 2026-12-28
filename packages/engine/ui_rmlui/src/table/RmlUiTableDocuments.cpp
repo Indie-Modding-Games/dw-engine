@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "table/MinimapCalls.hpp"
 #include "table/RmlUiTable.hpp"
 
 // The documents extension of the RmlUi backend's C table (dwe_ui_documents.h): screens as
@@ -175,7 +176,8 @@ void docMinimap(dwe_ui_backend* backend, const dwe_ui_minimap_f* grid, dwe_ui_sl
                    .cells = {},
                    .cellSize = grid->cell_size,
                    .originX = grid->origin_x,
-                   .originZ = grid->origin_z};
+                   .originZ = grid->origin_z,
+                   .picture = minimapPictureOf(*grid)};
   const std::size_t cells =
       grid->columns > 0 && grid->rows > 0
           ? static_cast<std::size_t>(grid->columns) * static_cast<std::size_t>(grid->rows)
@@ -224,7 +226,8 @@ constexpr dwe_ui_doc_hud_api DocHud{
           self(backend).backend().hudFeed().setPanelHome(viewOf(name));
         },
     .touch_fan = [](dwe_ui_backend* backend,
-                    int open) { self(backend).backend().hudFeed().setTouchFan(open != 0); }};
+                    int open) { self(backend).backend().hudFeed().setTouchFan(open != 0); },
+    .minimap_marks = minimapMarks};
 
 } // namespace
 

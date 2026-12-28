@@ -4,6 +4,8 @@
 
 #include <utility>
 
+#include "card_duel/CardDuelScreen.hpp"
+#include "card_duel/CardTableSound.hpp"
 #include "coop/hud/CoopHud.hpp"
 #include "core/settings/SettingsApply.hpp"
 #include "core/ui/UiShell.hpp"
@@ -39,7 +41,9 @@ void FrameUpdate::onEvent(const GameExitChosen& event) {
 void FrameUpdate::update() {
   endGames();
   updateGame();
-  deps_.coop.present().advance(coopHudSeconds(state_.ticks, state_.ticksPerTick, TickSeconds));
+  const double seconds = coopHudSeconds(state_.ticks, state_.ticksPerTick, TickSeconds);
+  deps_.coop.present().advance(seconds);
+  deps_.tableSound.update(seconds, deps_.cardDuel);
 }
 
 void FrameUpdate::endGames() {

@@ -112,6 +112,7 @@ void StoryBattles::startBattle(session::StoryScenes& scenes, BattleScreen& battl
       return std::unexpected{battleRequest.error()};
     }
     battleRequest->request.predefined = request.predefined;
+    battleRequest->request.tamerless = request.tamerless;
     return battle.start(std::move(battleRequest->request), std::move(battleRequest->enemyNpcs),
                         request.fixedFight);
   }();
@@ -129,8 +130,10 @@ void StoryBattles::handOver(session::StoryScenes& scenes, const std::vector<std:
     scenes.requests().battleFinished(game::story::BattleOutcome::Refused);
     return;
   }
-  HandedBattle handed{
-      .npcs = {}, .fixedFight = request.fixedFight, .predefined = request.predefined};
+  HandedBattle handed{.npcs = {},
+                      .fixedFight = request.fixedFight,
+                      .tamerless = request.tamerless,
+                      .predefined = request.predefined};
   for (const std::size_t npc : npcs) {
     handed.npcs.push_back(static_cast<std::int32_t>(npc));
   }

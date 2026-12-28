@@ -1,5 +1,6 @@
 #include "loop/FrameStages.hpp"
 
+#include "commands/ToolCommands.hpp"
 #include "core/settings/SettingsApply.hpp"
 #include "platform/TouchControls.hpp"
 #include "routes/GameplayRoutes.hpp"
@@ -30,7 +31,8 @@ EventPump::Deps pumpDeps(AppCore& core, AppGame& game, const FrameLoop& loop) {
           .coop = *game.coop,
           .title = game.title->screen(),
           .router = game.composition->router(),
-          .cardDeck = game.composition->gameplay().cardDeck()};
+          .cardDeck = game.composition->gameplay().cardDeck(),
+          .controls = game.routes.tools->controls};
 }
 
 CommandDispatch::Deps dispatchDeps(AppCore& core, AppGame& game) {
@@ -55,6 +57,8 @@ FrameUpdate::Deps updateDeps(AppCore& core, AppGame& game, const FrameLoop& loop
           .coop = *game.coop,
           .versus = *game.versus,
           .settings = *game.settings,
+          .cardDuel = *game.composition->gameplay().cardDuel(),
+          .tableSound = *game.routes.tableSound,
           .commands = game.input.commands(),
           .frameStats = loop.frameStats,
           .clock = game.clock,

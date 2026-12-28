@@ -25,7 +25,9 @@ public:
   void operator()(const OtherEvent& /*unused*/) const {}
 
 private:
-  void notePressed(const Binding& changed, bool byMouse) const;
+  // The controls the pad drives: the touch screen's own buttons keep the default ones.
+  [[nodiscard]] const ActionMap& padMap(platform::GamepadId id) const;
+  void notePressed(const ActionMap& map, const Binding& changed, bool byMouse) const;
 
   InputState& state_;
 };

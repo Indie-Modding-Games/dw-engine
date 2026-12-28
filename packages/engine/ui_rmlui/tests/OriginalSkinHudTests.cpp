@@ -65,8 +65,10 @@ void checkNoticeLayout(const Ui& ui, const Notice& notice) {
   CHECK(pixels(box->top) == doctest::Approx(162.0));
   CHECK(pixels(box->right - box->left) == doctest::Approx(262.0));
   CHECK(pixels(box->bottom - box->top) == doctest::Approx(59.0));
-  // The box's look is the speech box's: the skin's own window, not the modern grey line.
-  CHECK(ui.styleProperty(notice.document, "box", "decorator").contains("rb-"));
+  // The box's look is the speech box's: the original's border, not the modern grey line.
+  CHECK(ui.styleProperty(notice.document, "box", "decorator").contains("original-box"));
+  // UI_BOX_COLORS 0, black, at half (createAnimatedUIBox color 0, feature 2).
+  CHECK(ui.styleProperty(notice.document, "box", "background-color") == "#00000080");
   for (std::size_t row = 0; row < notice.rows.size(); ++row) {
     CAPTURE(row);
     const auto line = ui.elementRect(notice.document, notice.rows[row]);

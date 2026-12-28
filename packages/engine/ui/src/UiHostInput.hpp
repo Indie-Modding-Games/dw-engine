@@ -15,6 +15,8 @@ enum class UiDevice : std::uint8_t { KeyboardMouse, Gamepad };
 struct DeviceInUse {
   UiDevice device = UiDevice::KeyboardMouse;
   std::string_view family;
+  // Grows with each change of the player's controls, 0 for a host without them.
+  std::uint32_t controls = 0;
 
   bool operator==(const DeviceInUse&) const = default;
 };

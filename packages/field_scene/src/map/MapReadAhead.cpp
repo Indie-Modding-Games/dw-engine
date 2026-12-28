@@ -14,7 +14,7 @@ namespace dwe::app {
 
 bool MapReadAhead::start(const assets::VirtualFileSystem& files, std::string_view mapId,
                          assets::MapArt art) {
-  if (reading_ && reading_->map == mapId && reading_->art == art) {
+  if (!allowed_ || (reading_ && reading_->map == mapId && reading_->art == art)) {
     return false;
   }
   reading_ = Reading{.map = std::string{mapId},

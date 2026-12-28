@@ -296,6 +296,12 @@ std::optional<bool> readLookOption(Options& options, std::string_view argument,
     options.softwareMode = std::string{value};
     return parseSoftwareMode(value).has_value();
   }
+  if (argument == "--phone-memory") {
+    const auto parsed =
+        std::from_chars(value.data(), value.data() + value.size(), options.phoneMemory);
+    return parsed.ec == std::errc{} && parsed.ptr == value.data() + value.size() &&
+           options.phoneMemory > 0;
+  }
   if (argument == "--graphics") {
     options.graphics = std::string{value};
     return withGraphicsFlag({}, value).has_value();

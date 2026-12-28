@@ -14,6 +14,8 @@ battle:
   counter_max: 9999
   # With trigger 1 set the fight is fixed: no escaping and the partner does not walk back.
   fixed_fight_trigger: 1
+  # With trigger 2 set the partner fights alone: no commands and no items.
+  tamerless_trigger: 2
   # After escaping, the map name is not shown (variable 6 = 2).
   show_name_variable: 6
   show_name_never: 2

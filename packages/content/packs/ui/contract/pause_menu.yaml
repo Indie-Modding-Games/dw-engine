@@ -690,6 +690,10 @@ entries:
     value: Text
     summary: "The need bubble's style."
   - kind: Option
+    name: "card_motion"
+    value: Text
+    summary: "Card animations: with the card pack, how the cards move on the duel's table (normal, fast or off)."
+  - kind: Option
     name: "need_meters"
     value: Boolean
     summary: "The need meters."
@@ -753,6 +757,10 @@ entries:
     name: "reduce_flashes"
     value: Boolean
     summary: "Soft, dim lightning and whole-screen technique flashes."
+  - kind: Option
+    name: "reduced_motion"
+    value: Boolean
+    summary: "The screens' decorative motion stands still."
   - kind: Option
     name: "island_nature"
     value: Boolean

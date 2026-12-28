@@ -25,6 +25,11 @@ struct DepthLayerQuad {
   // The plane it occludes from: everything at this view depth or farther is behind it.
   float viewDepth = 0.0F;
   assets::SpriteBlend blend = assets::SpriteBlend::Opaque;
+  // Where its corner is in the sprite's picture, and how it went: a sprite the story broke up is
+  // drawn row by row of its parts.
+  glm::vec2 texel{0.0F};
+  const MapLayerPart* part = nullptr;
+  bool lying = false;
 };
 
 // The animated sprite instances of a map with their place in the original's ordering table

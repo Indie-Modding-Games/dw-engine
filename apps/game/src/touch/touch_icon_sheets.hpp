@@ -26,6 +26,7 @@ inline constexpr std::array ConceptIcons{
 };
 
 inline constexpr std::string_view OriginalSkin = "original";
+inline constexpr std::string_view RibbonSkin = "ribbon";
 inline constexpr std::string_view PixelSkin = "pixel";
 inline constexpr std::string_view DevvagoSkin = "devvago";
 
@@ -98,6 +99,11 @@ inline constexpr std::array Sheets{
                    .width = DiscFieldIconsWidth,
                    .cuts = DiscCuts,
                    .warnsWhenMissing = true},
+    TouchIconSheet{.skin = RibbonSkin,
+                   .asset = DiscFieldIcons,
+                   .width = DiscFieldIconsWidth,
+                   .cuts = DiscCuts,
+                   .warnsWhenMissing = false},
     TouchIconSheet{.skin = PixelSkin,
                    .asset = PixelMenuIcons,
                    .width = MenuIconsWidth,

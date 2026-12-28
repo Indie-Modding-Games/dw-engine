@@ -14,6 +14,10 @@ namespace {
 
 constexpr std::array AxisDirections{1.0F, -1.0F};
 
+bool reads(PadSet pads, const PadState& state) {
+  return pads == PadSet::All || state.touch == (pads == PadSet::Touch);
+}
+
 } // namespace
 
 Gamepads::Gamepads(float deadzone) : deadzone_{deadzone} {}
@@ -22,7 +26,8 @@ void Gamepads::connect(const GamepadConnected& connected) {
   if (find(connected.id) != nullptr) {
     return;
   }
-  states_.push_back(PadState{.id = connected.id});
+  states_.push_back(
+      PadState{.id = connected.id, .touch = connected.family == GamepadFamily::Touch});
   connected_.push_back(
       ConnectedGamepad{.id = connected.id, .family = connected.family, .name = connected.name});
 }
@@ -77,18 +82,20 @@ void Gamepads::endTick() {
   lost_ = false;
 }
 
-float Gamepads::value(const ButtonBinding& binding) const {
+float Gamepads::value(const ButtonBinding& binding, PadSet pads) const {
   const bool held = std::ranges::any_of(states_, [&](const PadState& state) {
-    return state.buttons[std::to_underlying(binding.button)];
+    return reads(pads, state) && state.buttons[std::to_underlying(binding.button)];
   });
   return held ? 1.0F : 0.0F;
 }
 
-float Gamepads::value(const AxisBinding& binding) const {
+float Gamepads::value(const AxisBinding& binding, PadSet pads) const {
   float strongest = 0.0F;
   for (const PadState& state : states_) {
-    strongest = std::max(strongest,
-                         axisHalf(state.axes[std::to_underlying(binding.axis)], binding.direction));
+    if (reads(pads, state)) {
+      strongest = std::max(
+          strongest, axisHalf(state.axes[std::to_underlying(binding.axis)], binding.direction));
+    }
   }
   return strongest;
 }

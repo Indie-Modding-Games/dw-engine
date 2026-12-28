@@ -19,7 +19,7 @@ inline constexpr std::string_view EggBoxDocument = "egg_box";
 // The egg box after a death (doo2.c: DOO2_openEggBox, DOO2_tickEggInput): the player takes the egg
 // the partner is reborn from, one per baby of the rebirth, and the story goes on once one is taken.
 // The document grows and shrinks the box (ui/egg_box/logic.lua) and lists the eggs: a base egg's
-// drawn icon, or the shared egg painted by the egg's skin (paintEggIcon).
+// drawn icon, or the shared egg painted by the egg's skin (paintEggIconSheet).
 class EggBoxScreen {
 public:
   // The session, the UI and the files must outlive the screen.

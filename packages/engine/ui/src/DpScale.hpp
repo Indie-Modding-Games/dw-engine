@@ -15,8 +15,20 @@ inline constexpr float NarrowestDesignWidth = 1280.0F;
 inline constexpr float MinDpRatio = 0.5F;
 inline constexpr float MaxDpRatio = 8.0F;
 
+// On a monitor the menus do not grow all the way with the window: they take the highest half step
+// at or below a pixel per dp each MonitorHeight pixels of height, never more than the design's fit.
+inline constexpr float MonitorHeight = 960.0F;
+inline constexpr float MonitorStep = 0.5F;
+
+// Monitor: the half steps above. Design: the 960 x 720 design fills the window, as phones, tablets
+// and the screens drawn for the whole window (the card table) need.
+enum class UiFit { Monitor, Design };
+
 // The pixels per dp of a window of this size at the player's scale option.
-[[nodiscard]] float dpRatioFor(int width, int height, float scale);
+[[nodiscard]] float dpRatioFor(int width, int height, float scale, UiFit fit = UiFit::Design);
+
+// The fit of the menus on the device this was built for.
+[[nodiscard]] UiFit menuFit();
 
 // The player's scale option within the range Ui::setScale documents, or nothing for a value that is
 // not a number.

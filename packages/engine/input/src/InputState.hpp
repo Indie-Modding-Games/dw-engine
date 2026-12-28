@@ -1,6 +1,7 @@
 #pragma once
 
 #include <ActionMap.hpp>
+#include <ControlMaps.hpp>
 #include <GamepadThresholds.hpp>
 #include <InputDevices.hpp>
 #include <InputVector2.hpp>
@@ -65,13 +66,13 @@ public:
   // On a touch screen the system's keys and pointer never switch the prompts to the keyboard.
   void setTouchScreen(bool on) { devices_.setTouchScreen(on); }
 
-  [[nodiscard]] ActionMap& actionMap() { return map_; }
-  [[nodiscard]] const ActionMap& actionMap() const { return map_; }
+  [[nodiscard]] ControlMaps& controls() { return controls_; }
+  [[nodiscard]] const ControlMaps& controls() const { return controls_; }
 
 private:
   friend class InputEventVisitor;
 
-  ActionMap map_;
+  ControlMaps controls_;
   keyboard_mouse::KeyboardMouse keyboardMouse_;
   InputDevices devices_;
   TickPresses presses_;

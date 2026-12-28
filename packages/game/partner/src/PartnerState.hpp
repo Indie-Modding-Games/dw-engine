@@ -67,6 +67,11 @@ struct PartnerStats {
   // ends (BTL_initializeCombat, BTL_deinitializeCombat), whatever the commands did meanwhile.
   std::int32_t chargeMode = 0;
 
+  void refill() {
+    currentHp = base[Stat::Hp];
+    currentMp = base[Stat::Mp];
+  }
+
   friend bool operator==(const PartnerStats&, const PartnerStats&) = default;
 };
 

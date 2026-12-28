@@ -26,13 +26,14 @@ void DsPanelController::openDevMenu() {
 
 void DevMenuLineController::run(const ui::UiValue& value) {
   const std::string* line = std::get_if<std::string>(&value);
-  const PlaySession* play = deps_.flow.playing();
+  PlaySession* play = deps_.flow.playing();
   if (line == nullptr || play == nullptr || !play->devMenuOpen() || !devMenuLineAllowed(*line)) {
     core::logWarning("game: developer menu: refused {}",
                      line != nullptr ? *line : std::string{"?"});
   } else if (auto ran = deps_.scripts.runString(*line, "dev_menu"); !ran) {
     core::logWarning("game: developer menu: {}", ran.error().message);
   } else {
+    play->devMenuLineSent();
     core::logInfo("game: developer menu: {}", *line);
   }
 }
@@ -54,7 +55,10 @@ core::Result<void> ToolCommands::addRoutes(routing::CommandRouter& router) {
   if (auto added = router.add(touchLayout); !added) {
     return added;
   }
-  return router.add(tamerLook);
+  if (auto added = router.add(tamerLook); !added) {
+    return added;
+  }
+  return router.add(controls);
 }
 
 } // namespace dwe::app

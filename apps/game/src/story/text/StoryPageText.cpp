@@ -41,6 +41,8 @@ constexpr std::string_view PartnerTag = "partner";
 constexpr std::string_view ShopVariableTag = "shopvar";
 // The special speakers' names (script_value.c: SPECIAL_SPEAKERS).
 constexpr std::string_view SpecialSpeakersBlock = "special_speakers";
+// A wild stand-in's line: the script's is the cry of the species whose place it took.
+constexpr std::string_view StandInCry = "...!";
 
 std::optional<std::int32_t> numberAfter(std::string_view tag, std::string_view prefix) {
   if (!tag.starts_with(prefix)) {
@@ -53,6 +55,14 @@ std::optional<std::int32_t> numberAfter(std::string_view tag, std::string_view p
     return std::nullopt;
   }
   return value;
+}
+
+bool standInSpeaks(const Speaker& speaker, const FieldFeature& scene) {
+  if (speaker.kind != SpeakerKind::Character) {
+    return false;
+  }
+  const assets::MapNpc* character = storyCharacterOf(scene, speaker.number);
+  return character != nullptr && character->standIn;
 }
 
 } // namespace
@@ -83,7 +93,10 @@ std::vector<TextRow> StoryPageText::rowsOf(const DialogueView& view, const Field
     rows.push_back({TextRun{.text = speakerName(view.speaker, scene, species),
                             .color = nameColor(view.speaker)}});
   }
-  appendPageRows(rows, pageText(view.text, species), spacesAfterNames(*ui_));
+  appendPageRows(rows,
+                 standInSpeaks(view.speaker, scene) ? std::string{StandInCry}
+                                                    : pageText(view.text, species),
+                 spacesAfterNames(*ui_));
   return rows;
 }
 
@@ -111,10 +124,12 @@ std::string StoryPageText::speakerName(const Speaker& speaker, const FieldFeatur
                    speaker.number);
     return {};
   }
-  if (const std::string key = names.originalSpecies(character->typeId); !key.empty()) {
+  const std::string key =
+      character->standIn ? std::string{} : names.originalSpecies(character->typeId);
+  if (!key.empty()) {
     return localization::tr(key);
   }
-  // A species a pack adds has no original number.
+  // A species a pack adds has no original number, and a stand-in goes by its own name.
   return character->digimon ? localization::tr(names.species(*character->digimon)) : std::string{};
 }
 

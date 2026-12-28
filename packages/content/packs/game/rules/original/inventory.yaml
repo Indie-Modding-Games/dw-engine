@@ -45,6 +45,9 @@ defeat:
   # script_common.c: handleItemLoss: on a loss, count × 30 / 100 rolls are made (count = slots occupied before
   # the loss); each roll picks an occupied slot at random and takes all the stacks of its item (item.c: removeItem).
   lost_percent: 30
+  # Improvement of dwe: a defeat never takes a key item. The original takes them like any other, the flute and the
+  # mansion key too.
+  keeps_key_items: true
 shop:
   # script_common.c: shopFillBuyItemList: there is no stock table; item i is sold while trigger
   # 0x180 + i is set.

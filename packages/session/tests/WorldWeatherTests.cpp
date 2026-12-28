@@ -86,6 +86,7 @@ TEST_CASE("world weather: a weather brings its species onto the wild enemies of 
   const std::array<std::string, 3> snowRookies{"ykag", "sngb", "icem"};
   for (const dwe::assets::MapNpc& npc : map.npcs) {
     REQUIRE(npc.digimon.has_value());
+    CHECK(npc.standIn == (*npc.digimon != "agum"));
     if (*npc.digimon != "agum") {
       CHECK(std::ranges::contains(snowRookies, *npc.digimon));
       CHECK(npc.moves[0] == 0x2E);

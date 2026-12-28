@@ -91,6 +91,7 @@ public:
   void setMinimapMarkers(const MinimapMarker& player, const std::optional<MinimapMarker>& partner,
                          std::span<const MinimapMarker> enemies,
                          std::span<const MinimapMarker> items) override;
+  void setMinimapMarks(std::span<const MinimapMark> marks) override;
   std::string setGeneratedImage(std::string_view name, Image image) override;
   void setSplit(const ScreenSplit& split) override;
   void setPanelHome(std::string_view name) override;

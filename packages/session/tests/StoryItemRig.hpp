@@ -4,6 +4,7 @@
 #include <InventoryAdapter.hpp>
 #include <ItemKeeper.hpp>
 #include <ItemTable.hpp>
+#include <PlayerToolsAdapter.hpp>
 #include <ScriptVm.hpp>
 #include <StoryAdapter.hpp>
 #include <StoryGameOrders.hpp>
@@ -26,6 +27,7 @@ struct ItemStory {
   InventoryAdapter* inventory = nullptr;
   ItemKeeper* keeper = nullptr;
   StoryAdapter* story = nullptr;
+  PlayerToolsAdapter* tools = nullptr;
 
   // Runs Lua in the story's VM; the test fails with its error.
   void run(std::string_view code) const {
@@ -35,7 +37,7 @@ struct ItemStory {
   }
 };
 
-// The story's orders see the keeper when `attached`.
+// The story's orders see the keeper and the player's tools when `attached`.
 inline ItemStory storyWithItems(const TestPacks& packs, assets::ItemTable items, bool attached) {
   const game::evolution::testing::TableFixture forms;
   auto evolution = evolutionAdapter(packs, forms);
@@ -45,16 +47,19 @@ inline ItemStory storyWithItems(const TestPacks& packs, assets::ItemTable items,
   auto story = std::make_unique<StoryAdapter>(StoryAdapterDesc{.files = &packs.files()});
   auto orders = std::make_unique<StoryGameOrders>(StoryGameOrdersDesc{
       .files = &packs.files(), .story = story.get(), .inventory = inventory.get()});
+  auto tools = std::make_unique<PlayerToolsAdapter>(
+      PlayerToolsDesc{.inventory = inventory.get(), .story = story.get()});
   if (attached) {
-    orders->attachItemKeeper(keeper.get());
+    orders->attachItemPlaces(keeper.get(), tools.get());
   }
   ItemStory made{.session = nullptr,
                  .inventory = inventory.get(),
                  .keeper = keeper.get(),
-                 .story = story.get()};
+                 .story = story.get(),
+                 .tools = tools.get()};
   made.session =
       newGameWith(packs, systemsOf(std::move(evolution), std::move(inventory), std::move(keeper),
-                                   std::move(story), std::move(orders)));
+                                   std::move(story), std::move(orders), std::move(tools)));
   return made;
 }
 

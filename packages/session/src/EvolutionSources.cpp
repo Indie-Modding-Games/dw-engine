@@ -100,7 +100,7 @@ std::optional<EvolutionInputs> EvolutionSources::inputsOf(const GameSession& ses
                          .learnedMoves = masteredMoves(battle_, *evolution),
                          .ageDays = partner.life.age,
                          .evolutionTimer = partner.evolution.hours,
-                         .map = mapIdOf(session),
+                         .map = catalog_->evolutionMap(mapIdOf(session)),
                          .tamerFree = session.field().careContext().tamerIdle,
                          .scriptPaused = !scriptRunning,
                          .virusForm =

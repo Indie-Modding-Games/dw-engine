@@ -23,9 +23,10 @@ public:
   SoundEffects(audio::Audio* audio, const assets::VirtualFileSystem* files);
 
   // Plays `sound` of the first bank in `folders` (the banks of `slot`, empty for none) that has
-  // it; when none has it, the first one that loads warns.
+  // it, at `level` times its own gain; when none has it, the first one that loads warns.
   std::optional<std::vector<audio::VoiceId>> play(std::int64_t slot, std::int64_t sound,
-                                                  std::span<const std::string> folders);
+                                                  std::span<const std::string> folders,
+                                                  float level = 1.0F);
   // Plays a sound that stopHeld can cut, returning its handle.
   std::optional<std::int64_t> playHeld(std::int64_t slot, std::int64_t sound,
                                        std::span<const std::string> folders);

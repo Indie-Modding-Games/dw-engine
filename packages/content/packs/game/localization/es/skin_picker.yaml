@@ -1,4 +1,4 @@
 # The box that asks for the UI look at every start (ui/skin_picker), right after the language one: its
 # title and its hints go in the language just chosen. Each look's hint is the key of its name with .hint
 # (ui_skin.yaml).
-title: "Interfaz"
+title: "Skin"

@@ -49,6 +49,7 @@ struct HandedStoryBattle {
   // The map NPC slots the enemies are, joiners included.
   std::vector<std::int32_t> npcs;
   bool fixedFight = false;
+  bool tamerless = false;
   bool predefined = false;
 };
 

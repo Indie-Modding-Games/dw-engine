@@ -114,6 +114,16 @@ game::partner::BattleConsequences consequencesOf(const BattleResult& result) {
           .lifetimeHoursLost = result.lifetimeHoursLost};
 }
 
+// A fight the partner has alone takes no orders, and the orders' battle does nothing without them:
+// it plays with the classic rules, where the partner decides.
+game::battle::BattleSystemId systemOf(const GameSession& session, const BattleRequest& request) {
+  if (request.tamerless) {
+    return game::battle::BattleSystemId::Classic;
+  }
+  return game::battle::battleSystemOf(session.rules().battleSystem())
+      .value_or(game::battle::BattleSystemId::Classic);
+}
+
 // The battle a request asks for, with the partner fighting and the session's clock and rules; the
 // request's enemies, map and recruit move into it.
 game::battle::BattleSetup setupOf(const GameSession& session, BattleRequest& request,
@@ -132,8 +142,7 @@ game::battle::BattleSetup setupOf(const GameSession& session, BattleRequest& req
           .recruitOnVictory = std::move(request.recruitOnVictory),
           .versus = std::nullopt,
           .allies = {},
-          .system = game::battle::battleSystemOf(session.rules().battleSystem())
-                        .value_or(game::battle::BattleSystemId::Classic),
+          .system = systemOf(session, request),
           .startStance = fighting.startStance,
           .coopScaling = request.coopScaling,
           .learnChance = session.rules().randomizer().learnChance(),

@@ -1,7 +1,11 @@
 #pragma once
 
+#include <FieldClock.hpp>
+
 #include <algorithm>
 #include <cstdint>
+
+#include "common.hpp"
 
 namespace dwe::app {
 
@@ -12,7 +16,8 @@ namespace dwe::app {
 //
 // The square shakes with the drawing (it is placed against the drawing offset). On its last frame
 // the object puts the offset back and removes itself, but the square it sorted that frame is still
-// drawn: it shows until the next frame.
+// drawn: it shows until the next frame. A battle ends it at once: a player who pressed through the
+// scene's texts fought its first seconds in red.
 //
 // Measured in the original (tunn08, the scene with trigger 230 clear): after 7 frames the square's
 // half side is 128 (MERAMON_SHAKE_POS_X -128), after 16 the whole screen is red (green and blue
@@ -31,8 +36,27 @@ public:
     frame_ = 0;
     offset_ = 0;
     squareHalf_ = 0;
+    seconds_ = 0.0;
     running_ = true;
     squareShown_ = false;
+  }
+
+  // The frames `seconds` of the field's time bring.
+  void advance(double seconds, features::field::FieldClock clock) {
+    if (clock == features::field::FieldClock::Battle) {
+      offset_ = 0;
+      running_ = false;
+      squareShown_ = false;
+      return;
+    }
+    if (!features::field::sceneryMoves(clock) || !busy()) {
+      return;
+    }
+    seconds_ += seconds;
+    while (busy() && seconds_ >= OriginalFrameSeconds) {
+      seconds_ -= OriginalFrameSeconds;
+      frame();
+    }
   }
 
   // One frame of the original.
@@ -80,6 +104,8 @@ private:
   std::int32_t frame_ = 0;
   std::int32_t offset_ = 0;
   std::int32_t squareHalf_ = 0;
+  // The time toward the next frame.
+  double seconds_ = 0.0;
   bool running_ = false;
   bool squareShown_ = false;
 };

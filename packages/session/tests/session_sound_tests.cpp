@@ -8,6 +8,8 @@
 
 #include <doctest/doctest.h>
 
+#include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -15,6 +17,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -103,7 +106,46 @@ struct SoundRig {
   dwe::audio::Audio audio{std::make_unique<dwe::audio::NullOutput>()};
 };
 
+// Keeps the loudest sample of the mix.
+class PeakOutput final : public dwe::audio::NullOutput {
+public:
+  explicit PeakOutput(float& peak) : peak_(&peak) {}
+
+protected:
+  void take(std::span<const float> frames) override {
+    for (const float sample : frames) {
+      *peak_ = std::max(*peak_, std::abs(sample));
+    }
+  }
+
+private:
+  float* peak_;
+};
+
+// How loud a sound of the second system bank plays, the bank having only that one.
+float secondBankPeak(int value) {
+  dwe::assets::MemoryFileSystem memory;
+  addBank(memory, "sl", value);
+  const dwe::assets::VirtualFileSystem files = mountedPack(memory);
+  float peak = 0.0F;
+  dwe::audio::Audio audio{std::make_unique<PeakOutput>(peak)};
+  dwe::session::SessionSound sound{audio, files};
+  sound.playSound(1, value);
+  audio.update(0.1);
+  return peak;
+}
+
 } // namespace
+
+TEST_CASE("footsteps play at half the level of the second system bank's other sounds") {
+  const float fall = secondBankPeak(3);
+  REQUIRE(fall > 0.0F);
+  for (const int step : {10, 12, 27}) {
+    CAPTURE(step);
+    CHECK(secondBankPeak(step) == doctest::Approx(fall / 2.0F).epsilon(0.02));
+  }
+  CHECK(secondBankPeak(15) == doctest::Approx(fall));
+}
 
 TEST_CASE("the story's slots play the system bank and the bank of the map") {
   SoundRig rig;

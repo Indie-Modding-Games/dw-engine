@@ -5,6 +5,7 @@
 #include <memory>
 
 #include "addons/UiAddons.hpp"
+#include "document/DocumentLayout.hpp"
 #include "document/RmlRuntime.hpp"
 #include "document/SkinSwitch.hpp"
 #include "document/TextKeys.hpp"
@@ -12,16 +13,8 @@
 #include "input/MenuNavigation.hpp"
 #include "input/PointerInput.hpp"
 #include "markers/MarkerLayer.hpp"
-#include "split_layout/split_layout.hpp"
 
 namespace dwe::ui {
-
-// Layout passes the documents get every frame: the DS format's halves and the texts that break
-// only between words (the minimap's name).
-struct DocumentLayout {
-  SplitLayout split;
-  WholeWords wholeWords;
-};
 
 // Everything a Ui is made of, which its facets share. There may be one at a time, because RmlUi's
 // interfaces and factory are global. Documents hold Lua references, and Lua holds pointers into

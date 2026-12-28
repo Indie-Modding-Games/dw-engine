@@ -34,8 +34,8 @@ private:
 };
 
 // Whether the developer menu may run a console line: a single call, name("argument"), of one of
-// the commands the menu offers (give_item, story_set, partner_set, clock_speed, evolve, learn_all,
-// warp, sleep, toilet), so a document cannot run any other code through it.
+// the commands the menu offers (give_item, story_set, partner_set, clock_speed, date, evolve,
+// learn_all, heal, warp, sleep, toilet), so a document cannot run any other code through it.
 [[nodiscard]] bool devMenuLineAllowed(std::string_view line);
 // Whether a console line is a single call, name("argument"), of one of `commands`, its argument
 // plain text: no quote or backslash that could close the string and go on with more code, nor a

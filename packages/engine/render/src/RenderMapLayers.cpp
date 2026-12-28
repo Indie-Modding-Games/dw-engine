@@ -89,7 +89,8 @@ void MapDepthLayers::update(double seconds) {
 
 void MapDepthLayers::tick() {
   for (MapLayerInstance& instance : instances()) {
-    if (instance.frames.empty()) {
+    // A broken one stays as it was when it broke.
+    if (instance.frames.empty() || !instance.parts.empty()) {
       continue;
     }
     // renderMapOverlays counts frames for hidden instances too, and only moves on when the timer
@@ -114,14 +115,28 @@ const std::vector<DepthLayerQuad>& MapDepthLayers::quads() {
       continue;
     }
     const assets::MapSprite& definition = sprites_[static_cast<std::size_t>(sprite)];
-    quads_.push_back({
+    const DepthLayerQuad whole{
         .instance = index,
         .sprite = static_cast<std::size_t>(sprite),
         .position = instance.position + instance.offset,
         .size = {static_cast<float>(definition.width), static_cast<float>(definition.height)},
         .viewDepth = mapSpriteDepth(instance.orderValue),
         .blend = assets::spriteBlend(definition.transparency),
-    });
+        .lying = instance.lying,
+    };
+    if (instance.parts.empty()) {
+      quads_.push_back(whole);
+      continue;
+    }
+    for (const MapLayerPart& part : instance.parts) {
+      for (const PixelRect& row : part.rows) {
+        DepthLayerQuad& quad = quads_.emplace_back(whole);
+        quad.position += row.origin;
+        quad.size = row.size;
+        quad.texel = row.origin;
+        quad.part = &part;
+      }
+    }
   }
   return quads_;
 }

@@ -79,4 +79,12 @@ void computeJointMatrices(const assets::ModelData& model,
 // How many joint matrices a model needs.
 std::size_t jointCount(const assets::ModelData& model);
 
+// The box in model space around the model at the start of the clip, or in its rest pose without
+// one; an empty box at the origin for a model with no vertices.
+struct PoseBox {
+  glm::vec3 low{0.0F};
+  glm::vec3 high{0.0F};
+};
+[[nodiscard]] PoseBox poseBox(const assets::ModelData& model, const assets::AnimationClip* clip);
+
 } // namespace dwe::animation

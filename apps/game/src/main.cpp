@@ -1,6 +1,7 @@
 #include <ContentUserData.hpp>
 #include <DiscInstall.hpp>
 #include <Platform.hpp>
+#include <PlatformMemory.hpp>
 #include <RhiGpuReport.hpp>
 #include <SystemCheck.hpp>
 
@@ -18,6 +19,7 @@
 
 int main(int argc, char** argv) {
   using namespace dwe::app;
+  dwe::platform::giveBackLargeBlocks();
   auto options = parseOptions(std::span{argv, static_cast<std::size_t>(argc)});
   if (!options) {
     return EXIT_FAILURE;

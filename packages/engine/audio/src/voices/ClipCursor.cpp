@@ -2,6 +2,8 @@
 
 #include <cmath>
 
+#include "voices/ChipInterpolation.hpp"
+
 namespace dwe::audio {
 
 namespace {
@@ -10,10 +12,11 @@ constexpr float SampleScale = 1.0F / 32768.0F;
 
 } // namespace
 
-void ClipCursor::start(const Clip& clip, double step) {
+void ClipCursor::start(const Clip& clip, double step, Filter filter) {
   clip_ = &clip;
   position_ = 0.0;
   step_ = step;
+  filter_ = filter;
 }
 
 std::uint16_t ClipCursor::lastChannel() const {
@@ -24,7 +27,13 @@ float ClipCursor::sample(std::uint16_t channel) const {
   const auto frame = static_cast<std::uint64_t>(position_);
   const auto fraction = static_cast<float>(position_ - static_cast<double>(frame));
   const float from = sampleAt(frame, channel);
-  return from + ((sampleAt(nextFrame(frame), channel) - from) * fraction);
+  const std::uint64_t next = nextFrame(frame);
+  const float to = sampleAt(next, channel);
+  if (filter_ == Filter::Chip) {
+    const float before = frame > 0 ? sampleAt(frame - 1, channel) : 0.0F;
+    return chipInterpolate(before, from, to, sampleAt(nextFrame(next), channel), fraction);
+  }
+  return from + ((to - from) * fraction);
 }
 
 bool ClipCursor::advance() {

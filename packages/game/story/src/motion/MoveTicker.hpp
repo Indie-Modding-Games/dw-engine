@@ -41,6 +41,7 @@ private:
   bool tick(std::int64_t character, Walk& move);
   bool tick(std::int64_t character, MoveTo& move);
   bool tick(std::int64_t character, MoveToAxis& move);
+  bool tick(std::int64_t character, Fall& move);
   bool tick(CameraPan& move);
   bool tick(std::int64_t object, SpriteMove& move);
   // One frame's step of a slide from `value` to `target` in `count` frames.

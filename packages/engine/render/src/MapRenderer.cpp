@@ -104,7 +104,7 @@ void MapRenderer::update(double animationSeconds, double fadeSeconds, glm::vec3 
   parts_->layers.update(animationSeconds);
   if (const auto player = parts_->view.mapCamera().projectToBackground(worldFocus)) {
     parts_->layered.update(animationSeconds, player->pixel - glm::vec2{0.0F, HalfPlayer},
-                           parts_->layers);
+                           parts_->layers, parts_->view.mapCamera());
   }
   parts_->colors.advance(fadeSeconds);
 }

@@ -162,8 +162,31 @@ TEST_CASE("the partner's status page stays inside the window at every UI scale")
   }
 }
 
+TEST_CASE("the bag stays centred and whole after the window is made smaller") {
+  // The players' report: opened in a big window and again in a smaller one, the bag came out
+  // shrunk at the left.
+  for (const std::string_view skin : {"original", "pixel", "devvago"}) {
+    CAPTURE(skin);
+    Screen screen{"partner_menu", "es"};
+    fitScreenToWindow(screen, skin, {.width = 1920, .height = 1080, .scale = 1.0F});
+    screen.ui->setSetting("partner_menu.start_page", std::string{"items"});
+    screen.ui->show("partner_menu", true);
+    screen.frames(30);
+    screen.ui->hide("partner_menu");
+    screen.ui->resize(1280, 720);
+    screen.ui->show("partner_menu", true);
+    screen.frames(30);
+    const auto laid = screen.ui->elementRect("partner_menu", "panel");
+    const auto drawn = screen.ui->elementDrawnRect("partner_menu", "panel");
+    REQUIRE(laid.has_value());
+    REQUIRE(drawn.has_value());
+    CHECK((drawn->left + drawn->right) / 2.0F == doctest::Approx(640.0F).epsilon(0.01));
+    CHECK(drawn->right - drawn->left == doctest::Approx(laid->right - laid->left).epsilon(0.01));
+  }
+}
+
 TEST_CASE("the carer's level on the partner's status page covers nothing of the panel (#444)") {
-  for (const std::string_view skin : {"original", "modern", "pixel", "devvago"}) {
+  for (const std::string_view skin : {"original", "ribbon", "modern", "pixel", "devvago"}) {
     for (const ScreenWindow window : {ScreenWindow{.width = 1280, .height = 720, .scale = 1.0F},
                                       ScreenWindow{.width = 1024, .height = 768, .scale = 1.0F}}) {
       CAPTURE(skin);
@@ -195,7 +218,7 @@ TEST_CASE("the carer's level on the partner's status page covers nothing of the 
 
 TEST_CASE("the shop's window opens clear of the money box in every skin") {
   // The tester's report: in the original look «Anything else?» covered the money box's right side.
-  for (const std::string_view skin : {"original", "modern", "pixel", "devvago"}) {
+  for (const std::string_view skin : {"original", "ribbon", "modern", "pixel", "devvago"}) {
     CAPTURE(skin);
     Screen screen{"shop_menu", "es"};
     screen.skin(skin);

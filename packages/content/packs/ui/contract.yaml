@@ -51,6 +51,15 @@ id_sets:
   - name: look_slot
     summary: "The slots of the player character's look."
     values: [body, skin, hairstyle, hair_colour, face, shirt, trousers, shoes, backpack]
+  - name: control_action
+    summary: "The actions whose controls the player can change."
+    values: [move_up, move_down, move_left, move_right, walk, sprint, confirm, cancel, menu, pause, settings,
+      tab_previous, tab_next, care, world_map, scoop, alt, extra, help, battle_stance_aggressive,
+      battle_stance_defend, battle_stance_hold, battle_stance_distance, battle_slot_1, battle_slot_2, battle_slot_3,
+      battle_slot_4, battle_target, battle_speed, trade, map_zoom_in, map_zoom_out, map_home, map_goal, map_filters,
+      map_search, map_legend, map_friend, map_back, card_charge, card_redraw, card_look, card_menu, deck_remove,
+      deck_side, deck_filters, deck_complete, deck_rename, deck_menu, deck_page_previous, deck_page_next, screenshot,
+      report_bug]
   - name: option
     summary: "The options of the contract."
     of: Option
@@ -119,7 +128,7 @@ id_sets:
     values: [closed, schedule, peek, question, choice]
   - name: card_duel_view
     summary: "The views of the card table."
-    values: [closed, duel, deck]
+    values: [closed, duel, deck, guide]
   - name: card_duel_stage
     summary: "The parts of a card duel's turn."
     values: [prepare, evolve, battle, over]
@@ -150,6 +159,12 @@ id_sets:
   - name: card_duel_use
     summary: "What confirming a card of the hand does."
     values: [place, evolve_card, evolve, support]
+  - name: card_duel_lesson_act
+    summary: "What a line of the card duel's lesson asks for."
+    values: [read, place, charge, evolve, attack, support]
+  - name: card_duel_lesson_zone
+    summary: "The parts of the card table a line of the lesson speaks of."
+    values: [gems, hand, piles, numbers, points, creature, rival, attacks, clash]
   - name: card_duel_card_kind
     summary: "The kinds of cards."
     values: [creature, option, evolve]
@@ -297,6 +312,7 @@ files:
   - contract/save_machine.yaml
   - contract/egg_box.yaml
   - contract/collections.yaml
+  - contract/calendar.yaml
   - contract/destination_choice.yaml
   - contract/fishing_bait.yaml
   - contract/fishing_hud.yaml
@@ -317,6 +333,7 @@ files:
   - contract/ds_settings.yaml
   - contract/touch_layout_editor.yaml
   - contract/tamer_look.yaml
+  - contract/controls.yaml
   - contract/dev_menu.yaml
   - contract/card_duel_hub.yaml
   - contract/card_duel.yaml

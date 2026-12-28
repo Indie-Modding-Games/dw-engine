@@ -67,7 +67,9 @@ void CharacterShadows::drawShadows(float alpha) {
     }
     const glm::vec3 feet = actorPoses_.drawnPose(entity, alpha).position;
     if (castsShadowOn(core_.field->terrain().collision(), feet)) {
-      casters.push_back({.feet = feet, .radius = radius});
+      const render::ShadowCaster caster{.feet = feet, .radius = radius};
+      casters.push_back(
+          core_.stage.shadowFloor ? render::casterOver(caster, *core_.stage.shadowFloor) : caster);
     }
   };
   // model.c draws one under every character it draws: the player (PLAYER_SHADOW_ENABLED,

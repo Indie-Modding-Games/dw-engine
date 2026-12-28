@@ -28,6 +28,9 @@ struct MapPreview {
 struct MapShown {
   // The style of the backgrounds of the maps entered from now on; the one shown keeps its own.
   assets::MapArt art = assets::MapArt::Classic;
+  // The device has little memory: the pictures of the maps' layers are halved, and none is read
+  // ahead of the change of map.
+  bool shortOfMemory = false;
   std::optional<MapPreview> preview;
   std::string mapNameKey;
   std::uint32_t mapSerial = 0;

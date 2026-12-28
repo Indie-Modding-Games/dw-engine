@@ -26,6 +26,10 @@ void RmlUiHudFeed::setMinimapMarkers(const MinimapMarker& player,
   core_.markers.place(core_.documents.entries, core_.minimap, player, partner, enemies, items);
 }
 
+void RmlUiHudFeed::setMinimapMarks(std::span<const MinimapMark> marks) {
+  core_.markers.setMarks(marks);
+}
+
 std::string RmlUiHudFeed::setGeneratedImage(std::string_view name, Image image) {
   return core_.rml.setGeneratedImage(name, std::move(image));
 }

@@ -20,17 +20,18 @@ characters:
   - {maps: [topn01], species: bota, sprites: [9, 10], shadow: 11, look_at: [266, -2330]}
   - {maps: [topn01], species: yura, sprites: [12, 13], shadow: 14, look_at: [266, -2330]}
   - {maps: [topn01], species: koro, sprites: [15, 16], shadow: 17, look_at: [266, -2330]}
-  # The ending, in the same place.
-  - {maps: [tend01, tend02], species: dori, sprites: [0, 1], shadow: 2}
-  - {maps: [tend01, tend02], species: leom, sprites: [3, 4], shadow: 5}
-  - {maps: [tend01, tend02], species: tuno, sprites: [6, 7], shadow: 8}
-  - {maps: [tend01, tend02], species: bota, sprites: [9, 10], shadow: 11}
+  # The ending, in the same place: the residents around the player, who comes in at 302, -2261 and stays
+  # there. Their drawings are turned to the player (two of them show their backs), and so are their models.
+  - {maps: [tend01, tend02], species: dori, sprites: [0, 1], shadow: 2, look_at: [302, -2261]}
+  - {maps: [tend01, tend02], species: leom, sprites: [3, 4], shadow: 5, look_at: [302, -2261]}
+  - {maps: [tend01, tend02], species: tuno, sprites: [6, 7], shadow: 8, look_at: [302, -2261]}
+  - {maps: [tend01, tend02], species: bota, sprites: [9, 10], shadow: 11, look_at: [302, -2261]}
   # Poyomon's sprites glow (the additive semi-transparency), and so does its model.
-  - {maps: [tend01, tend02], species: poyo, sprites: [12, 13, 14, 15], shadow: 16, additive: 0.35}
-  - {maps: [tend01, tend02], species: puni, sprites: [17, 18, 19, 20], shadow: 21}
-  - {maps: [tend01, tend02], species: yura, sprites: [22, 23], shadow: 24}
-  - {maps: [tend01, tend02], species: koro, sprites: [25, 26], shadow: 27}
-  - {maps: [tend01, tend02], species: toko, sprites: [28, 29], shadow: 30}
+  - {maps: [tend01, tend02], species: poyo, sprites: [12, 13, 14, 15], shadow: 16, look_at: [302, -2261], additive: 0.35}
+  - {maps: [tend01, tend02], species: puni, sprites: [17, 18, 19, 20], shadow: 21, look_at: [302, -2261]}
+  - {maps: [tend01, tend02], species: yura, sprites: [22, 23], shadow: 24, look_at: [302, -2261]}
+  - {maps: [tend01, tend02], species: koro, sprites: [25, 26], shadow: 27, look_at: [302, -2261]}
+  - {maps: [tend01, tend02], species: toko, sprites: [28, 29], shadow: 30, look_at: [302, -2261]}
   # The farm by the lake: Tanemon (its sprite, the blink and the drop) and Palmon in the planters.
   - maps: [twna01, twna02, twna03, twna04, twna05, twna06, twna07, twna08, twna09, twna10, twna11, twna12, twna13]
     species: tane

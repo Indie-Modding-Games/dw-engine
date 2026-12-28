@@ -16,6 +16,7 @@
 #include <variant>
 #include <vector>
 
+#include "dev/tools/DevMenuFacts.hpp"
 #include "dev/tools/DevMenuScreen.hpp"
 #include "dev_tools.hpp"
 
@@ -48,6 +49,8 @@ TEST_CASE("developer tools: the menu runs only the console lines its pages write
   CHECK(dwe::app::devMenuLineAllowed(R"(warp("map_a 2"))"));
   CHECK(dwe::app::devMenuLineAllowed(R"(sleep(""))"));
   CHECK(dwe::app::devMenuLineAllowed(R"(learn_all(""))"));
+  CHECK(dwe::app::devMenuLineAllowed(R"(date("to 2 16 ages"))"));
+  CHECK(dwe::app::devMenuLineAllowed(R"(heal(""))"));
   // Commands the menu never writes.
   CHECK_FALSE(dwe::app::devMenuLineAllowed(R"(save("1"))"));
   CHECK_FALSE(dwe::app::devMenuLineAllowed(R"(os.exit(""))"));
@@ -60,23 +63,55 @@ TEST_CASE("developer tools: the menu runs only the console lines its pages write
 }
 
 TEST_CASE("developer tools: the menu's lists are published with their ids and name keys") {
-  const dwe::app::DevMenuLists lists{
-      .items = {{.id = "item_a", .nameKey = "items.a"}, {.id = "item_b", .nameKey = "items.b"}},
-      .species = {{.id = "form_a",
-                   .nameKey = "species.a",
-                   .formKey = "dev_menu.map_copy_number",
-                   .formNumber = 2}},
-      .maps = {}};
+  const dwe::app::DevMenuLists lists{.items = {{.id = "item_a", .nameKey = "items.a"},
+                                               {.id = "item_b",
+                                                .nameKey = "items.b",
+                                                .picture = "/ui/items/b.png",
+                                                .pictureRect = "16 0 16 16",
+                                                .group = 2}},
+                                     .species = {{.id = "form_a",
+                                                  .nameKey = "species.a",
+                                                  .formKey = "dev_menu.map_copy_number",
+                                                  .formNumber = 2}},
+                                     .maps = {}};
   const dwe::screens::ScreenSettings settings = dwe::app::devMenuSettings(lists);
   CHECK(devNumber(settings, "dev_menu.items.count") == doctest::Approx(2.0));
   CHECK(devText(settings, "dev_menu.items.1.id") == "item_b");
   CHECK(devText(settings, "dev_menu.items.1.name") == "items.b");
+  CHECK(devText(settings, "dev_menu.items.1.picture") == "/ui/items/b.png");
+  CHECK(devText(settings, "dev_menu.items.1.picture_rect") == "16 0 16 16");
+  CHECK(devNumber(settings, "dev_menu.items.1.group") == doctest::Approx(2.0));
+  CHECK(devText(settings, "dev_menu.items.0.picture").empty());
   CHECK(devNumber(settings, "dev_menu.species.count") == doctest::Approx(1.0));
   CHECK(devText(settings, "dev_menu.species.0.id") == "form_a");
   CHECK(devText(settings, "dev_menu.species.0.form") == "dev_menu.map_copy_number");
   CHECK(devNumber(settings, "dev_menu.species.0.number") == doctest::Approx(2.0));
   CHECK(devText(settings, "dev_menu.items.0.form").empty());
   CHECK(devNumber(settings, "dev_menu.maps.count") == doctest::Approx(0.0));
+}
+
+TEST_CASE("developer tools: the menu's facts count days and years from one") {
+  dwe::app::DevMenuFacts facts;
+  facts.time = {.year = 1, .day = 28, .hour = 9, .minute = 5};
+  facts.money = 1200;
+  facts.days.assign(30, {.cup = "cups.d", .open = false});
+  facts.days[28].open = true;
+  facts.days[3] = {.cup = "cups.v1", .open = true};
+  facts.partner.stats[dwe::game::partner::Stat::Hp] = 900;
+  facts.partner.currentHp = 1;
+  const dwe::screens::ScreenSettings settings = dwe::app::devMenuFactSettings(facts);
+  CHECK(devNumber(settings, "dev_menu.day") == doctest::Approx(29.0));
+  CHECK(devNumber(settings, "dev_menu.year") == doctest::Approx(2.0));
+  CHECK(devNumber(settings, "dev_menu.hour") == doctest::Approx(9.0));
+  CHECK(devNumber(settings, "dev_menu.money") == doctest::Approx(1200.0));
+  CHECK(devNumber(settings, "dev_menu.partner.hp") == doctest::Approx(900.0));
+  CHECK(devText(settings, "dev_menu.days.4.cup") == "cups.v1");
+  // Today's cup is not the next one; the days go round to the next year's.
+  CHECK(devNumber(settings, "dev_menu.next_cup") == doctest::Approx(4.0));
+  facts.days[3].open = false;
+  CHECK(dwe::app::nextOpenCup(facts) == 29);
+  facts.days[28].open = false;
+  CHECK(dwe::app::nextOpenCup(facts) == 0);
 }
 
 TEST_CASE("developer tools: the evolve list tells the copies of a species' name apart") {

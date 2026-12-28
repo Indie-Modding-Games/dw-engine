@@ -3,6 +3,7 @@
 #include <ActionMap.hpp>
 #include <CommandId.hpp>
 #include <CommandRouter.hpp>
+#include <CoreCollisionTriggers.hpp>
 #include <CoreLog.hpp>
 #include <FixedStep.hpp>
 #include <InputState.hpp>
@@ -12,6 +13,7 @@
 #include <PlatformLocale.hpp>
 #include <PlatformWindow.hpp>
 #include <RaiseTable.hpp>
+#include <RenderMapScene.hpp>
 #include <Renderer.hpp>
 #include <RhiDevice.hpp>
 #include <ScriptAnswers.hpp>
@@ -37,6 +39,8 @@
 #include <vector>
 
 #include "GamepadScript.hpp"
+#include "MinimapMarks.hpp"
+#include "MinimapPicture.hpp"
 #include "MinimapWalkers.hpp"
 #include "UiDemoContent.hpp"
 #include "UiDemoFixtures.hpp"
@@ -204,6 +208,21 @@ std::optional<DemoMenus> prepareMenus(ui::Ui& ui, const UiDemoOptions& options,
     menus.techniques = makeDemoTechniques(files, status, portrait, ui);
   }
   return menus;
+}
+
+// The map's minimap as the game shows it, with every way out known.
+void showDemoMinimap(ui::Ui& ui, const assets::VirtualFileSystem& files, const LoadedMap& map) {
+  ui::MinimapGrid grid = ui::minimapGridOf(map.document);
+  if (const auto scene = render::loadMapSceneData(files, map.document.id)) {
+    grid.picture = minimapPictureOf(scene->smallPicture, map.document, grid);
+  }
+  ui.setMinimap(grid, map.nameKey);
+  const DoorTarget targetOf = [&](std::int32_t trigger) -> std::optional<std::string> {
+    const assets::MapWarp* warp = map.document.warp(trigger - core::collision::FirstWarpTrigger);
+    return warp != nullptr ? warp->targetMapId : std::nullopt;
+  };
+  ui.setMinimapMarks(doorMarks(
+      minimapDoors(map.document.collision, targetOf, [](std::string_view) { return true; })));
 }
 
 struct DemoParts {
@@ -408,7 +427,7 @@ int runUiDemo(const UiDemoOptions& options) {
     return EXIT_FAILURE;
   }
   const LoadedMap map = loadDemoMap(&content->files, options.map);
-  (*ui)->setMinimap(ui::minimapGridOf(map.document), map.nameKey);
+  showDemoMinimap(**ui, content->files, map);
   MinimapWalkers walkers{map.document};
   core::logInfo("ui demo: map {} ({})", map.document.id, map.name);
   std::optional<GamepadScript> gamepadScript;

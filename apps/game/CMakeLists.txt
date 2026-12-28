@@ -137,6 +137,7 @@ dwe_add_app_core(game_core
         src/death/death/DeathScene.cpp
         src/death/death/DeathShards.cpp
         src/death/death/DeathStage.cpp
+        src/death/death/EggIcon.cpp
         src/death/death/EggSkin.cpp
         src/death/death/RebirthEgg.cpp
         src/dev_assets_banner.cpp
@@ -168,6 +169,7 @@ dwe_add_app_core(game_core
         src/player_run.cpp
         src/touch/ImGuiTouchScroll.cpp
         src/touch/finger_events.cpp
+        src/touch/HudTapTargets.cpp
         src/touch/minimap_tap.cpp
         src/touch/touch_action_rules.cpp
         src/touch/touch_controls_drawer.cpp
@@ -200,6 +202,7 @@ dwe_add_app_core(game_core
         src/core/settings/DisplayOptions.cpp
         src/core/settings/BattleRewardOptions.cpp
         src/core/settings/MapLayersOptions.cpp
+        src/core/settings/CardMotionOptions.cpp
         src/core/settings/NeedBubbleOptions.cpp
         src/core/settings/StyleNotice.cpp
         src/core/settings/StyleOptions.cpp
@@ -218,6 +221,8 @@ dwe_add_app_core(game_core
         src/flow/NewGameFlow.cpp
         src/commands/SharedCommands.cpp
         src/commands/ToolCommands.cpp
+        src/controls/ControlCapture.cpp
+        src/controls/ControlsController.cpp
         src/flow/TitleController.cpp
         src/flow/TitleFlow.cpp
         src/loop/AppLoop.cpp
@@ -244,6 +249,7 @@ dwe_add_app_core(game_core
         src/net/CoopPresent.cpp
         src/net/VersusLink.cpp
         src/platform/AutoQuality.cpp
+        src/platform/DeviceMemory.cpp
         src/platform/GameWindow.cpp
         src/platform/GraphicsNotice.cpp
         src/platform/GraphicsStart.cpp
@@ -264,6 +270,8 @@ dwe_add_app_core(game_core
         src/danger_alert.cpp
         src/minimap_enemies.cpp
         src/minimap_items.cpp
+        src/MinimapMarks.cpp
+        src/MinimapPicture.cpp
         src/hd_scenery_setting.cpp
         src/core/settings/VolumeSetting.cpp
         src/minimap_setting.cpp
@@ -304,6 +312,7 @@ dwe_add_app_core(game_core
         src/options.cpp
         src/partner_events.cpp
         src/partner/menu/PartnerMenu.cpp
+        src/calendar/CalendarPage.cpp
         src/collections/CollectionViews.cpp
         src/collections/MedalGridPublisher.cpp
         src/collections/CupListPublisher.cpp
@@ -324,6 +333,7 @@ dwe_add_app_core(game_core
         src/play/RulesetSpecies.cpp
         src/play/session/PlayAmbience.cpp
         src/play/session/PlayChoices.cpp
+        src/play/session/DevMenuFeed.cpp
         src/play/session/PlayConsole.cpp
         src/play/session/PlayController.cpp
         src/play/session/PlayControls.cpp
@@ -382,6 +392,7 @@ dwe_add_app_core(game_core
         src/card_duel/CardDuelCommand.cpp
         src/card_duel/CardDuelPanel.cpp
         src/card_duel/CardDuelQuestion.cpp
+        src/card_duel/CardDuelLesson.cpp
         src/card_duel/CardDuelPlan.cpp
         src/card_duel/CardDuelPlay.cpp
         src/card_duel/CardDuelSight.cpp
@@ -392,6 +403,8 @@ dwe_add_app_core(game_core
         src/card_duel/CardDuelPresenter.cpp
         src/card_duel/CardDuelScreen.cpp
         src/card_duel/CardDuelHub.cpp
+        src/card_duel/CardSoundPlayer.cpp
+        src/card_duel/CardTableMusic.cpp
         src/card_duel/StoryCardDuel.cpp
         src/card_deck/DeckCards.cpp
         src/card_deck/CardPicker.cpp
@@ -465,6 +478,7 @@ dwe_add_app_core(game_core
         src/shop/shops/ShopFlow.cpp
         src/shop/shops/ShopPresenter.cpp
         src/shop/shops/ShopVisit.cpp
+        src/dev/tools/DevMenuFacts.cpp
         src/dev/tools/DevMenuScreen.cpp
         src/dev_tools.cpp
         src/sleep/sleep/SleepScreen.cpp
@@ -506,6 +520,7 @@ dwe_add_app_core(game_core
         src/care/field/CareToasts.cpp
         src/care/field/FarmBubble.cpp
         src/inventory/field_items/FieldItemsScreen.cpp
+        src/inventory/field_items/ItemDrawingsChoice.cpp
         src/field_numbers.cpp
         src/tournament/medals/AwardScreen.cpp
         src/fishing/fishing/FishingCameraView.cpp
@@ -518,6 +533,9 @@ dwe_add_app_core(game_core
         src/care/field/FieldPoop.cpp
         src/field_story_props.cpp
         src/story/props/StoryCharacters.cpp
+        src/story/props/LedgeFall.cpp
+        src/story/props/LedgeRubble.cpp
+        src/story/props/StoryLedgeFall.cpp
         src/story/props/StoryMapProps.cpp
         src/story/props/StoryMoodBubble.cpp
         src/boss_arrival_scene.cpp

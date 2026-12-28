@@ -317,10 +317,11 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
        .clock = &session.clock(),
        .time = options.time,
        .facts = session::fieldGuardFacts(*game->session, game->systems.raising.inventory,
-                                         *game->systems.world.story),
+                                         game->systems.raising.tools, *game->systems.world.story),
        .writeTrigger = session::fieldTriggerWriter(*game->systems.world.story),
        .explore = false,
        .mapArt = mapArtOf(context),
+       .shortOfMemory = context.userSettings != nullptr && context.userSettings->maps.shortOfMemory,
        .figures = &game->systems.world.figures->store(),
        .upscaleCache = context.upscaleCache});
   if (!scene) {

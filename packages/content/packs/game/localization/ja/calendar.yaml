@@ -1,0 +1,40 @@
+# The calendar (ui/calendar), opened from the pause menu: the cups of each day of the year.
+title: "カレンダー"
+# The page's heading; the season follows when there are seasons.
+date: "{year}年目 · {day}日"
+day: "{day}日"
+# {count} is two or more: today and tomorrow have their own words (collections.today, .tomorrow).
+in_days: "{count}日後"
+# The cup the partner is entered in, or none.
+signed: "エントリー"
+nobody: "なし"
+# A day with no cups.
+none: "大会はありません"
+none_note: "この日、アリーナはお休みです。"
+# Before the city has its arena.
+no_arena: "街にはまだアリーナがありません。"
+# What a cup is for the player. Won: once, whatever the day; not won yet is the collections screen's.
+open: "参加可"
+closed: "未開放"
+won: "優勝済み"
+# A cup's card: its days of the year, the next one, when it takes entries (from the day before to an hour of that day) and
+# when the entered partner goes in.
+held: "開催日"
+next: "次回"
+entries: "受付"
+entries_time: "{from}日〜{to}日 {time}"
+enter: "入場"
+enter_time: "{from}〜{to}"
+# After the partner's name.
+can: "出場できる"
+cannot: "出場できない"
+# What a closed cup asks for: how many of its rivals, and of those who can be recruited, live in the city.
+opens: "開放条件"
+opens_how: "勝利か勧誘で"
+rivals: "ライバル"
+recruits: "勧誘できる相手"
+result: "結果"
+# What the keys at the foot do.
+key_day: "日"
+key_cup: "大会"
+back: "もどる"

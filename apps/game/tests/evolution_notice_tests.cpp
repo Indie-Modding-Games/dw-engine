@@ -5,8 +5,9 @@
 namespace dwe::app {
 namespace {
 
-TEST_CASE("hold to cancel: twenty frames held in a row fill the hold") {
+TEST_CASE("hold to cancel: a press held for forty frames fills the hold") {
   CancelHold hold;
+  hold.step(false);
   for (int frame = 1; frame < CancelHold::Frames; ++frame) {
     CHECK_FALSE(hold.step(true));
   }
@@ -14,13 +15,25 @@ TEST_CASE("hold to cancel: twenty frames held in a row fill the hold") {
   CHECK(hold.fill() == doctest::Approx(1.0F));
 }
 
+TEST_CASE("hold to cancel: a press from before the prompt does not count until it is let go") {
+  CancelHold hold;
+  for (int frame = 0; frame < CancelHold::Frames * 2; ++frame) {
+    CHECK_FALSE(hold.step(true));
+  }
+  CHECK(hold.fill() == doctest::Approx(0.0F));
+  hold.step(false);
+  hold.step(true);
+  CHECK(hold.fill() > 0.0F);
+}
+
 TEST_CASE("hold to cancel: letting go drains the hold twice as fast") {
   CancelHold hold;
-  for (int frame = 0; frame < 10; ++frame) {
+  hold.step(false);
+  for (int frame = 0; frame < 20; ++frame) {
     hold.step(true);
   }
   CHECK(hold.fill() == doctest::Approx(0.5F));
-  for (int frame = 0; frame < 3; ++frame) {
+  for (int frame = 0; frame < 6; ++frame) {
     CHECK_FALSE(hold.step(false));
   }
   CHECK(hold.fill() == doctest::Approx(0.2F));

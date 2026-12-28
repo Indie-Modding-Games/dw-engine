@@ -10,6 +10,7 @@
 
 #include "map/MapFlowsReader.hpp"
 #include "map/MapGritReader.hpp"
+#include "map/MapInsectsReader.hpp"
 #include "map/MapLayersPieces.hpp"
 #include "map/MapLayersValues.hpp"
 #include "map/MapWaterReader.hpp"
@@ -139,10 +140,10 @@ void readLights(YamlReader& reader, const YamlNode& list, MapLayers& layers) {
 } // namespace
 
 core::Result<MapLayers> parseMapLayers(std::string_view yaml) {
-  auto document =
-      readYamlDocument(yaml, LayersContext, LayersContext, {},
-                       {HoursKey, CoverKey, KeepsKey, LayerLightsKey, PiecesKey, FarKey, FrontKey,
-                        WaterPointsKey, GritKey, WaterKey, FlowsKey, CurrentKey, FallingKey});
+  auto document = readYamlDocument(yaml, LayersContext, LayersContext, {},
+                                   {HoursKey, CoverKey, KeepsKey, LayerLightsKey, PiecesKey, FarKey,
+                                    FrontKey, WaterPointsKey, GritKey, InsectsKey, WaterKey,
+                                    FlowsKey, CurrentKey, FallingKey});
   if (!document) {
     return std::unexpected{document.error()};
   }
@@ -175,6 +176,9 @@ core::Result<MapLayers> parseMapLayers(std::string_view yaml) {
   }
   if (const YamlNode* grit = optionalField(root, GritKey)) {
     layers.grit = readGrit(reader, *grit);
+  }
+  if (const YamlNode* insects = optionalField(root, InsectsKey)) {
+    layers.insects = readInsects(reader, *insects);
   }
   if (const YamlNode* water = optionalField(root, WaterKey)) {
     layers.water = readWater(reader, *water);

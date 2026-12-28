@@ -6,6 +6,7 @@ namespace dwe::assets {
 struct MapDocument;
 }
 
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <span>
@@ -28,6 +29,16 @@ enum class MinimapCell : std::uint8_t {
   Exit,     // a trigger that leads to another map
 };
 
+// The map's own picture, for the ground of the minimap: opaque, and small (a few texels a cell).
+struct MinimapPicture {
+  assets::Image image;
+  // Where the ground of the grid falls on it: (column, row, 1) times these rows gives u * w, v * w
+  // and w, with u and v from 0 to 1 over the picture.
+  std::array<float, 9> fromGrid{};
+
+  [[nodiscard]] bool empty() const { return image.width == 0 || image.height == 0; }
+};
+
 // The walkable area of a map, as plain values: the minimap knows nothing of map files or of the
 // game. Rows go along +Z and columns along +X in world space, so the image has -Z at the top.
 struct MinimapGrid {
@@ -38,6 +49,7 @@ struct MinimapGrid {
   // World position of the corner of cell (0, 0) with the smallest x and z.
   float originX = 0.0F;
   float originZ = 0.0F;
+  MinimapPicture picture{};
 };
 
 // The minimap grid of a map: cells with the blocked bit are walls, warp triggers (110 + exit) whose
@@ -49,7 +61,8 @@ struct MinimapGrid {
 [[nodiscard]] MinimapGrid minimapGridOf(const assets::MapDocument& map,
                                         std::span<const std::int32_t> stepExits = {});
 
-// The part of the grid the minimap image shows and how it maps to the world.
+// The part of the grid the minimap image shows and how it maps to the world; it may reach past the
+// grid, where nothing is open.
 struct MinimapLayout {
   int firstColumn = 0;
   int firstRow = 0;
@@ -61,28 +74,6 @@ struct MinimapLayout {
   float originZ = 0.0F;
 };
 
-struct MinimapImage {
-  assets::Image image;
-  MinimapLayout layout;
-};
-
-// The colours of the minimap image, straight (not premultiplied) RGBA.
-struct MinimapStyle {
-  int pixelsPerCell = 6;
-  // Empty cells kept around the walkable area, so the edge is not cut.
-  int margin = 1;
-  // A glassy light blue over the round minimap's dark disc, with light edges.
-  std::uint32_t walkable = 0x86BCE2B0;
-  std::uint32_t edge = 0xE8F6FFFF;
-  std::uint32_t exit = 0xFFB547FF;
-};
-
-// Draws the walkable area of a grid, cropped to its bounding box plus the margin: walkable cells
-// filled, the cells along walls with an edge line, exits in their own colour. Fails (nullopt) when
-// no cell is walkable.
-[[nodiscard]] std::optional<MinimapImage> buildMinimap(const MinimapGrid& grid,
-                                                       const MinimapStyle& style = {});
-
 // Where a world position falls on the minimap image, from 0 to 1 on each axis (u to the right, v
 // down); outside that range when the position is outside the image.
 struct MinimapPoint {
@@ -90,33 +81,43 @@ struct MinimapPoint {
   float v;
 };
 
-// A marker for the minimap: an arrow pointing up, white with a dark outline so a tint (RCSS
-// image-color) colours only its inside. size is its side in pixels.
-[[nodiscard]] assets::Image buildMinimapMarker(std::uint32_t size);
+// What the marks of the minimap are told apart by, in any tint.
+enum class MinimapShape : std::uint8_t {
+  Player,  // an arrow pointing up
+  Partner, // a drop pointing up
+  Enemy,   // a horned head
+  Item,    // a square on its corner
+  Talker,  // a speech bubble
+  Shop,    // a stall
+  Door,    // an arch
+  North,
+  Sun,
+  Moon,
+};
 
-// A marker for the enemies on the minimap: a round dot, white with a dark outline so a tint (RCSS
-// image-color) colours only its inside. size is its side in pixels.
-[[nodiscard]] assets::Image buildMinimapDot(std::uint32_t size);
+// A mark: white with a dark outline, so a tint (RCSS image-color) colours only its inside. size is
+// its side in pixels.
+[[nodiscard]] assets::Image buildMinimapMark(MinimapShape shape, std::uint32_t size);
 
-// A marker for the items lying on the ground: a square on its corner (a diamond), white with a
-// dark outline like the dot, so it reads apart from the enemies' dots in any tint.
-[[nodiscard]] assets::Image buildMinimapDiamond(std::uint32_t size);
+// The marks the game places besides the characters': who there is to talk to, and the ways out.
+enum class MinimapMarkKind : std::uint8_t { Talker, Shop, Door };
+struct MinimapMark {
+  float x = 0.0F;
+  float z = 0.0F;
+  MinimapMarkKind kind = MinimapMarkKind::Talker;
+  // Out of the disc's view it waits on the rim, and is not hidden.
+  bool pinned = false;
+
+  bool operator==(const MinimapMark&) const = default;
+};
 
 [[nodiscard]] MinimapPoint locateOnMinimap(const MinimapLayout& layout, float worldX, float worldZ);
 
-// The round HUD minimap (an engine improvement; the original has none) shows a disc of the map
-// centred on the player, north-up: world -Z at the top, as the image is. The original's cameras are
+// The round HUD minimap (an engine improvement; the original has none) shows a disc of the map,
+// north-up: world -Z at the top, as the image is. The original's cameras are
 // fixed per map and cut between angles within one, so a map turned with the camera would jump at
 // every cut and one turned with the player's facing would disagree with the fixed screen; north-up
 // keeps each map's shape the same wherever the camera looks.
-//
-// The world distance from the disc's centre to its rim: half the map image's longer side, so a
-// player in the middle of the map sees all of it, kept between MinViewRadius (small rooms are not
-// blown up) and MaxViewRadius (wide maps keep their detail).
-inline constexpr float MinimapMinViewRadius = 800.0F;
-inline constexpr float MinimapMaxViewRadius = 1800.0F;
-[[nodiscard]] float minimapViewRadius(const MinimapLayout& layout);
-
 // The disc's window on the map image, in image coordinates (0 to 1 on each axis): its centre and
 // its radius along u and along v (they differ when the image is not square).
 struct MinimapDiscView {
@@ -137,9 +138,9 @@ struct MinimapDiscPoint {
   bool pinned = false;
 };
 
-// How far out an enemy still shows, in parts of the disc's radius: one farther is out of view and
-// hidden (it is not pinned to the rim as the partner is), so its dot stays whole inside the disc.
-inline constexpr float MinimapEnemyRim = 0.92F;
+// How far out a mark goes, in parts of the disc's radius, so it stays whole inside: one farther is
+// out of view, and waits there or is hidden.
+inline constexpr float MinimapMarkRim = 0.86F;
 
 [[nodiscard]] MinimapDiscPoint locateOnDisc(float centreX, float centreZ, float viewRadius,
                                             float worldX, float worldZ, float rim);

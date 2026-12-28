@@ -8,6 +8,7 @@
 
 #include <map/MapLayerChecks.hpp>
 #include <map/MapLayerGround.hpp>
+#include <map/MapLayerHalving.hpp>
 
 #include <algorithm>
 #include <cstddef>
@@ -60,14 +61,6 @@ std::set<std::string> picturesOf(const MapLayers& layers) {
   names.insert(layers.current);
   names.erase("");
   return names;
-}
-
-// The cover's red is a depth, the shore's channels are distances and the flows' a mask and a light:
-// numbers, not colours.
-bool holdsNumbers(const MapLayers& layers, std::string_view name) {
-  return (layers.cover && layers.cover->picture == name) ||
-         (layers.water && layers.water->shore == name) ||
-         (layers.flows && layers.flows->mask == name) || layers.current == name;
 }
 
 // Multiplies the colours of a picture by their alpha.
@@ -149,7 +142,9 @@ core::Result<void> groundOf(MapLayerImages& images, const VirtualFileSystem& vfs
   if (images.layers.hours[DayHour]) {
     return {};
   }
-  if (drawn != nullptr) {
+  const bool others = drawn != nullptr && art == MapArt::Classic && drawn->replacement &&
+                      drawn->replacement->renewed;
+  if (drawn != nullptr && !others) {
     takeGround(images, *drawn);
     return {};
   }
@@ -158,14 +153,28 @@ core::Result<void> groundOf(MapLayerImages& images, const VirtualFileSystem& vfs
   });
 }
 
+// What the renewed art has of a map: its layers, or else its background.
+const AssetSource* renewedOf(const VirtualFileSystem& vfs, const MapDocument& document,
+                             const AssetId& layers) {
+  const AssetSource* source = vfs.styled(layers, MapArtStyle);
+  const auto& backgrounds = document.assets.backgrounds;
+  return source != nullptr || backgrounds.empty() ? source
+                                                  : vfs.styled(backgrounds.front().id, MapArtStyle);
+}
+
 } // namespace
+
+glm::vec2 MapLayerImages::madeSize(std::string_view name) const {
+  const Image& picture = *find(name);
+  return glm::vec2{picture.width, picture.height} * (halved.contains(name) ? 2.0F : 1.0F);
+}
 
 glm::vec2 MapLayerImages::sizeOf(const MapPlane& plane) const {
   const Image& picture = *find(plane.picture[DayHour]);
   if (!plane.scale && sameShape(picture, mapSize)) {
     return mapSize;
   }
-  return glm::vec2{picture.width, picture.height} / plane.scale.value_or(static_cast<float>(scale));
+  return madeSize(plane.picture[DayHour]) / plane.scale.value_or(static_cast<float>(scale));
 }
 
 const Image* MapLayerImages::find(std::string_view name) const {
@@ -195,15 +204,21 @@ std::optional<std::string> mapOfLayers(const AssetId& id) {
 
 core::Result<std::optional<MapLayerImages>> loadMapLayers(const VirtualFileSystem& vfs,
                                                           const MapDocument& document, MapArt art,
-                                                          const MapImages* drawn) {
+                                                          const MapImages* drawn,
+                                                          LayerDetail detail) {
   const std::string_view mapId = mapAssetsOf(document);
   const auto id = mapLayersId(mapId);
   if (!id) {
     return std::nullopt;
   }
-  const bool renewed = art == MapArt::Retail && vfs.styled(*id, MapArtStyle) != nullptr;
+  const bool retail = art == MapArt::Retail;
+  const bool styled = retail && vfs.styled(*id, MapArtStyle) != nullptr;
+  const AssetSource* own = vfs.resolve(*id);
+  const AssetSource* theirs = retail ? renewedOf(vfs, document, *id) : nullptr;
+  // VirtualFileSystem::packs() goes from the bottom of the stack up.
+  const bool over = own != nullptr && theirs != nullptr && &vfs.packOf(*own) > &vfs.packOf(*theirs);
   const LayerFiles files{
-      .vfs = vfs, .mapId = mapId, .art = renewed ? MapArt::Retail : MapArt::Classic};
+      .vfs = vfs, .mapId = mapId, .art = styled && !over ? MapArt::Retail : MapArt::Classic};
   if (files.find(*id) == nullptr) {
     return std::nullopt;
   }
@@ -216,7 +231,7 @@ core::Result<std::optional<MapLayerImages>> loadMapLayers(const VirtualFileSyste
   MapLayerImages images{.layers = std::move(*layers),
                         .mapSize = glm::vec2{document.tiles.width, document.tiles.height} *
                                    static_cast<float>(MapTileSize),
-                        .renewed = renewed};
+                        .renewed = styled || over};
   if (auto done = decodePictures(files, images); !done) {
     return std::unexpected{done.error()};
   }
@@ -229,6 +244,9 @@ core::Result<std::optional<MapLayerImages>> loadMapLayers(const VirtualFileSyste
       checkObjects(images.layers, document).and_then([&] { return checkMapLayerImages(images); });
   if (!fits) {
     return std::unexpected{fits.error()};
+  }
+  if (detail == LayerDetail::Half) {
+    halvePictures(images);
   }
   return images;
 }

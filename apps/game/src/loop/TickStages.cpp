@@ -1,5 +1,6 @@
 #include "loop/TickStages.hpp"
 
+#include "commands/ToolCommands.hpp"
 #include "net/CoopLink.hpp"
 #include "net/VersusLink.hpp"
 #include "routes/GameplayRoutes.hpp"
@@ -25,7 +26,8 @@ TickStages::TickStages(AppCore& core, AppGame& game, FrameState& state, RemoteCo
             .movies = *game.movies,
             .newGame = *game.newGame,
             .cardDuel = game.composition->gameplay().cardDuel(),
-            .cardDeck = game.composition->gameplay().cardDeck()},
+            .cardDeck = game.composition->gameplay().cardDeck(),
+            .controls = game.routes.tools->controls},
            state},
       link{{.input = game.input.input(),
             .versus = *game.versus,

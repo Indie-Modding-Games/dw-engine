@@ -83,8 +83,10 @@ public:
   // could not be erased (the error goes to the log), nothing to go back to the list.
   [[nodiscard]] std::optional<SaveDialog> answerErase(bool yes);
   // The notice of a game that did not start, or whose new game could not be saved to its slot
-  // (`saveFailed`); the error itself goes to the log.
-  [[nodiscard]] static SaveDialog startFailed(const PlayStart& start, bool saveFailed);
+  // (`saveFailed`). `cause`, the error in the log, goes under the text, so that a player's picture
+  // of the notice says what went wrong.
+  [[nodiscard]] static SaveDialog startFailed(const PlayStart& start, bool saveFailed,
+                                              std::string_view cause);
 
 private:
   game::save::SaveSlots* slots_;
