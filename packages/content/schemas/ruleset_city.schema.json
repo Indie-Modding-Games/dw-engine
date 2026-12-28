@@ -24,6 +24,19 @@
     }
   },
   "$defs": {
+    "residents": {
+      "description": "A dwe addition: residents counted by species id once story.recruited(id) is true; next to the original's range they add to its points.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["species", "points"],
+        "additionalProperties": false,
+        "properties": {
+          "species": { "description": "A species id, a pack's included (my_mod:pebble).", "type": "string" },
+          "points": { "type": "integer" }
+        }
+      }
+    },
     "range": {
       "description": "The original's range of species numbers (the default).",
       "type": "object",
@@ -40,7 +53,8 @@
         "one_point_species": { "description": "Species that add one point whatever their level.", "type": "array", "items": { "type": "integer", "minimum": 0 } },
         "cup_variable": { "description": "The story variable of the registered cup.", "type": "integer", "minimum": 0, "maximum": 255 },
         "no_cup_from": { "description": "From this value up the cup variable holds no cup.", "type": "integer", "minimum": 0, "maximum": 255 },
-        "registration_triggers": { "description": "Triggers cleared when no cup is registered.", "type": "array", "items": { "type": "integer", "minimum": 0 } }
+        "registration_triggers": { "description": "Triggers cleared when no cup is registered.", "type": "array", "items": { "type": "integer", "minimum": 0 } },
+        "residents": { "$ref": "#/$defs/residents" }
       }
     },
     "roster": {
@@ -51,18 +65,7 @@
       "properties": {
         "mode": { "const": "roster" },
         "points_variable": { "description": "The story variable that holds the points; on one of the original's variables the sum stops at 255.", "type": "integer", "minimum": 0 },
-        "residents": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": ["species", "points"],
-            "additionalProperties": false,
-            "properties": {
-              "species": { "description": "A species id, a pack's included (my_mod:pebble).", "type": "string" },
-              "points": { "type": "integer" }
-            }
-          }
-        },
+        "residents": { "$ref": "#/$defs/residents" },
         "cup_variable": { "type": "integer", "minimum": 0, "maximum": 255 },
         "no_cup_from": { "type": "integer", "minimum": 0, "maximum": 255 },
         "registration_triggers": { "type": "array", "items": { "type": "integer", "minimum": 0 } }
