@@ -42,7 +42,7 @@ steps:
   # MetalEtemon (Mega) from Etemon.
   - script: story_set("trigger 242 on")
   - script: evolve("etem")
-  - wait: {setting: {partner.name: main.digimon_names.0042}, timeout: 600}
+  - wait: {setting: {partner.name: species.digimon_names.etem}, timeout: 600}
   - wait: {setting: {evolution.active: "false"}, timeout: 600}
   # A new player rank on evolving shows its notice, which holds the field and the clock until confirmed.
   - wait: {seconds: 1}
@@ -59,7 +59,7 @@ steps:
   - script: partner_set("battles 100")
   - script: partner_set("hours 119")
   - script: clock_speed("120")
-  - wait: {setting: {partner.name: main.digimon_names.0065}, timeout: 600}
+  - wait: {setting: {partner.name: species.digimon_names.mtet}, timeout: 600}
   - script: clock_speed("0")
   - wait: {setting: {evolution.active: "false"}, timeout: 600}
   - wait: {seconds: 1}
@@ -68,7 +68,7 @@ steps:
   # Machinedramon (Mega) from Megadramon; HP and MP count tenths.
   - script: story_set("trigger 50 on")
   - script: evolve("mgdr")
-  - wait: {setting: {partner.name: main.digimon_names.0054}, timeout: 600}
+  - wait: {setting: {partner.name: species.digimon_names.mgdr}, timeout: 600}
   - wait: {setting: {evolution.active: "false"}, timeout: 600}
   - wait: {seconds: 1}
   - when: {shown: award_notice, steps: [{tap: {key: return}}, {wait: {hidden: award_notice, timeout: 10}}]}
@@ -83,7 +83,7 @@ steps:
   - script: partner_set("battles 150")
   - script: partner_set("hours 119")
   - script: clock_speed("120")
-  - wait: {setting: {partner.name: main.digimon_names.0115}, timeout: 600}
+  - wait: {setting: {partner.name: species.digimon_names.muge}, timeout: 600}
   - script: clock_speed("0")
   - wait: {setting: {evolution.active: "false"}, timeout: 600}
   - wait: {seconds: 1}
@@ -105,7 +105,7 @@ steps:
   # Myotismon from the hidden content, so its cell on the chart's page 2 opens (a form past the original's raise flags is
   # marked raised by evolving into it).
   - script: evolve("vand")
-  - wait: {setting: {partner.name: main.digimon_names.0066}, timeout: 600}
+  - wait: {setting: {partner.name: species.digimon_names.vand}, timeout: 600}
   - wait: {setting: {evolution.active: "false"}, timeout: 600}
   - wait: {seconds: 1}
   - when: {shown: award_notice, steps: [{tap: {key: return}}, {wait: {hidden: award_notice, timeout: 10}}]}

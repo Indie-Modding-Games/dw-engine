@@ -32,7 +32,7 @@ steps:
   - expect_setting: {player.chart.count: 61}
   - script: story_set("trigger 248 on")
   - script: evolve("penm")
-  - wait: {setting: {partner.name: main.digimon_names.0057}, timeout: 600}
+  - wait: {setting: {partner.name: species.digimon_names.penm}, timeout: 600}
   - wait: {setting: {evolution.active: "false"}, timeout: 600}
   # A new player rank on evolving shows its notice, which holds the field and the clock until confirmed.
   - wait: {seconds: 1}
@@ -48,7 +48,7 @@ steps:
   - script: partner_set("weight 25")
   - script: partner_set("hours 71")
   - script: clock_speed("120")
-  - wait: {setting: {partner.name: main.digimon_names.0023}, timeout: 600}
+  - wait: {setting: {partner.name: species.digimon_names.yuki}, timeout: 600}
   - script: clock_speed("0")
   - wait: {setting: {evolution.active: "false"}, timeout: 600}
   # A new player rank on evolving shows its notice, which holds the field and the clock until confirmed.

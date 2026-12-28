@@ -34,7 +34,7 @@ void MinimapDecorator::addMarkerImages(TextureSources& sources) {
                                     {"minimap_north", MinimapShape::North},
                                     {"minimap_sun", MinimapShape::Sun},
                                     {"minimap_moon", MinimapShape::Moon}}) {
-    sources.setGenerated(name, buildMinimapMark(shape, MarkerSize));
+    sources.setDrawnWhenAsked(name, [shape] { return buildMinimapMark(shape, MarkerSize); });
   }
 }
 

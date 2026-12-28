@@ -9,19 +9,8 @@ steps:
   - script: place("player -7348 868 0")
   - wait: {seconds: 2}
   - screenshot: before
-  - menu: open
-  - when:
-      setting: {ui_skin: original}
-      steps:
-        - menu_select: open-player
-        # The page's box takes no input until it is in place (tickUIBox).
-        - wait: {seconds: 0.5}
-        - tap: {key: tab}
-        - menu_select: player-options
-  - when:
-      setting: {ui_skin: modern}
-      steps:
-        - menu_select: open-options
+  - tap: {key: escape}
+  - wait: {seconds: 0.5}
   - menu_select: language
   - wait: {seconds: 0.5}
   - screenshot: menu-open

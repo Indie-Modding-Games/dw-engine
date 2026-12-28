@@ -29,7 +29,7 @@ steps:
   - wait: {map: twna01, hidden: new_game_rules, seconds: 2, timeout: 120}
   - expect_setting: {player.chart.count: 121}
   - script: evolve("tane")
-  - wait: {setting: {partner.name: main.digimon_names.0044}, timeout: 600}
+  - wait: {setting: {partner.name: species.digimon_names.tane}, timeout: 600}
   - wait: {setting: {evolution.active: "false"}, timeout: 600}
   - wait: {seconds: 1}
   - when: {shown: award_notice, steps: [{tap: {key: return}}, {wait: {hidden: award_notice, timeout: 10}}]}
@@ -47,7 +47,7 @@ steps:
   - script: partner_set("battles 0")
   - script: partner_set("hours 23")
   - script: clock_speed("120")
-  - wait: {setting: {partner.name: main.digimon_names.0109}, timeout: 600}
+  - wait: {setting: {partner.name: species.digimon_names.otam}, timeout: 600}
   - script: clock_speed("0")
   - wait: {setting: {evolution.active: "false"}, timeout: 600}
   - wait: {seconds: 1}
@@ -66,7 +66,7 @@ steps:
   - script: partner_set("battles 0")
   - script: partner_set("hours 71")
   - script: clock_speed("120")
-  - wait: {setting: {partner.name: main.digimon_names.0110}, timeout: 600}
+  - wait: {setting: {partner.name: species.digimon_names.geco}, timeout: 600}
   - script: clock_speed("0")
   - wait: {setting: {evolution.active: "false"}, timeout: 600}
   - wait: {seconds: 1}

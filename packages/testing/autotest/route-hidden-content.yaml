@@ -46,7 +46,7 @@ steps:
   # Panjyamon (champion) from Penguinmon: the rookie checks from 72 hours.
   - script: story_set("trigger 248 on")
   - script: evolve("penm")
-  - wait: {setting: {partner.name: main.digimon_names.0057}, timeout: 600}
+  - wait: {setting: {partner.name: species.digimon_names.penm}, timeout: 600}
   - wait: {setting: {evolution.active: "false"}, timeout: 600}
   # A new player rank on evolving shows its notice, which holds the field and the clock until confirmed.
   - wait: {seconds: 1}
@@ -62,7 +62,7 @@ steps:
   - script: partner_set("weight 25")
   - script: partner_set("hours 71")
   - script: clock_speed("120")
-  - wait: {setting: {partner.name: main.digimon_names.0063}, timeout: 600}
+  - wait: {setting: {partner.name: species.digimon_names.panj}, timeout: 600}
   - script: clock_speed("0")
   - wait: {setting: {evolution.active: "false"}, timeout: 600}
   # A new player rank on evolving shows its notice, which holds the field and the clock until confirmed.
@@ -84,7 +84,7 @@ steps:
   # Metalic Cup (16) won, which the tournaments record as trigger 15 + cup.
   - script: story_set("trigger 31 on")
   - script: evolve("sead")
-  - wait: {setting: {partner.name: main.digimon_names.0010}, timeout: 600}
+  - wait: {setting: {partner.name: species.digimon_names.sead}, timeout: 600}
   - wait: {setting: {evolution.active: "false"}, timeout: 600}
   # A new player rank on evolving shows its notice, which holds the field and the clock until confirmed.
   - wait: {seconds: 1}
@@ -101,7 +101,7 @@ steps:
   - script: partner_set("battles 60")
   - script: partner_set("hours 143")
   - script: clock_speed("120")
-  - wait: {setting: {partner.name: main.digimon_names.0064}, timeout: 600}
+  - wait: {setting: {partner.name: species.digimon_names.ggdr}, timeout: 600}
   - script: clock_speed("0")
   - wait: {setting: {evolution.active: "false"}, timeout: 600}
   # A new player rank on evolving shows its notice, which holds the field and the clock until confirmed.
@@ -122,7 +122,7 @@ steps:
   # MetalEtemon (ultimate) from Sukamon.
   - script: story_set("trigger 242 on")
   - script: evolve("scum")
-  - wait: {setting: {partner.name: main.digimon_names.0039}, timeout: 600}
+  - wait: {setting: {partner.name: species.digimon_names.scum}, timeout: 600}
   - wait: {setting: {evolution.active: "false"}, timeout: 600}
   # A new player rank on evolving shows its notice, which holds the field and the clock until confirmed.
   - wait: {seconds: 1}
@@ -139,7 +139,7 @@ steps:
   - script: partner_set("battles 100")
   - script: partner_set("hours 143")
   - script: clock_speed("120")
-  - wait: {setting: {partner.name: main.digimon_names.0065}, timeout: 600}
+  - wait: {setting: {partner.name: species.digimon_names.mtet}, timeout: 600}
   - script: clock_speed("0")
   - wait: {setting: {evolution.active: "false"}, timeout: 600}
   # A new player rank on evolving shows its notice, which holds the field and the clock until confirmed.
@@ -162,7 +162,7 @@ steps:
   # fill.
   - script: story_set("trigger 129 on")
   - script: evolve("devi")
-  - wait: {setting: {partner.name: main.digimon_names.0006}, timeout: 600}
+  - wait: {setting: {partner.name: species.digimon_names.devi}, timeout: 600}
   - wait: {setting: {evolution.active: "false"}, timeout: 600}
   # A new player rank on evolving shows its notice, which holds the field and the clock until confirmed.
   - wait: {seconds: 1}
@@ -183,7 +183,7 @@ steps:
   - script: partner_set("discipline 80")
   - script: partner_set("hours 143")
   - script: clock_speed("120")
-  - wait: {setting: {partner.name: main.digimon_names.0066}, timeout: 600}
+  - wait: {setting: {partner.name: species.digimon_names.vand}, timeout: 600}
   - script: clock_speed("0")
   - wait: {setting: {evolution.active: "false"}, timeout: 600}
   # A new player rank on evolving shows its notice, which holds the field and the clock until confirmed.

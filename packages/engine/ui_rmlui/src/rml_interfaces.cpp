@@ -250,7 +250,7 @@ Result<DrawnImage> TextureSources::load(std::string_view source) const {
     if (found == generated_.end()) {
       return fail(std::format("no generated image '{}'", source));
     }
-    return drawnAsItIs(found->second);
+    return drawnAsItIs(found->second());
   }
   if (source.starts_with(GlyphPrefix)) {
     auto glyph = drawGlyph(source.substr(GlyphPrefix.size()));
