@@ -16,6 +16,7 @@
 #include <map/MapLayeredScene.hpp>
 
 #include <span>
+#include <string_view>
 #include <utility>
 
 namespace dwe::render {
@@ -33,10 +34,14 @@ public:
   void release() {
     scene_.release();
     living_->facings.hide();
-    flowed_ = false;
+    moved_.flowed = false;
   }
 
   [[nodiscard]] bool loaded() const { return scene_.loaded; }
+  // Other pixels for one of its pictures (MapLayeredTextures::update).
+  void updatePicture(std::string_view name, const assets::Image& image) {
+    scene_.textures.update(name, image);
+  }
   // The light the ground has, as last taken by look().
   [[nodiscard]] const LayeredPush& shown() const { return shown_; }
   // Moves on by `seconds`; `player` is the background pixel the front planes open round. The pieces
@@ -63,10 +68,11 @@ public:
   void drawFront(DrawContext& context, const MapCamera& camera, float shade);
 
 private:
-  // How long the map has moved, and its ground.
+  // How long the map has moved, and its ground; whether its water lived when last looked at.
   struct Moved {
     double seconds = 0.0;
     double ground = 0.0;
+    bool flowed = false;
   };
 
   MapLiving* living_;
@@ -76,7 +82,6 @@ private:
   LayeredPush shown_;
   PlaneView view_;
   Moved moved_;
-  bool flowed_ = false;
 };
 
 } // namespace dwe::render

@@ -27,6 +27,8 @@ public:
   core::Result<void> load(const assets::MapLayerImages& images);
   // Uploads the first that is not here yet; false when none is left or it could not be made.
   bool loadNext(const assets::MapLayerImages& images);
+  // Replaces the pixels of a picture that is here with those of `image`, of the same size.
+  void update(std::string_view name, const assets::Image& image);
   // Leaves its own and takes those of `other`.
   void take(MapLayeredTextures& other);
   void release();

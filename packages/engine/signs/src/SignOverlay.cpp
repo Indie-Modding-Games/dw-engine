@@ -293,13 +293,32 @@ void readStyle(assets::YamlReader& reader, const core::YamlNode& node, SignStyle
   }
 }
 
+void readWords(assets::YamlReader& reader, const core::YamlNode& node, Sign& sign) {
+  if (const core::YamlNode* objects = node.find("objects")) {
+    for (const core::YamlNode& object : reader.sequence(*objects, "objects")) {
+      sign.target.objects.push_back(reader.integer<std::int32_t>(object));
+    }
+  }
+  if (const core::YamlNode* lit = node.find("lit")) {
+    sign.style.lit = reader.boolean(*lit);
+  }
+  const core::YamlNode* on = node.find("on");
+  if (on != nullptr && reader.expectKeys(*on, "on", {"color"}, {"tolerance"})) {
+    sign.style.on = SignGround{.color = readColor(reader, reader.field(*on, "color"))};
+    if (const core::YamlNode* tolerance = on->find("tolerance")) {
+      sign.style.on->tolerance = readPositive(reader, *tolerance, "on.tolerance");
+    }
+  }
+}
+
 Sign readSign(assets::YamlReader& reader, const core::YamlNode& node) {
   Sign sign;
   if (!reader.expectKeys(node, "a sign", {"id", "region", "text"},
-                         {"target", "corners", "box",      "clear",          "font",
-                          "size",   "lines",   "group",    "letter_spacing", "line_spacing",
-                          "align",  "valign",  "rotation", "skew",           "vertical",
-                          "fit",    "color",   "outline",  "glow",           "colors"})) {
+                         {"target",  "corners", "box",      "clear",          "font",
+                          "size",    "lines",   "group",    "letter_spacing", "line_spacing",
+                          "align",   "valign",  "rotation", "skew",           "vertical",
+                          "fit",     "color",   "outline",  "glow",           "colors",
+                          "objects", "lit",     "on"})) {
     return sign;
   }
   sign.id = reader.text(reader.field(node, "id"));
@@ -309,6 +328,7 @@ Sign readSign(assets::YamlReader& reader, const core::YamlNode& node) {
   readLetters(reader, node, sign);
   readLayout(reader, node, sign);
   readStyle(reader, node, sign.style);
+  readWords(reader, node, sign);
   return sign;
 }
 

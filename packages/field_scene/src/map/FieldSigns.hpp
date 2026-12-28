@@ -4,6 +4,7 @@
 #include <MapImages.hpp>
 #include <MapSigns.hpp>
 #include <RenderMapScene.hpp>
+#include <SignWords.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <string>
@@ -21,6 +22,9 @@ struct FieldSignsState {
   assets::MapObjects signsObjects;
   std::string signsKey;
   bool translatedSigns = true;
+  // The words of the renewed map shown, and what they are written on.
+  signs::SignOverlay words;
+  signs::WordsGround wordsGround;
 };
 
 class FieldSigns {
@@ -34,6 +38,9 @@ public:
   [[nodiscard]] std::string signsKey() const;
   void paintSigns(assets::MapImages& images);
   void followSigns();
+  // The words over a renewed map, in the player's language whatever the option says: its pictures
+  // have none of their own.
+  [[nodiscard]] assets::Image paintWords();
   // A map entered: its signs as the packs paint them kept, and painted into `scene`'s images.
   void enterSigns(const std::string& mapId, render::MapSceneData& scene);
 

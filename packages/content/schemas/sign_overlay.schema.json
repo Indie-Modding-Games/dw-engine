@@ -89,7 +89,16 @@
             "strength": { "type": "number", "minimum": 0, "maximum": 1 }
           }
         },
-        "colors": { "enum": ["all", "region"] }
+        "colors": { "enum": ["all", "region"] },
+        "objects": { "description": "Over a renewed map: the sprites it shows with; always, when missing.", "type": "array", "items": { "type": "integer", "minimum": 0 } },
+        "lit": { "description": "Over a renewed map: it has its own light, the hour does not darken it.", "type": "boolean" },
+        "on": {
+          "description": "Over a renewed map: only the pixels of the day's picture near this colour are written on.",
+          "type": "object",
+          "required": ["color"],
+          "additionalProperties": false,
+          "properties": { "color": { "$ref": "#/$defs/color" }, "tolerance": { "type": "number", "exclusiveMinimum": 0 } }
+        }
       }
     }
   }

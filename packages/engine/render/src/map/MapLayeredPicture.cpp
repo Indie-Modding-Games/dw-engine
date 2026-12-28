@@ -56,7 +56,7 @@ bool MapLayeredPicture::look(std::span<const double> hours, const MapCamera& cam
   const bool lit = now != shown_;
   shown_ = now;
   // Water that stops has to give the ground back.
-  const bool stopped = std::exchange(flowed_, flowing()) && !flowed_;
+  const bool stopped = std::exchange(moved_.flowed, flowing()) && !moved_.flowed;
   return lit || slid || stopped;
 }
 

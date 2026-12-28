@@ -86,13 +86,18 @@ core::Result<void> MapRenderer::setMap(const MapSceneData& scene, std::size_t va
   return {};
 }
 
-bool MapRenderer::updateImages(const assets::MapImages& images) {
+bool MapRenderer::updateImages(
+    const assets::MapImages& images,
+    const std::span<const std::pair<std::string, assets::Image>> pictures) {
   if (!hasMap() || images.sprites.textures.size() != parts_->content.sprites().size()) {
     core::logWarning("map: the images to update do not match the map shown");
     return false;
   }
   const bool ok = parts_->content.update(images);
   parts_->hd.imagesChanged();
+  for (const auto& [name, image] : pictures) {
+    parts_->layered.updatePicture(name, image);
+  }
   return ok;
 }
 

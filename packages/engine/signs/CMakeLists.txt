@@ -21,6 +21,7 @@ dwe_add_module(signs
         src/SignFont.cpp
         src/SignOverlay.cpp
         src/SignsSignPainter.cpp
+        src/SignWords.cpp
     DEPS core assets
     PRIVATE_LIBS Freetype::Freetype)
 

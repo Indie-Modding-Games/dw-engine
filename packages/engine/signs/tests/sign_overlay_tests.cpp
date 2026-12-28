@@ -2,7 +2,9 @@
 
 #include <doctest/doctest.h>
 
+#include <cstdint>
 #include <string_view>
+#include <vector>
 
 using namespace dwe::signs;
 using dwe::assets::PaletteColor;
@@ -102,6 +104,32 @@ signs:
   CHECK(sign.fit);
   CHECK(sign.style.color == PaletteColor{.red = 255, .green = 255, .blue = 255, .alpha = 255});
   CHECK(sign.style.colors == SignColors::All);
+}
+
+TEST_CASE("a sign overlay reads what words over a renewed map add") {
+  const SignOverlay overlay = parsed(R"(
+signs:
+  - id: plate
+    region: [0, 0, 40, 20]
+    text: signs.plate
+    objects: [31, 32]
+    lit: true
+    on: {color: "#1e2022", tolerance: 34}
+  - {id: board, region: [0, 0, 40, 20], text: signs.board, on: {color: "#000000"}}
+)");
+  const Sign& plate = overlay.signs[0];
+  CHECK(plate.target.objects == std::vector<std::int32_t>{31, 32});
+  CHECK(plate.style.lit);
+  REQUIRE(plate.style.on.has_value());
+  CHECK(plate.style.on->color ==
+        PaletteColor{.red = 0x1e, .green = 0x20, .blue = 0x22, .alpha = 255});
+  CHECK(plate.style.on->tolerance == 34.0F);
+  const Sign& board = overlay.signs[1];
+  CHECK(board.target.objects.empty());
+  CHECK_FALSE(board.style.lit);
+  CHECK(board.style.on->tolerance == 40.0F);
+  CHECK_FALSE(
+      problem("signs:\n  - {id: a, region: [0, 0, 9, 9], text: t, on: {tolerance: 3}}\n").empty());
 }
 
 TEST_CASE("a sign overlay reads a transparent clear for a sprite page") {
