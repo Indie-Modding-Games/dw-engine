@@ -30,6 +30,8 @@ TREE = {
     "apps/game/CMakeLists.txt": "dwe_add_app_core(game_core LAYER apps SOURCES src/a.cpp DEPS session)\n"
                                 "dwe_add_app(game LAYER apps SOURCES src/main.cpp CORE game_core)\n"
                                 "target_link_libraries(dwe_game_tests PRIVATE dwe::game_core dwe::assets)\n",
+    "packages/extractor/formats/CMakeLists.txt": "dwe_add_module(formats LAYER formats DEPS core)\n",
+    "packages/extractor/dwx/CMakeLists.txt": "dwe_add_app(dwx LAYER apps SOURCES src/main.cpp DEPS formats)\n",
     "packages/CMakeLists.txt": "add_subdirectory(engine)\n",
     "vendors/cgltf/CMakeLists.txt": "add_library(dwe_cgltf STATIC cgltf.cpp)\n",
     "apps/tool/package.json": "{}\n",
@@ -49,8 +51,8 @@ class PackageTests(unittest.TestCase):
         self.folder.cleanup()
 
     def test_a_package_is_a_folder_that_declares_a_module_or_a_program(self):
-        self.assertEqual(sorted(self.packages), ["assets", "core", "field", "game", "repo", "session", "tool",
-                                                "ui", "ui_rmlui"])
+        self.assertEqual(sorted(self.packages), ["assets", "core", "dwx", "field", "formats", "game", "repo",
+                                                "session", "tool", "ui", "ui_rmlui"])
         self.assertEqual(self.packages["field"].folder, "packages/game/field")
         self.assertFalse(self.packages["tool"].cmake)
 
@@ -96,6 +98,12 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(packages.affected_by(self.packages, ["apps/tool/ui/app.js"]), {"tool"})
         self.assertEqual(packages.affected_by(self.packages, ["packages/tooling/dev.sh"]), {"repo"})
 
+    def test_the_extractor_is_one_path_for_git_and_two_packages(self):
+        self.assertEqual(packages.affected_by(self.packages, ["packages/extractor"]), {"formats", "dwx"})
+        inputs = packages.inputs_of(self.packages, {"dwx", "formats"})
+        self.assertIn("packages/extractor", inputs)
+        self.assertNotIn("packages/extractor/dwx", inputs)
+
     def test_documentation_affects_nothing_and_the_build_affects_everything(self):
         self.assertEqual(packages.affected_by(self.packages, ["README.md", "packages/session/README.md"]), set())
 
@@ -125,16 +133,6 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(packages.affected_by(self.packages, ["packages/content/packs/game/a.yaml",
                                                               "packages/ui_classic"], "compiled"), set())
         self.assertIn("field", packages.affected_by(self.packages, ["packages/game/field/tests/a.cpp"], "compiled"))
-
-    def test_the_ui_tests_run_whole_only_when_the_screens_can_change(self):
-        for screens in (["packages/content/packs/game/ui/hud/view.lua"], ["packages/content/packs/game/text/a.yaml"],
-                        ["packages/content/packs/ui/pack.yaml"], ["packages/content/packs/es-translation/text/a.yaml"],
-                        ["packages/content/ui_original/texture/a.png"], ["packages/engine/core/src/a.cpp"],
-                        ["packages/engine/ui/src/a.cpp"], ["packages/engine/ui_rmlui/src/a.cpp"], ["CMakeLists.txt"]):
-            self.assertEqual(packages.ui_tests(self.packages, screens), "full", screens)
-        for other in (["packages/content/packs/game/story/patches/a.lua"], ["packages/game/field/src/a.cpp"],
-                      ["packages/session/src/a.cpp"], ["README.md"]):
-            self.assertEqual(packages.ui_tests(self.packages, other), "smoke", other)
 
 
 class RepositoryTests(unittest.TestCase):

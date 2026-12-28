@@ -22,7 +22,8 @@ dwe_add_module(content
     DEPS core assets platform species
     # The player's UI addons may come as .zip archives: lodepng inflates their files.
     PRIVATE_LIBS lodepng
-    TEST_LIBS lodepng)
+    # Its tests check the game pack and the example mod with dwx validate.
+    TEST_LIBS lodepng dwe::dwx dwe::formats)
 
 # The team's packs (game rules, menus, HUD, fonts) are read from the source tree when the content folder has no game
 # pack of its own and no package's packs/ folder is next to the executable's, so editing them reloads them live.
@@ -37,7 +38,10 @@ endif()
 
 if(BUILD_TESTING)
     # The banner's document in the classic UI and its texts in the game pack name the banner key that content owns.
-    target_compile_definitions(dwe_content_tests PRIVATE DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game")
+    target_compile_definitions(dwe_content_tests PRIVATE DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game"
+        DWE_SCHEMA_DIR="${PROJECT_SOURCE_DIR}/packages/content/schemas"
+        DWE_EXAMPLE_MOD="${PROJECT_SOURCE_DIR}/packages/testing/mods/example_mod")
+    target_include_directories(dwe_content_tests PRIVATE "${DWE_EXTRACTOR_DIR}/formats/tests")
     target_link_libraries(dwe_content_tests PRIVATE dwe_test_ui_packs)
     if(DWE_PACKAGE)
         target_compile_definitions(dwe_content_tests PRIVATE DWE_PACKAGE)

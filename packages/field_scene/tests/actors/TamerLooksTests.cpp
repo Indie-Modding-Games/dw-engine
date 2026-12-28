@@ -10,7 +10,7 @@
 #include <vector>
 
 #include "actors/TamerLooks.hpp"
-#include "packages/formats/tests/schema_check.hpp"
+#include "schema_check.hpp"
 
 using dwe::app::dressModel;
 using dwe::app::lookModel;

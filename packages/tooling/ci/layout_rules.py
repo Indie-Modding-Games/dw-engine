@@ -26,7 +26,7 @@ TAKE_CALL = re.compile(r"(?:\.|->)\s*take[A-Z]\w*\s*\(")
 PASCAL_CASE = re.compile(r"^[A-Z][A-Za-z0-9]*$")
 LISTED_FILE = re.compile(r"^\s*[-*]\s+`([^`]+)`", re.M)
 DWX_ONLY = re.compile(r"^if\(DWE_DWX_ONLY\)\n(.*?)^else\(\)", re.M | re.S)
-SUBDIRECTORY = re.compile(r"\badd_subdirectory\(([\w./-]+)\)")
+SUBDIRECTORY = re.compile(r"\badd_subdirectory\((\S+?)[\s)]")
 
 
 @dataclass(frozen=True)
@@ -194,6 +194,7 @@ def dwx_only_findings(root: Path) -> list[Finding]:
     declared: set[str] = set()
     found = []
     for folder in SUBDIRECTORY.findall(block.group(1)) if block else []:
+        folder = folder.replace("${DWE_EXTRACTOR_DIR}", package_map.EXTRACTOR)
         build_file = root / folder / "CMakeLists.txt"
         if not folder.startswith(("apps/", "packages/")) or not build_file.is_file():
             continue

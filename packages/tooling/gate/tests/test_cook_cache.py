@@ -15,13 +15,13 @@ import cook_cache  # noqa: E402
 NOW = datetime(2026, 10, 22, 12, 0, tzinfo=timezone.utc)
 ROOT = "/repo"
 BUILD_DIR = "/repo/build/ci"
-BUILD_FILES = {"CMakeLists.txt", "apps/CMakeLists.txt", "apps/dwx/CMakeLists.txt", "packages/formats/CMakeLists.txt",
+BUILD_FILES = {"CMakeLists.txt", "apps/CMakeLists.txt", "apps/game/CMakeLists.txt", "packages/content/CMakeLists.txt",
                "packages/CMakeLists.txt", "packages/engine/CMakeLists.txt", "packages/engine/core/CMakeLists.txt",
                "packages/engine/math/CMakeLists.txt"}
 
 
 def key(content: str = "content", **trees: str) -> cook_cache.CookKey:
-    return cook_cache.cook_key(content_digest=content, tree_ids=trees or {"apps/dwx": "t1"}, image_id="img",
+    return cook_cache.cook_key(content_digest=content, tree_ids=trees or {"apps/game": "t1"}, image_id="img",
                                preset="ci")
 
 
@@ -36,55 +36,56 @@ def write_cook(folder: Path, archive_bytes: bytes = b"pak", asset_bytes: bytes =
 class ToolInputTests(unittest.TestCase):
     def test_ninja_inputs_map_to_the_modules_of_their_build_files(self):
         inputs = [
-            "/repo/apps/dwx/src/main.cpp",
-            "../../packages/formats/src/pak.cpp",
+            "/repo/apps/game/src/main.cpp",
+            "../../packages/content/src/pak.cpp",
             "/repo/packages/engine/core/src/log.cpp",
-            "apps/dwx/CMakeFiles/dwx.dir/src/main.cpp.o",
+            "/repo/packages/extractor/dwx/src/main.cpp",
+            "apps/game/CMakeFiles/game.dir/src/main.cpp.o",
             "vcpkg_installed/x64-linux-libcxx/lib/libzstd.a",
             "/usr/lib/libc++.a",
             "",
         ]
         self.assertEqual(cook_cache.tool_input_dirs(inputs, ROOT, BUILD_DIR, BUILD_FILES),
-                         ["apps/dwx", "packages/engine/core", "packages/formats"])
+                         ["apps/game", "packages/content", "packages/engine/core"])
 
     def test_headers_of_the_objects_add_their_modules_header_only_ones_too(self):
         deps = [
-            "apps/dwx/CMakeFiles/dwx.dir/src/main.cpp.o: #deps 3, deps mtime 1 (VALID)",
-            "    ../../apps/dwx/src/main.cpp",
+            "apps/game/CMakeFiles/game.dir/src/main.cpp.o: #deps 3, deps mtime 1 (VALID)",
+            "    ../../apps/game/src/main.cpp",
             "    ../../packages/engine/math/include/dwe/math/vec.hpp",
             "    /usr/include/c++/v1/vector",
             "",
         ]
         paths = cook_cache.ninja_deps_paths(deps)
-        self.assertEqual(paths, ["../../apps/dwx/src/main.cpp", "../../packages/engine/math/include/dwe/math/vec.hpp",
+        self.assertEqual(paths, ["../../apps/game/src/main.cpp", "../../packages/engine/math/include/dwe/math/vec.hpp",
                                  "/usr/include/c++/v1/vector"])
         self.assertEqual(cook_cache.tool_input_dirs(paths, ROOT, BUILD_DIR, BUILD_FILES),
-                         ["apps/dwx", "packages/engine/math"])
+                         ["apps/game", "packages/engine/math"])
 
     def test_the_build_files_above_the_modules_are_inputs_but_the_root_one_is_fixed(self):
-        self.assertEqual(cook_cache.ancestor_build_files(["apps/dwx", "packages/engine/core", "packages/engine/math",
-                                                          "packages/formats"],
+        self.assertEqual(cook_cache.ancestor_build_files(["apps/game", "packages/engine/core", "packages/engine/math",
+                                                          "packages/content"],
                                                          BUILD_FILES),
                          ["apps/CMakeLists.txt", "packages/CMakeLists.txt", "packages/engine/CMakeLists.txt"])
 
     def test_a_file_under_only_the_root_build_file_has_no_module(self):
         self.assertIsNone(cook_cache.module_dir_of("loose/main.cpp", BUILD_FILES))
-        self.assertEqual(cook_cache.module_dir_of("apps/dwx/src/a/b.cpp", BUILD_FILES), "apps/dwx")
+        self.assertEqual(cook_cache.module_dir_of("apps/game/src/a/b.cpp", BUILD_FILES), "apps/game")
 
 
 class KeyTests(unittest.TestCase):
     def test_every_part_changes_the_key(self):
         base = key()
         self.assertNotEqual(base.digest, key(content="other").digest)
-        self.assertNotEqual(base.digest, key(**{"apps/dwx": "t2"}).digest)
-        self.assertNotEqual(base.digest, cook_cache.cook_key(content_digest="content", tree_ids={"apps/dwx": "t1"},
+        self.assertNotEqual(base.digest, key(**{"apps/game": "t2"}).digest)
+        self.assertNotEqual(base.digest, cook_cache.cook_key(content_digest="content", tree_ids={"apps/game": "t1"},
                                                              image_id="img2", preset="ci").digest)
         self.assertEqual(base.digest, key().digest)
 
     def test_keys_round_trip_through_json_and_list_their_trees(self):
-        original = key(**{"apps/dwx": "t1", "cmake": "t3"})
+        original = key(**{"apps/game": "t1", "cmake": "t3"})
         self.assertEqual(cook_cache.CookKey.from_json(original.to_json()).digest, original.digest)
-        self.assertEqual(cook_cache.tree_paths(original), ["apps/dwx", "cmake"])
+        self.assertEqual(cook_cache.tree_paths(original), ["apps/game", "cmake"])
 
 
 class FolderDigestTests(unittest.TestCase):
@@ -105,11 +106,11 @@ class FolderDigestTests(unittest.TestCase):
 
 class TriggerTests(unittest.TestCase):
     def test_a_change_inside_a_tool_input_needs_a_full_cook(self):
-        reason = cook_cache.full_cook_trigger(["docs/a.md", "apps/dwx/src/cook.cpp"], ["apps/dwx", "cmake"])
-        self.assertIn("apps/dwx/src/cook.cpp", reason)
+        reason = cook_cache.full_cook_trigger(["docs/a.md", "apps/game/src/cook.cpp"], ["apps/game", "cmake"])
+        self.assertIn("apps/game/src/cook.cpp", reason)
 
     def test_other_changes_and_prefix_lookalikes_do_not(self):
-        self.assertIsNone(cook_cache.full_cook_trigger(["docs/a.md", "apps/dwxtra/a.cpp"], ["apps/dwx"]))
+        self.assertIsNone(cook_cache.full_cook_trigger(["docs/a.md", "apps/gametra/a.cpp"], ["apps/game"]))
 
 
 class CacheTests(unittest.TestCase):

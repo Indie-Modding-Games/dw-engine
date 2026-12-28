@@ -42,7 +42,7 @@ You need Linux, Git, Docker and a graphics driver with Vulkan 1.3; everything el
 
 ```bash
 git clone https://github.com/Indie-Modding-Games/dw-engine.git && cd dw-engine
-git submodule update --init          # the menus, packages/ui_classic
+git submodule update --init          # the menus and the disc reader (packages/ui_classic, packages/extractor)
 packages/tooling/dev.sh image        # the build container, once
 packages/tooling/dev.sh configure    # the first time it builds the libraries too: it takes a while
 packages/tooling/dev.sh build
@@ -57,7 +57,6 @@ packages/tooling/dev.sh run --content /path/to/extracted-content
 | Folder | What it is |
 | --- | --- |
 | `apps/game` | The game program |
-| `apps/dwx` | The tool that reads your disc and turns it into open files |
 | `apps/sim` | Balance simulations, without a window |
 | `packages/engine` | The engine: drawing, sound, input, scripts, network |
 | `packages/game` | The rules of the game: raising, battle, story, fishing, cards... |
@@ -75,6 +74,7 @@ names `docs/<page>.md` means that page there.
 | Repository | What it is |
 | --- | --- |
 | [dw-launcher](https://github.com/Indie-Modding-Games/dw-launcher) | The launcher: reads the disc, installs the game and keeps it up to date |
+| [dw-extractor](https://github.com/Indie-Modding-Games/dw-extractor) | `dwx`, the tool that reads your disc and turns it into open files |
 | [dw-ui-classic](https://github.com/Indie-Modding-Games/dw-ui-classic) | The menus and the HUD, in their four looks |
 | [dw-ui-modern](https://github.com/Indie-Modding-Games/dw-ui-modern) | A second interface, written in React; still on its way |
 | [dw-android](https://github.com/Indie-Modding-Games/dw-android) | The game built for Android |

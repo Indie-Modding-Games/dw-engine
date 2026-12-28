@@ -102,6 +102,16 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual([finding.detail for finding in layout_rules.dwx_only_findings(self.root)],
                          ["packages/session needs core added before it"])
 
+    def test_the_dwx_only_build_adds_the_extractor_by_its_folder_variable(self):
+        (self.root / "packages/extractor/dwx").mkdir(parents=True)
+        (self.root / "packages/extractor/dwx/CMakeLists.txt").write_text(
+            "dwe_add_app(dwx LAYER apps SOURCES a.cpp DEPS core)\n", encoding="utf-8")
+        (self.root / "CMakeLists.txt").write_text(
+            "if(DWE_DWX_ONLY)\n    add_subdirectory(${DWE_EXTRACTOR_DIR}/dwx ${PROJECT_BINARY_DIR}/apps/dwx)\n"
+            "else()\nendif()\n", encoding="utf-8")
+        self.assertEqual([finding.detail for finding in layout_rules.dwx_only_findings(self.root)],
+                         ["packages/extractor/dwx needs core added before it"])
+
     def test_a_take_call_in_a_feature_that_includes_another_feature_crosses_features(self):
         owners = layout_rules.flat_header_owners(self.root, self.packages)
         texts = {"packages/features/curling/src/Ice.cpp": "#include <FishingFeature.hpp>\nvoid f(){ s.takeBites(); }\n",

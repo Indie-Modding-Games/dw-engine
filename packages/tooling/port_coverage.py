@@ -7,7 +7,7 @@ repository, and classifies each function:
 - ported: the engine's code (packages/, apps/, tests/, packages/content/packs/) names it. When every citation says it is
   not done yet ("not drawn yet", "not ported", "TODO"...), it is partial instead. A citation by line alone
   (`partner.c:906`) is not used: the index lacks some functions (static ones), so a line often lands in the wrong
-  one. What only the disc reader and the tools name (apps/dwx, packages/formats/...) is missing: they name the
+  one. What only the disc reader and the tools name (packages/extractor...) is missing: they name the
   original's functions to find its tables.
 - doc-only: only the documentation names it (a checkout of dw-engine-docs, --docs).
 - missing: nothing names it.
@@ -46,8 +46,7 @@ END_MARK = "<!-- port-coverage:end -->"
 
 CODE_DIRS = ("packages", "apps")
 # Code that reads the disc or edits content names the original's functions to find its tables: that is not a port.
-TOOL_PREFIXES = ("apps/dwx/", "packages/formats/", "packages/content/schemas/", "packages/content/enhance/",
-                 "packages/engine/rhi/shaders/")
+TOOL_PREFIXES = ("packages/extractor/", "packages/content/schemas/", "packages/engine/rhi/shaders/")
 TEXT_SUFFIXES = {
     ".cpp", ".hpp", ".h", ".c", ".ixx", ".cppm", ".inl", ".lua", ".yaml", ".yml", ".rml", ".rcss", ".json", ".md",
     ".txt", ".cmake", ".glsl", ".hlsl", ".slang", ".js", ".py", ".sh",
@@ -61,7 +60,7 @@ STATUSES = (PORTED, PARTIAL, MISSING, NOT_NEEDED)
 STATUS_LABEL = {PORTED: "ported", PARTIAL: "partial", MISSING: "missing", NOT_NEEDED: "not applicable"}
 
 # A table of the disc reader that names an operation after the original's function that runs it
-# (packages/formats/src/effect/efe_subops.cpp): the engine runs the operation by that name, so a quoted name in the code
+# (packages/extractor/formats/src/effect/efe_subops.cpp): the engine runs the operation by that name, so a quoted name in the code
 # counts as a citation of the function.
 OP_HANDLER = re.compile(r'\.name\s*=\s*"([a-z0-9_]+)",\s*\.handler\s*=\s*"([A-Za-z_][A-Za-z0-9_]*)"')
 QUOTED = re.compile(r'"([a-z0-9_]+)"')
@@ -106,7 +105,7 @@ def read_index(path: Path) -> list[Function]:
 
 def tracked_files(root: Path, dirs: tuple[str, ...]) -> list[str]:
     listed = subprocess.run(
-        ["git", "ls-files", "--", *dirs], cwd=root, capture_output=True, text=True, check=True
+        ["git", "ls-files", "--recurse-submodules", "--", *dirs, ":!packages/ui_classic"], cwd=root, capture_output=True, text=True, check=True
     ).stdout.splitlines()
     return [f for f in listed if Path(f).suffix in TEXT_SUFFIXES and f not in SELF_FILES]
 

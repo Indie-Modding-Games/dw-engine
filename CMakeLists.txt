@@ -24,6 +24,13 @@ if(NOT EXISTS "${DWE_UI_PACKS}/ui_classic/pack.yaml")
         "(git submodule update --init packages/ui_classic)")
 endif()
 
+# The disc extractor (dwx and the formats it reads): the dw-extractor repository, pinned as a submodule, whose own tests
+# run there (DWE_EXTRACTOR_TESTS).
+set(DWE_EXTRACTOR_DIR "${PROJECT_SOURCE_DIR}/packages/extractor" CACHE PATH "The folder of the disc extractor")
+if(NOT EXISTS "${DWE_EXTRACTOR_DIR}/dwx/CMakeLists.txt")
+    message(FATAL_ERROR "No extractor in ${DWE_EXTRACTOR_DIR} (git submodule update --init packages/extractor)")
+endif()
+
 # The UI backends the game links, the first one its built-in default, and whether it opens the backend library a UI
 # pack's addon.yaml names (`backend: <file>`); without, only linked backends run (docs/architecture/modules.md,
 # "Linked backends and libraries").
@@ -168,9 +175,9 @@ if(DWE_DWX_ONLY)
     add_subdirectory(packages/engine/ruleset)
     add_subdirectory(packages/engine/scene)
     add_subdirectory(packages/game/field)
-    add_subdirectory(packages/formats)
+    add_subdirectory(${DWE_EXTRACTOR_DIR}/formats ${PROJECT_BINARY_DIR}/packages/formats)
     add_subdirectory(packages/engine/video)
-    add_subdirectory(apps/dwx)
+    add_subdirectory(${DWE_EXTRACTOR_DIR}/dwx ${PROJECT_BINARY_DIR}/apps/dwx)
 else()
     # Build wrappers for external libraries first: the engine and formats link them.
     add_subdirectory(vendors)

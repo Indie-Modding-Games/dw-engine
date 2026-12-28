@@ -3,7 +3,7 @@
 add_subdirectory(engine)
 add_subdirectory(protocol)
 add_subdirectory(game)
-add_subdirectory(formats)
+add_subdirectory(${DWE_EXTRACTOR_DIR}/formats formats)
 add_subdirectory(content)
 add_subdirectory(session)
 add_subdirectory(screens)

@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
 """Splits the ctest entries of one build into parts that CI runs on separate machines (.github/workflows/ci.yml).
 
-    test_shards.py plan --listing tests.json --parts N --out DIR [--timings FILE] [--smoke SUITE ...]
-                        [--exclude NAME ...]
-    test_shards.py check --listing tests.json --dir DIR [--smoke SUITE ...] [--exclude NAME ...]
+    test_shards.py plan --listing tests.json --parts N --out DIR [--timings FILE] [--exclude NAME ...]
+    test_shards.py check --listing tests.json --dir DIR [--exclude NAME ...]
     test_shards.py timings [--into FILE] [--junit FILE ...] [--ctest-log FILE ...] > new.json
 
 plan: reads `ctest --show-only=json-v1` (the entries the build selected) and writes DIR/part-<n>.txt, the names of
 each part's entries one per line (ctest --tests-from-file), and DIR/plan.json. The entries are dealt longest first to
 the part with the least time so far, by the seconds the timings file measured on a CI runner; an entry it does not know
-takes the median. --smoke SUITE runs only the first slice of a suite split in slices (<suite>.1, with <suite>.shards
-and its other entries) instead of all of them. --exclude leaves an entry out (one CI runs in a step of its own).
+takes the median. --exclude leaves an entry out (one CI runs in a step of its own).
 check: every selected entry is in exactly one part.
 timings: the seconds each entry took, from ctest's JUnit files or its printed log, over the timings file given;
 print the merged file. CI keeps every part's JUnit file; docs/contributing.md#workflow says how to refresh it.
@@ -27,26 +25,14 @@ import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
 TIMINGS = Path(__file__).with_name("test_timings.json")
-SLICE = re.compile(r"^(?P<suite>.+)\.(?P<index>\d+)$")
 CTEST_LINE = re.compile(r"Test +#\d+: (?P<name>.+?) \.+\s*\**[\w ]+?\s+(?P<seconds>[\d.]+) sec")
 # The disc's cases pass at once without the player's disc, so they are left to the median.
 UNTIMED = "the user's disc"
 DEFAULT_SECONDS = 30.0
 
 
-def listed(listing: dict) -> list[str]:
-    return [test["name"] for test in listing.get("tests", [])]
-
-
-def selected(names: list[str], smoke: set[str], exclude: set[str]) -> list[str]:
-    """The entries to run: all but the excluded ones and, for a smoke suite, its slices after the first."""
-    keep = []
-    for name in names:
-        match = SLICE.match(name)
-        if name in exclude or (match and match["suite"] in smoke and match["index"] != "1"):
-            continue
-        keep.append(name)
-    return keep
+def selected(listing: dict, exclude: set[str]) -> list[str]:
+    return [test["name"] for test in listing.get("tests", []) if test["name"] not in exclude]
 
 
 def estimate(names: list[str], timings: dict[str, float]) -> dict[str, float]:
@@ -72,9 +58,8 @@ def load_timings(path: Path) -> dict[str, float]:
     return {k: float(v) for k, v in json.loads(path.read_text(encoding="utf-8")).get("tests", {}).items()}
 
 
-def plan(listing: dict, parts: int, out: Path, timings: dict[str, float], smoke: set[str],
-         exclude: set[str]) -> list[dict]:
-    seconds = estimate(selected(listed(listing), smoke, exclude), timings)
+def plan(listing: dict, parts: int, out: Path, timings: dict[str, float], exclude: set[str]) -> list[dict]:
+    seconds = estimate(selected(listing, exclude), timings)
     chosen = partition(seconds, parts)
     out.mkdir(parents=True, exist_ok=True)
     summary = []
@@ -86,8 +71,8 @@ def plan(listing: dict, parts: int, out: Path, timings: dict[str, float], smoke:
     return summary
 
 
-def check(listing: dict, folder: Path, smoke: set[str], exclude: set[str]) -> list[str]:
-    wanted = selected(listed(listing), smoke, exclude)
+def check(listing: dict, folder: Path, exclude: set[str]) -> list[str]:
+    wanted = selected(listing, exclude)
     seen: dict[str, int] = {}
     for part in sorted(folder.glob("part-*.txt")):
         for name in part.read_text(encoding="utf-8").splitlines():
@@ -116,7 +101,6 @@ def main(argv: list[str]) -> int:
     for name in ("plan", "check"):
         command = commands.add_parser(name)
         command.add_argument("--listing", type=Path, required=True)
-        command.add_argument("--smoke", action="append", default=[])
         command.add_argument("--exclude", action="append", default=[])
         if name == "plan":
             command.add_argument("--parts", type=int, required=True)
@@ -137,13 +121,13 @@ def main(argv: list[str]) -> int:
         print(json.dumps(data, indent=1))
         return 0
     listing = json.loads(args.listing.read_text(encoding="utf-8"))
-    smoke, exclude = set(args.smoke), set(args.exclude)
+    exclude = set(args.exclude)
     if args.command == "check":
-        problems = check(listing, args.dir, smoke, exclude)
+        problems = check(listing, args.dir, exclude)
         for problem in problems:
             print(f"test_shards: {problem}", file=sys.stderr)
         return 1 if problems else 0
-    summary = plan(listing, args.parts, args.out, load_timings(args.timings), smoke, exclude)
+    summary = plan(listing, args.parts, args.out, load_timings(args.timings), exclude)
     for part in summary:
         print(f"test_shards: part {part['part']}: {part['tests']} entries, ~{part['seconds'] / 60:.1f} min serial, "
               f"longest {part['longest'] / 60:.1f} min")

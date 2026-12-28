@@ -21,7 +21,7 @@ inline constexpr std::string_view WideRegister = "wreg";
 inline constexpr std::string_view SetWideRegister = "set_wreg";
 inline constexpr std::string_view Recruited = "recruited";
 inline constexpr std::string_view SetRecruited = "set_recruited";
-// The extended dialect's register orders (packages/formats: ScriptDialect::Extended).
+// The extended dialect's register orders (dwe::formats: ScriptDialect::Extended).
 inline constexpr std::string_view CopyWideRegister = "copy_wreg";
 inline constexpr std::string_view AddToWideRegister = "add_to_wreg";
 inline constexpr std::string_view ReduceWideRegister = "reduce_wreg";

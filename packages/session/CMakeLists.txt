@@ -236,6 +236,6 @@ if(TARGET dwe_session_tests)
     # The made-up tables of the systems' tests, as "packages/game/<system>/tests/fixture.hpp".
     target_include_directories(dwe_session_tests PRIVATE "${PROJECT_SOURCE_DIR}")
     # The reference interpreter of the story listings (story_lua_harness.hpp).
-    target_include_directories(dwe_session_tests PRIVATE "${PROJECT_SOURCE_DIR}/packages/formats/tests")
+    target_include_directories(dwe_session_tests PRIVATE "${DWE_EXTRACTOR_DIR}/formats/tests")
     target_include_directories(dwe_session_tests SYSTEM PRIVATE ${LUA_INCLUDE_DIR})
 endif()

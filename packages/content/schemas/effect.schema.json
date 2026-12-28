@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Battle effect",
-  "description": "effect/<move>/effect.yaml: one slot of the battle effect file, written by dwx extract (apps/dwx/src/effect_extractors.cpp). Offsets in the header count from the slot's payload, as in script.yaml.",
+  "description": "effect/<move>/effect.yaml: one slot of the battle effect file, written by dwx extract (packages/extractor/dwx/src/effect_extractors.cpp). Offsets in the header count from the slot's payload, as in script.yaml.",
   "type": "object",
   "required": ["slot", "move", "header", "uv_anim_count", "loads"],
   "additionalProperties": false,
