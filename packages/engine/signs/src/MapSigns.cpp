@@ -2,6 +2,7 @@
 #include <ContentId.hpp>
 #include <CoreLog.hpp>
 #include <MapSigns.hpp>
+#include <PackManifest.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <algorithm>
@@ -21,13 +22,18 @@ constexpr std::array<std::pair<std::string_view, std::string_view>, 4> CjkFallba
     {"ko", "cjk/noto_sans_cjk_kr"},
 }};
 
+// The game's overlay of this name, or the one a style of the art brings.
 std::optional<SignOverlay> readOverlay(const assets::VirtualFileSystem& files,
-                                       const std::string& id) {
+                                       const std::string& id, std::string_view style = {}) {
   const auto assetId = assets::AssetId::parse(id);
-  if (!assetId || files.resolve(*assetId) == nullptr) {
+  const assets::AssetSource* source = nullptr;
+  if (assetId) {
+    source = style.empty() ? files.resolve(*assetId) : files.styled(*assetId, style);
+  }
+  if (source == nullptr) {
     return std::nullopt;
   }
-  const auto bytes = files.read(*assetId);
+  const auto bytes = files.read(*source);
   if (!bytes) {
     core::logWarning("signs: {}: {}", id, bytes.error().message);
     return std::nullopt;
@@ -61,10 +67,21 @@ SignOverlay MapSigns::overlay(std::string_view mapId, std::string_view language)
   return common;
 }
 
+SignOverlay MapSigns::words(std::string_view mapId) const {
+  return readOverlay(*files_, signOverlayId(mapId), assets::MapArtStyle).value_or(SignOverlay{});
+}
+
+SignResources MapSigns::resources(std::string_view language, TextOf text) {
+  return {.text = std::move(text),
+          .font = [this, language = std::string{language}](std::string_view name) {
+            return font(name, language);
+          }};
+}
+
 const PaintedSigns& MapSigns::painted(const assets::MapImages& original,
                                       const assets::MapObjects* objects, std::string_view mapId,
                                       std::string_view language, std::uint32_t textRevision,
-                                      const std::function<std::string(std::string_view)>& text) {
+                                      const TextOf& text) {
   const std::string key = std::format("{}|{}|{}", mapId, language, textRevision);
   if (const auto found = painted_.find(key); found != painted_.end()) {
     return found->second;
@@ -72,11 +89,7 @@ const PaintedSigns& MapSigns::painted(const assets::MapImages& original,
   const SignOverlay signs = overlay(mapId, language);
   PaintedSigns painted;
   if (!signs.signs.empty()) {
-    painted = paintSigns(
-        original, signs.signs,
-        {.text = text,
-         .font = [this, language](std::string_view name) { return font(name, language); }},
-        objects);
+    painted = paintSigns(original, signs.signs, resources(language, text), objects);
     for (const std::string& warning : painted.warnings) {
       core::logWarning("signs: map {}: {}", mapId, warning);
     }
@@ -84,13 +97,10 @@ const PaintedSigns& MapSigns::painted(const assets::MapImages& original,
   return painted_.emplace(key, std::move(painted)).first->second;
 }
 
-std::vector<SignTextLayout>
-MapSigns::layouts(std::string_view mapId, std::string_view language,
-                  const std::function<std::string(std::string_view)>& text) {
+std::vector<SignTextLayout> MapSigns::layouts(std::string_view mapId, std::string_view language,
+                                              const TextOf& text) {
   const SignOverlay signs = overlay(mapId, language);
-  return layOutSigns(signs.signs, {.text = text, .font = [this, language](std::string_view name) {
-                                     return font(name, language);
-                                   }});
+  return layOutSigns(signs.signs, resources(language, text));
 }
 
 std::optional<SignFont> MapSigns::loadFont(std::string_view name) const {

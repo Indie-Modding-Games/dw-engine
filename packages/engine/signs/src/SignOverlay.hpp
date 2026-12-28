@@ -50,6 +50,8 @@ struct SignTarget {
   // The palette the sign's colours are matched against, as the sprite that shows it names it
   // (MapSprite::clut): -1, the default, is the background's palette of the day.
   std::int32_t clut = -1;
+  // Words over a renewed map (SignWords.hpp): the sprites they show with; always, when empty.
+  std::vector<std::int32_t> objects{};
 
   friend bool operator==(const SignTarget&, const SignTarget&) = default;
 };
@@ -120,6 +122,16 @@ enum class SignColors : std::uint8_t {
   Region,
 };
 
+// The ground words are written on, by its colour: they leave out what else the picture shows there
+// (a frame, leaves, worn paint).
+struct SignGround {
+  assets::PaletteColor color{};
+  // How far from it a pixel may be (0-255, by the eye's weights).
+  float tolerance = 40.0F;
+
+  friend bool operator==(const SignGround&, const SignGround&) = default;
+};
+
 // How the letters are coloured: their fill, an outline and a halo, and the palette colours the
 // painted pixels may take.
 struct SignStyle {
@@ -127,6 +139,10 @@ struct SignStyle {
   std::optional<SignOutline> outline;
   std::optional<SignGlow> glow;
   SignColors colors = SignColors::All;
+  // Words over a renewed map (SignWords.hpp): whether they have their own light, and the ground
+  // they keep to.
+  bool lit = false;
+  std::optional<SignGround> on;
 
   friend bool operator==(const SignStyle&, const SignStyle&) = default;
 };

@@ -7,6 +7,7 @@
 #include <MapImages.hpp>
 #include <MapSigns.hpp>
 #include <RenderMapScene.hpp>
+#include <SignWords.hpp>
 
 #include <array>
 #include <cmath>
@@ -41,6 +42,18 @@ bool writeImage(const std::filesystem::path& path, const assets::Image& image) {
   stream.write(reinterpret_cast<const char*>(png->data()),
                static_cast<std::streamsize>(png->size()));
   return stream.good();
+}
+
+// Lays a pixel whose colours are multiplied by its alpha over one of the image.
+void layOver(assets::Image& image, glm::ivec2 place, std::span<const std::byte, 4> pixel) {
+  const std::size_t at =
+      ((static_cast<std::size_t>(place.y) * image.width) + static_cast<std::size_t>(place.x)) * 4;
+  const int left = 255 - std::to_integer<int>(pixel[3]);
+  for (std::size_t channel = 0; channel < 3; ++channel) {
+    const int under = std::to_integer<int>(image.pixels[at + channel]);
+    image.pixels[at + channel] =
+        static_cast<std::byte>(std::to_integer<int>(pixel[channel]) + (under * left / 255));
+  }
 }
 
 void blend(assets::Image& image, std::int32_t x, std::int32_t y, std::array<std::uint8_t, 3> color,
@@ -275,6 +288,62 @@ void writeSignPlaces(const std::filesystem::path& path, const render::MapCameraD
   }
 }
 
+// The words of a renewed map over its picture by day: a row with those always there, and one for
+// each that shows with a sprite. True, writing nothing, for a map without any.
+bool dumpWords(const std::filesystem::path& path, const assets::VirtualFileSystem& files,
+               const std::string& mapId, signs::MapSigns& mapSigns,
+               const signs::SignResources& resources) {
+  const signs::SignOverlay words = mapSigns.words(mapId);
+  auto scene = render::loadMapSceneData(files, mapId, {}, assets::MapArt::Retail);
+  if (words.signs.empty() || !scene || !scene->renewed || !scene->layers) {
+    return true;
+  }
+  const signs::WordsGround ground = signs::wordsGroundOf(*scene->layers);
+  if (ground.day.pixels.empty()) {
+    return true;
+  }
+  const assets::Image sheet = signs::paintWords(words.signs, resources, ground);
+  const auto scale = static_cast<std::int32_t>(ground.scale);
+  const signs::PixelRect& first = words.signs.front().region;
+  glm::ivec2 from{first.x, first.y};
+  glm::ivec2 to = from;
+  std::int32_t rows = 1;
+  for (const signs::Sign& sign : words.signs) {
+    const glm::ivec2 corner{sign.region.x, sign.region.y};
+    from = glm::min(from, corner);
+    to = glm::max(to, corner + glm::ivec2{sign.region.width, sign.region.height});
+    rows += sign.target.objects.empty() ? 0 : 1;
+  }
+  const glm::ivec2 size = (to - from) * scale;
+  assets::Image shown{.width = static_cast<std::uint32_t>(size.x),
+                      .height = static_cast<std::uint32_t>(size.y * rows),
+                      .pixels = {}};
+  shown.pixels.resize(static_cast<std::size_t>(shown.width) * shown.height * 4, std::byte{255});
+  for (std::int32_t y = 0; y < size.y * rows; ++y) {
+    for (std::int32_t x = 0; x < size.x; ++x) {
+      const glm::ivec2 at = (from * scale) + glm::ivec2{x, y % size.y};
+      const auto day =
+          signs::dayColorAt(ground, (glm::vec2{at} + 0.5F) / static_cast<float>(scale));
+      blend(shown, x, y, {day.red, day.green, day.blue}, 1.0F);
+    }
+  }
+  std::int32_t top = 0;
+  std::int32_t row = 0;
+  for (const signs::Sign& sign : words.signs) {
+    const glm::ivec2 place = ((glm::ivec2{sign.region.x, sign.region.y} - from) * scale) +
+                             glm::ivec2{0, sign.target.objects.empty() ? 0 : ++row * size.y};
+    for (std::int32_t y = 0; y < sign.region.height * scale; ++y) {
+      for (std::int32_t x = 0; x < sign.region.width * scale; ++x) {
+        const std::size_t slot =
+            ((static_cast<std::size_t>(top + y) * sheet.width) + static_cast<std::size_t>(x)) * 4;
+        layOver(shown, place + glm::ivec2{x, y}, std::span{sheet.pixels}.subspan(slot).first<4>());
+      }
+    }
+    top += sign.region.height * scale;
+  }
+  return writeImage(path, shown);
+}
+
 } // namespace
 
 int dumpSigns(const Options& options) {
@@ -326,6 +395,11 @@ int dumpSigns(const Options& options) {
     for (const std::string& warning : painted.warnings) {
       core::logWarning("dump-signs: {}: {}", mapId, warning);
     }
+    ok = dumpWords(*options.shots / std::format("{}-{}-words.png", mapId, language), files, mapId,
+                   mapSigns,
+                   mapSigns.resources(language,
+                                      [&](std::string_view key) { return catalog->text(key); })) &&
+         ok;
     core::logInfo("dump-signs: {} ({}): {} signs, {} patches, {} warnings", mapId, language,
                   overlay.signs.size(), painted.patches.size(), painted.warnings.size());
   }

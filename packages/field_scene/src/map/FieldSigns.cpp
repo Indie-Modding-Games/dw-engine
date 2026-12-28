@@ -7,6 +7,8 @@
 #include <format>
 #include <string>
 #include <string_view>
+#include <utility>
+#include <vector>
 
 #include "scene/FieldCore.hpp"
 
@@ -14,10 +16,10 @@ namespace dwe::app {
 
 std::string FieldSigns::signsKey() const {
   const localization::Catalog* catalog = localization::catalogInUse();
-  if (!state_.translatedSigns || catalog == nullptr) {
+  if (catalog == nullptr) {
     return "original";
   }
-  return std::format("{}|{}", catalog->language(), catalog->revision());
+  return std::format("{}|{}|{}", state_.translatedSigns, catalog->language(), catalog->revision());
 }
 
 void FieldSigns::paintSigns(assets::MapImages& images) {
@@ -38,7 +40,22 @@ void FieldSigns::followSigns() {
   state_.signsKey = signsKey();
   assets::MapImages images = state_.signsOriginal;
   paintSigns(images);
-  core_.mapRenderer->updateImages(images);
+  std::vector<std::pair<std::string, assets::Image>> pictures;
+  if (!state_.words.signs.empty()) {
+    pictures.emplace_back(signs::WordsPicture, paintWords());
+  }
+  core_.mapRenderer->updateImages(images, pictures);
+}
+
+assets::Image FieldSigns::paintWords() {
+  const localization::Catalog* catalog = localization::catalogInUse();
+  const auto text = [catalog](std::string_view key) {
+    return catalog == nullptr ? std::string{key} : catalog->text(key);
+  };
+  return signs::paintWords(
+      state_.words.signs,
+      state_.signs.resources(catalog == nullptr ? "" : catalog->language(), text),
+      state_.wordsGround);
 }
 
 void FieldSigns::enterSigns(const std::string& mapId, render::MapSceneData& scene) {
@@ -47,6 +64,15 @@ void FieldSigns::enterSigns(const std::string& mapId, render::MapSceneData& scen
   state_.signsObjects = scene.document.objects.value_or(assets::MapObjects{});
   state_.signsKey = signsKey();
   paintSigns(scene.images);
+  state_.words = {};
+  state_.wordsGround = {};
+  if (scene.renewed && scene.layers) {
+    state_.words = state_.signs.words(mapId);
+  }
+  if (!state_.words.signs.empty()) {
+    state_.wordsGround = signs::wordsGroundOf(*scene.layers);
+    signs::addWords(*scene.layers, state_.words.signs, paintWords());
+  }
 }
 
 } // namespace dwe::app

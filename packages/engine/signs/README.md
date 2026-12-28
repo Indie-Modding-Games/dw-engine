@@ -10,6 +10,7 @@ depends on `assets` and `core`. Read [modules/engine/signs](https://docs.project
 - `SignFont.hpp`: a TrueType or OpenType font drawn to coverage, with its fallbacks
 - `SignOverlay.hpp`: the sign overlay format, its reading and its merge per language
 - `SignsSignPainter.hpp`: paints signs into a map's images as palette indices
+- `SignWords.hpp`: the words of a renewed map, on a sheet that lies over its picture
 
 ## Diagram
 

@@ -1,3 +1,4 @@
+#include <CoreLog.hpp>
 #include <MapLayeredTextures.hpp>
 
 #include <algorithm>
@@ -35,6 +36,17 @@ bool MapLayeredTextures::loadNext(const assets::MapLayerImages& images) {
   const auto next = std::ranges::find_if(
       images.pictures, [this](const auto& picture) { return !textures_.contains(picture.first); });
   return next != images.pictures.end() && add(images, next->first).has_value();
+}
+
+void MapLayeredTextures::update(std::string_view name, const assets::Image& image) {
+  const LayeredTexture texture = find(name);
+  if (texture.size == glm::vec2{0.0F}) {
+    return;
+  }
+  const rhi::Rect whole{.width = image.width, .height = image.height};
+  if (auto updated = renderer_->queueTextureUpdate(texture.id, whole, image.pixels); !updated) {
+    core::logWarning("map: the picture {} stays as it was: {}", name, updated.error().message);
+  }
 }
 
 void MapLayeredTextures::take(MapLayeredTextures& other) {

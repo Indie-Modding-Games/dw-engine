@@ -13,6 +13,9 @@
 
 #include <cstddef>
 #include <memory>
+#include <span>
+#include <string>
+#include <utility>
 
 namespace dwe::render {
 
@@ -37,8 +40,10 @@ public:
   core::Result<void> setMap(const MapSceneData& scene, std::size_t variant);
   // Uploads the background's indices and the sprite textures again from `images`, the map set
   // last with some pixels changed (the signs of another language): sizes and sprite textures must
-  // match it. Returns false, with a warning, when an upload fails.
-  bool updateImages(const assets::MapImages& images);
+  // match it. `pictures` are those of a map in layers that changed too, by name. Returns false,
+  // with a warning, when an upload of `images` fails.
+  bool updateImages(const assets::MapImages& images,
+                    std::span<const std::pair<std::string, assets::Image>> pictures = {});
   // Advances the sprite animations by animationSeconds and the palette fade by fadeSeconds (a game
   // may pause one and not the other), and sets the world point the camera centres on. The camera
   // takes the size of the frame's targets when backgroundDrawer() prepares, before the drawers

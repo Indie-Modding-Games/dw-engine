@@ -1,9 +1,12 @@
 #include "Paint.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <span>
 
 #include "Blur.hpp"
 #include "Canvas.hpp"
@@ -53,14 +56,15 @@ std::optional<std::uint8_t> seeThroughOf(std::span<const assets::PaletteColor> p
   return static_cast<std::uint8_t>(found - palette.begin());
 }
 
-Cover coverAt(const Upright& upright, const Matrix& toBox, PixelPoint box, std::int32_t x,
-              std::int32_t y) {
+// `at` is the pixel's top left corner and `side` how long it is.
+Cover coverAt(const Upright& upright, const Matrix& toBox, PixelPoint box, PixelPoint at,
+              float side) {
   const auto scale = static_cast<float>(Supersample);
   Cover cover;
   const PixelRect samples{.x = 0, .y = 0, .width = PixelSamples, .height = PixelSamples};
   forEachPixel(samples, [&](std::int32_t sx, std::int32_t sy) {
-    const auto unit =
-        mapPoint(toBox, x + ((sx + 0.5) / PixelSamples), y + ((sy + 0.5) / PixelSamples));
+    const auto unit = mapPoint(toBox, at.x + (side * (sx + 0.5) / PixelSamples),
+                               at.y + (side * (sy + 0.5) / PixelSamples));
     if (!unit) {
       return;
     }
@@ -114,12 +118,26 @@ void drawLetters(Canvas& canvas, const Sign& sign, const SignTextLayout& layout,
   }
   const Upright upright = drawUpright(sign, layout, font);
   forEachPixel(region, [&](std::int32_t x, std::int32_t y) {
-    const Cover cover = coverAt(upright, *toBox, placed.second, x, y);
+    const Cover cover = coverAt(upright, *toBox, placed.second,
+                                {static_cast<float>(x), static_cast<float>(y)}, 1.0F);
     if (std::max({cover.letters, cover.outline, cover.glow}) < Untouched) {
       return;
     }
     blend(canvas, sign, x, y, cover);
   });
+}
+
+// Puts a colour over a pixel whose colours are multiplied by its alpha.
+void putOver(std::span<std::byte, 4> pixel, const assets::PaletteColor& color, float amount) {
+  constexpr float Whole = 255.0F;
+  const float alpha = std::clamp(amount, 0.0F, 1.0F) * (static_cast<float>(color.alpha) / Whole);
+  const std::array<float, 4> over{static_cast<float>(color.red), static_cast<float>(color.green),
+                                  static_cast<float>(color.blue), Whole};
+  for (std::size_t channel = 0; channel < over.size(); ++channel) {
+    const float under = std::to_integer<std::uint8_t>(pixel[channel]);
+    pixel[channel] =
+        static_cast<std::byte>(std::lround((over.at(channel) * alpha) + (under * (1.0F - alpha))));
+  }
 }
 
 PixelRect writeBack(assets::IndexedImage& image, Canvas& canvas, Quantizer& quantizer,
@@ -165,6 +183,39 @@ PixelRect paintLaidOut(assets::IndexedImage& image, std::span<const assets::Pale
     drawLetters(canvas, sign, layout, font, region);
   }
   return writeBack(image, canvas, quantizer, seeThrough);
+}
+
+void paintWord(assets::Image& sheet, const WordPlace& place, const Sign& sign,
+               const SignTextLayout& layout, const SignFont& font) {
+  const auto placed = placeBox(sign);
+  const std::optional<Matrix> toBox = invert(squareToQuad(placed.first));
+  if (!toBox || layout.lines.empty()) {
+    return;
+  }
+  const Upright upright = drawUpright(sign, layout, font);
+  const float side = 1.0F / static_cast<float>(place.scale);
+  const PixelRect cell{.x = 0,
+                       .y = 0,
+                       .width = sign.region.width * place.scale,
+                       .height = sign.region.height * place.scale};
+  forEachPixel(cell, [&](std::int32_t x, std::int32_t y) {
+    const PixelPoint at{static_cast<float>(sign.region.x) + (static_cast<float>(x) * side),
+                        static_cast<float>(sign.region.y) + (static_cast<float>(y) * side)};
+    if (place.shows && !place.shows(at)) {
+      return;
+    }
+    const Cover cover = coverAt(upright, *toBox, placed.second, at, side);
+    const std::size_t slot =
+        (static_cast<std::size_t>(place.top + y) * sheet.width) + static_cast<std::size_t>(x);
+    const auto pixel = std::span{sheet.pixels}.subspan(slot * 4).first<4>();
+    if (sign.style.glow) {
+      putOver(pixel, sign.style.glow->color, cover.glow);
+    }
+    if (sign.style.outline) {
+      putOver(pixel, sign.style.outline->color, cover.outline);
+    }
+    putOver(pixel, sign.style.color, cover.letters);
+  });
 }
 
 } // namespace dwe::signs::painter
