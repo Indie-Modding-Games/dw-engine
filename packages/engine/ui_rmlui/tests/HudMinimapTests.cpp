@@ -68,32 +68,32 @@ Disc minimapDisc(const Ui& ui) {
 } // namespace
 
 TEST_CASE("the HUD shows the minimap unless it is off or the game does not allow it now") {
-  Content content;
-  auto ui = hudUi(content);
-  ui->update();
-  // Unset, and the old auto, show it with either skin.
-  CHECK_FALSE(ui->elementHasClass("hud", "minimap", "hidden"));
-  ui->setSetting("minimap", std::string{"off"});
-  CHECK(ui->elementHasClass("hud", "minimap", "hidden"));
-  ui->setSetting("minimap", std::string{"on"});
-  CHECK_FALSE(ui->elementHasClass("hud", "minimap", "hidden"));
-  ui->setSetting("minimap", std::string{"auto"});
-  CHECK_FALSE(ui->elementHasClass("hud", "minimap", "hidden"));
-  // The old boolean setting's false is off too.
-  ui->setSetting("minimap", false);
-  CHECK(ui->elementHasClass("hud", "minimap", "hidden"));
-  ui->setSetting("minimap", std::string{"on"});
+  for (const std::string_view skin : {"original", "ribbon", "modern", "pixel", "devvago"}) {
+    CAPTURE(skin);
+    Content content;
+    auto ui = hudUi(content, skin);
+    const auto shownWith = [&ui](std::string_view setting, const UiValue& value) {
+      ui->setSetting(setting, value);
+      ui->update();
+      return ui->elementShown("hud", "minimap");
+    };
+    ui->update();
+    // Unset, and the old auto, show it with every skin.
+    CHECK(ui->elementShown("hud", "minimap"));
+    CHECK_FALSE(shownWith("minimap", std::string{"off"}));
+    CHECK(shownWith("minimap", std::string{"on"}));
+    CHECK(shownWith("minimap", std::string{"auto"}));
+    // The old boolean setting's false is off too.
+    CHECK_FALSE(shownWith("minimap", false));
+    CHECK(shownWith("minimap", std::string{"on"}));
 
-  // A scene, a talk, a menu or a minigame (hud.minimap_allowed false) and a battle hide it, and
-  // it comes back with the field.
-  ui->setSetting("hud.minimap_allowed", false);
-  CHECK(ui->elementHasClass("hud", "minimap", "hidden"));
-  ui->setSetting("hud.minimap_allowed", true);
-  CHECK_FALSE(ui->elementHasClass("hud", "minimap", "hidden"));
-  ui->setSetting("battle.active", true);
-  CHECK(ui->elementHasClass("hud", "minimap", "hidden"));
-  ui->setSetting("battle.active", false);
-  CHECK_FALSE(ui->elementHasClass("hud", "minimap", "hidden"));
+    // A scene, a talk, a menu or a minigame (hud.minimap_allowed false) and a battle hide it, and
+    // it comes back with the field.
+    CHECK_FALSE(shownWith("hud.minimap_allowed", false));
+    CHECK(shownWith("hud.minimap_allowed", true));
+    CHECK_FALSE(shownWith("battle.active", true));
+    CHECK(shownWith("battle.active", false));
+  }
 }
 
 TEST_CASE("the HUD shows a small map whole, with the player and the partner where they are") {
