@@ -103,7 +103,13 @@ class TextureSources {
 public:
   explicit TextureSources(const HostFiles& files) : files_{&files} {}
 
-  void setGenerated(const std::string& name, Image image) { generated_[name] = std::move(image); }
+  void setGenerated(const std::string& name, Image image) {
+    setDrawnWhenAsked(name, [image = std::move(image)] { return image; });
+  }
+  // An image that is only drawn when a screen asks for it.
+  void setDrawnWhenAsked(const std::string& name, std::function<Image()> draw) {
+    generated_[name] = std::move(draw);
+  }
   void dropGenerated(const std::string& name) { generated_.erase(name); }
 
   // The pixels of a source as RmlUi names it and the size it is drawn at (loadDrawnImage), or an
@@ -120,7 +126,7 @@ public:
 
 private:
   const HostFiles* files_;
-  std::map<std::string, Image, std::less<>> generated_;
+  std::map<std::string, std::function<Image()>, std::less<>> generated_;
 };
 
 } // namespace dwe::ui

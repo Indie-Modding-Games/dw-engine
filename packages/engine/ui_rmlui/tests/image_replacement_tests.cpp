@@ -1,6 +1,7 @@
 // The player's images in the UI (assets/image_replacement.hpp): `<id>_palette<N>` drawn instead of
 // palette N of an indexed image, at the original's size.
 
+#include <AssetsImage.hpp>
 #include <FileSystem.hpp>
 #include <ImageReference.hpp>
 #include <VirtualFileSystem.hpp>
@@ -169,6 +170,19 @@ TEST_CASE(
   CHECK(size == Rml::Vector2i{4, 4});
   // An <img rect>, a sprite and a decorator are measured in those 4 x 4 pixels.
   CHECK(bridge.drawsSharp(texture));
+}
+
+TEST_CASE("a generated image is drawn when a screen asks for it, not before") {
+  const ReplacementPacks packs;
+  BridgeOverPacks over{*packs.files};
+  int drawn = 0;
+  over.sources.setDrawnWhenAsked("mark", [&drawn] {
+    ++drawn;
+    return assets::Image{.width = 1, .height = 1, .pixels = std::vector<std::byte>(4)};
+  });
+  CHECK(drawn == 0);
+  CHECK(over.sources.load("generated:mark").has_value());
+  CHECK(drawn == 1);
 }
 
 } // namespace dwe::ui
