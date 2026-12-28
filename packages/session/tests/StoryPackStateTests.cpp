@@ -6,6 +6,8 @@
 
 #include <doctest/doctest.h>
 
+#include <cstddef>
+#include <cstdint>
 #include <format>
 #include <string>
 
@@ -93,4 +95,38 @@ TEST_CASE("a roster city counts the recruited residents' points by species id") 
                   .store()
                   .setValue("city", "prosperity", "{mode: roster, points_variable: 1}")
                   .has_value());
+}
+
+TEST_CASE("a pack's residents add to the points of the original's range") {
+  const TestPacks packs{{"data/digimon.yaml", packStoryDigimon}};
+  const PackStoryRig game = packStoryRig(packs);
+  REQUIRE(game.city->setRecruited("nume", true).has_value());
+  game.city->recalculate();
+  const std::int32_t original = game.city->prosperity().value();
+  const std::size_t originalResidents = game.city->residents().size();
+  REQUIRE(original > 0);
+
+  REQUIRE(game.session->rules()
+              .store()
+              .setValue("city", "prosperity",
+                        "{points_variable: 1, recruit_trigger: 200, first_species: 3, end_species: "
+                        "59, min_level: 3, level_offset: 2, one_point_species: [11, 39, 53], "
+                        "cup_variable: 3, no_cup_from: 23, registration_triggers: [37, 38, 39], "
+                        "residents: [{species: 'more:pebble', points: 3}]}")
+              .has_value());
+  game.session->tick(0.0);
+  game.city->recalculate();
+  CHECK(game.city->prosperity() == original);
+
+  REQUIRE(game.city->setRecruited("more:pebble", true).has_value());
+  game.city->recalculate();
+  game.city->recalculate();
+  CHECK(game.city->prosperity() == original + 3);
+  // The original's species keep joining by their trigger.
+  CHECK(game.story->state().trigger(200 + 11).value());
+
+  const auto residents = game.city->residents();
+  REQUIRE(residents.size() == originalResidents + 1);
+  CHECK(residents.back().id == "more:pebble");
+  CHECK(residents.back().recruited);
 }

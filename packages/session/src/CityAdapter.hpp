@@ -16,8 +16,7 @@ namespace dwe::session {
 class StoryAdapter;
 class StoryPackState;
 
-// One resident of a roster prosperity (`mode: roster`, a dwe addition): a species by id and the
-// points it adds once it joined the city.
+// A resident listed by species id (a dwe addition) and the points it adds once it joined the city.
 struct RosterResident {
   std::string species;
   std::int32_t points = 0;
@@ -31,6 +30,8 @@ struct CityRules {
   // With a roster the points are the recruited residents' (docs/modding/story.md#city-roster);
   // without one, the original's range of species numbers.
   std::optional<std::vector<RosterResident>> roster;
+  // Residents counted on top of the original's range.
+  std::vector<RosterResident> packResidents;
   // The File City screens a finished game continues on, first match wins.
   std::vector<game::story::CityMapChoice> clearedMap;
 };
@@ -79,8 +80,9 @@ private:
   std::unordered_map<std::int32_t, std::int32_t> levels_;
 
   [[nodiscard]] std::int32_t levelOf(std::int32_t species) const;
-  [[nodiscard]] std::vector<game::story::CityResident> rosterResidents() const;
-  void recalculateRoster();
+  [[nodiscard]] std::vector<game::story::CityResident>
+  listedResidents(const std::vector<RosterResident>& listed) const;
+  void writePoints(std::int64_t points);
 };
 
 } // namespace dwe::session
