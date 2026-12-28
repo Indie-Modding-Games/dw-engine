@@ -17,6 +17,10 @@ steps:
   # the 10 s a resize gets (the status portrait and the models upscale their textures as the game starts).
   - wait: {map: twna02, seconds: 2, timeout: 60}
   - resize: [1280, 720]
+  # The elder only calls a Champion's tamer: the old partner died on the way and the new one is a Rookie.
+  - script: evolve("tyra")
+  - wait: {partner_model: digimon/tyra/model, timeout: 90}
+  - wait: {seconds: 8}
   # Shortcut, first part: three recruits of the free route (Leomon 248, Elecmon 218, Shellmon 235) bring the city to
   # the 15 points the elder's Greymon scene asks for; a save counts them.
   - script: story_set("trigger 248 on")
@@ -32,6 +36,17 @@ steps:
   - wait: {seconds: 0.5}
   - tap: {key: return}
   - wait: {shown: story_textbox, seconds: 1, timeout: 30}
+  # The elder tells one piece of news per talk; his scene comes after the last one.
+  - wait: {confirm: true, hidden: story_textbox, seconds: 1, timeout: 120}
+  - repeat:
+      times: 20
+      steps:
+        - when:
+            setting: {story.trigger.87: "false"}
+            steps:
+              - tap: {key: return}
+              - wait: {seconds: 1.5}
+              - wait: {confirm: true, hidden: story_textbox, seconds: 1, timeout: 120}
   - wait: {confirm: true, setting: {story.trigger.87: "true"}, timeout: 200}
   - wait: {confirm: true, hidden: story_textbox, seconds: 3, timeout: 120}
   - walk_to: {trigger: 51, timeout: 90}

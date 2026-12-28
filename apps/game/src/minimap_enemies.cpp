@@ -2,6 +2,7 @@
 
 #include <AssetId.hpp>
 #include <CoreLog.hpp>
+#include <StoryAddedMaps.hpp>
 
 #include <algorithm>
 #include <array>
@@ -267,7 +268,8 @@ void MinimapEnemyFinder::read(std::optional<std::uint16_t> script) {
   }
   read_ = script;
   sections_ = {};
-  if (!script) {
+  // The story of a map a pack adds is Lua, with no listing to read.
+  if (!script || *script >= session::AddedMapScripts) {
     return;
   }
   if (const std::optional<core::YamlNode> listing = readListing(*files_, *script)) {

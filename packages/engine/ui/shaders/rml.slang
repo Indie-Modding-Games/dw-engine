@@ -53,5 +53,8 @@ float2 sharpUv(uint texture, float2 uv) {
 [shader("fragment")]
 float4 fragmentMain(VertexOut input) : SV_Target {
     const float2 uv = push.sharp != 0 ? sharpUv(push.texture, input.uv) : input.uv;
-    return sampleTexture(push.texture, SamplerLinearClamp, uv) * input.color;
+    // Only a tiled decorator (image(... repeat)) reads past the picture's edge.
+    const bool tiled = any(abs(input.uv - 0.5) > 0.51);
+    const uint filter = tiled ? SamplerLinearRepeat : SamplerLinearClamp;
+    return sampleTexture(push.texture, filter, uv) * input.color;
 }

@@ -12,7 +12,7 @@ steps:
   # The partner's name and age, the day and the money are still those of a new game (no debug command changes them):
   # they check that the load keeps them, not that it read them. The map, the place, the hour and the bag tell a loaded
   # game from a new one.
-  - expect_setting: {partner.name: main.digimon_names.0003}
+  - expect_setting: {partner.name: species.digimon_names.agum}
   - expect_setting: {partner.age: "0"}
   - expect_setting: {hud.clock.day: "1"}
   - expect_setting: {hud.clock.hour: "13"}
