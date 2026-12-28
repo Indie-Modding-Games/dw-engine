@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0x3D2A27B2;
+export type ContractHash = 0x0E61F636;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -4336,7 +4336,7 @@ export interface FieldMinimap {
   shown: boolean;
   covered: boolean;
   size: string;
-  exit: string;
+  exit?: string;
 }
 
 /** What field.player gives. */
