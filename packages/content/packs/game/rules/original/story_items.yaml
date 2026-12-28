@@ -1,0 +1,15 @@
+# The bags and key items the story gives (packages/session: StoryKeyItems.hpp). In co-op the story is shared but the bag
+# is each player's, and a script gives its item only to the player who runs it: this list gives it to the others too
+# (docs/architecture/multiplayer.md, «Shared world interactions»). It also mends a save that already missed one.
+# bags: the player has `slots` slots once `variable` reaches `from`; `trigger` shows the bag on the player page. The five
+# key chain chests (scripts 48, 82, 109, 145, 180) count in variable 21: the first and the fifth make the bag bigger.
+bags:
+  - {variable: 21, from: 1, slots: 20, trigger: 47}
+  - {variable: 21, from: 5, slots: 30, trigger: 48}
+# items: the player has the item once trigger `after` is set; one the story takes back leaves the bag at trigger `until`.
+items:
+  - {item: blue_flute, after: 210}
+  - {item: mansion_key, after: 110}
+  - {item: leomonstone, after: 135, until: 248}
+  - {item: gear, after: 270, until: 350}
+  - {item: frig_key, after: 104, until: 348}

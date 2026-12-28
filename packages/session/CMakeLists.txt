@@ -155,6 +155,7 @@ dwe_add_module(session
         src/StoryGameOrders.cpp
         src/StoryLock.cpp
         src/StoryItem.cpp
+        src/StoryKeyItems.cpp
         src/story_orders_bag.cpp
         src/story_orders_cards.cpp
         src/story_orders_date.cpp

@@ -143,6 +143,7 @@ played and saved.
 - `StoryFigures.hpp`: where the moved figures of every map stand, kept in the `figures` save section.
 - `StoryGameOrders.hpp`: the story orders that change the game besides the story's own state.
 - `StoryItem.hpp`: an item a story order names: the original's number or an item's id.
+- `StoryKeyItems.hpp`: gives every co-op player the bags and key items of the shared story (the `story_items` section).
 - `StoryLock.hpp`: the story lock: which part of the game is open, stage by stage.
 - `StoryLuaCalls.hpp`: the helpers of the story's Lua orders: integer operands and the answer to the script.
 - `StoryModules.hpp`: the story's Lua modules (story/NNN), their patches and a section a tool sent.

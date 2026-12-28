@@ -64,6 +64,7 @@ sections:
   - card_market
   - poop_care
   - player_tools
+  - story_items
   - difficulty
   - randomizer
   - weather_effects
