@@ -4,6 +4,7 @@
 
 #include <doctest/doctest.h>
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <set>
@@ -12,6 +13,7 @@
 #include <vector>
 
 #include "MinimapMarks.hpp"
+#include "MinimapPicture.hpp"
 #include "minimap_enemies.hpp"
 
 namespace dwe::app {
@@ -140,6 +142,18 @@ instructions:
   REQUIRE(listing.has_value());
   CHECK(talkingSections(*listing) == std::set<std::int32_t>{1, 2});
   CHECK(sellingSections(*listing) == std::set<std::int32_t>{3});
+}
+
+TEST_CASE("the ground keeps its own colour where the camera looks along it") {
+  const assets::Image picture{.width = 1, .height = 1, .pixels = std::vector<std::byte>(4)};
+  assets::MapDocument map;
+  map.tiles.width = 3;
+  map.tiles.height = 2;
+  map.camera = {.viewpoint = {0, -152, -3834}, .reference = {0, 0, 0}, .projection = 1545};
+  CHECK(minimapPictureOf(picture, map, {}).empty());
+
+  map.camera.viewpoint = {0, -1300, -3834};
+  CHECK_FALSE(minimapPictureOf(picture, map, {}).empty());
 }
 
 } // namespace dwe::app
