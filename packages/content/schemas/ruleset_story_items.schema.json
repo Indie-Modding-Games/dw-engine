@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ruleset: story_items",
+  "description": "rules/<id>/story_items.yaml: the bags and key items the story gives, so every co-op player gets them (packages/session: StoryKeyItems.hpp).",
+  "type": "object",
+  "required": ["bags", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "bags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["variable", "from", "slots", "trigger"],
+        "additionalProperties": false,
+        "properties": {
+          "variable": { "description": "The story variable that counts the bags found.", "type": "integer", "minimum": 0 },
+          "from": { "description": "The variable's lowest value with this bag.", "type": "integer", "minimum": 1 },
+          "slots": { "description": "The bag's slots, one of the inventory section's slot_counts.", "type": "integer", "minimum": 1 },
+          "trigger": { "description": "The trigger that shows the bag on the player page.", "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["item", "after"],
+        "additionalProperties": false,
+        "properties": {
+          "item": { "description": "The item's id (data/items).", "type": "string", "pattern": "^([a-z0-9_]{1,64}:)?[a-z0-9_]+$" },
+          "after": { "description": "The player has the item once this story trigger is set.", "type": "integer", "minimum": 0 },
+          "until": { "description": "The story took the item back once this trigger is set. Left out, the player keeps it for good.", "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

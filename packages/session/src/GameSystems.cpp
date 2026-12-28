@@ -42,6 +42,7 @@
 #include <StoryAdapter.hpp>
 #include <StoryFigures.hpp>
 #include <StoryGameOrders.hpp>
+#include <StoryKeyItems.hpp>
 #include <StoryPackState.hpp>
 #include <StoryReservations.hpp>
 #include <StoryScenes.hpp>
@@ -365,6 +366,10 @@ void listExtras(GameSystems& game, const assets::VirtualFileSystem& files) {
   raising.tools = add(game, std::make_unique<PlayerToolsAdapter>(PlayerToolsDesc{
                                 .inventory = raising.inventory, .story = game.world.story}));
   game.world.storyOrders->attachItemPlaces(game.services.itemKeeper, raising.tools);
+  add(game, std::make_unique<StoryKeyItems>(StoryKeyItemsDesc{.story = game.world.story,
+                                                              .inventory = raising.inventory,
+                                                              .tools = raising.tools,
+                                                              .keeper = game.services.itemKeeper}));
   auto poopCare = std::make_unique<PoopCareAdapter>(PoopCareDesc{.inventory = raising.inventory,
                                                                  .keeper = game.services.itemKeeper,
                                                                  .cards = raising.cards,
