@@ -2,8 +2,10 @@
 #include <CoreMath.hpp>
 
 #include <doctest/doctest.h>
+#include <map/MapHaze.hpp>
 #include <map/MapLayeredCover.hpp>
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 
@@ -51,4 +53,14 @@ TEST_CASE("a cover's soft edge is not cut at the side of a square") {
   // The filter reads that texel from the square on its left too.
   CHECK(rects[0].origin == glm::vec2{0.0F, 32.0F});
   CHECK(rects[0].size == glm::vec2{64.0F, 32.0F});
+}
+
+TEST_CASE("a mist that goes by in front is told from birds, gusts and what stays") {
+  using dwe::assets::MapPlane;
+  const MapPlane mist{.picture = {}, .drift = {10.0F, 0.0F}, .repeat = true};
+  const MapPlane birds{.picture = {}, .drift = {58.0F, 0.0F}, .repeat = true};
+  const MapPlane leaves{.picture = {}, .breathe = 0.12F};
+  CHECK_FALSE(dwe::render::bringsMist({}));
+  CHECK_FALSE(dwe::render::bringsMist(std::array{birds, leaves}));
+  CHECK(dwe::render::bringsMist(std::array{birds, mist}));
 }

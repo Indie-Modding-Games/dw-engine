@@ -83,6 +83,7 @@ TEST_CASE("the light never jumps, not at the hours the rules turn at nor at midn
     CHECK(std::abs(now.evening - next.evening) < 0.02F);
     CHECK(std::abs(now.moon - next.moon) < 0.02F);
     CHECK(std::abs(now.clouds - next.clouds) < 0.02F);
+    CHECK(std::abs(now.haze - next.haze) < 0.02F);
   }
 }
 
@@ -91,6 +92,13 @@ TEST_CASE("the dawn begins cool and ends golden") {
   const auto last = at(6.9).tint;
   CHECK(first.b > first.r);
   CHECK(last.r > last.b);
+}
+
+TEST_CASE("the haze is thickest at dawn and thinnest at noon") {
+  CHECK(at(6.0).haze > at(0.0).haze);
+  CHECK(at(0.0).haze > at(12.0).haze);
+  CHECK(at(18.0).haze > at(12.0).haze);
+  CHECK(at(12.0).haze > 0.0F);
 }
 
 TEST_CASE("the moon grows and wanes, and the darkest night can still be seen") {

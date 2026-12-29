@@ -9,6 +9,7 @@
 #include <Renderer.hpp>
 
 #include <map/CloudShadows.hpp>
+#include <map/MapHaze.hpp>
 #include <map/MapLayeredCover.hpp>
 #include <map/MapLayeredCurrent.hpp>
 #include <map/MapLayeredFalls.hpp>
@@ -43,6 +44,7 @@ struct MapLayeredScene {
   MapLayeredPoints points;
   MapLayeredGrit grit;
   CloudShadows clouds;
+  MapHaze haze;
   MapLayeredCurrent current;
   MapLayeredWater water;
   MapLayeredFlows flows;

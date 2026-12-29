@@ -24,6 +24,7 @@ core::Result<void> MapLayeredScene::load(const assets::MapLayerImages& images,
   points.load(layers.points);
   grit.load(images, camera);
   clouds.load(images, textures);
+  haze.load(images, textures);
   current.load(images, textures);
   water.load(images, shore, textures, camera);
   flows.load(images, textures);
