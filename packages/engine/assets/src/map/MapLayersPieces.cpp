@@ -9,6 +9,7 @@
 #include <utility>
 
 #include "MapJetsReader.hpp"
+#include "MapLayerImages.hpp"
 #include "MapLayersValues.hpp"
 
 namespace dwe::assets::layers {
@@ -112,7 +113,7 @@ std::optional<float> readScale(YamlReader& reader, const YamlNode& node) {
   if (optionalField(node, ScaleKey) == nullptr) {
     return std::nullopt;
   }
-  return numberIn(reader, node, ScaleKey, 1.0F, {0.25F, 4.0F});
+  return numberIn(reader, node, ScaleKey, 1.0F, {0.25F, static_cast<float>(MaxLayerScale)});
 }
 
 void readFrames(YamlReader& reader, const YamlNode& node, MapPiece& piece) {

@@ -161,8 +161,8 @@ TEST_CASE("a layers.yaml with a mistake says which one") {
   CHECK(says(failureOf(with("pieces: [{picture: a, box: [0, 0, 4, 4], depth: 9, move: turn, "
                             "frames: 4, columns: 5}]\n")),
              "columns is 5"));
-  CHECK(says(failureOf(with("pieces: [{picture: a, box: [0, 0, 4, 4], depth: 9, scale: 5}]\n")),
-             "scale is 5, not from 0.25 to 4"));
+  CHECK(says(failureOf(with("pieces: [{picture: a, box: [0, 0, 4, 4], depth: 9, scale: 7}]\n")),
+             "scale is 7, not from 0.25 to 6"));
   CHECK(says(failureOf(with(
                  "pieces: [{picture: a, box: [0, 0, 4, 4], depth: 9, move: bob, faces: vane}]\n")),
              "goes with move: turn"));
@@ -350,6 +350,14 @@ TEST_CASE("pictures that do not fit the map are told by name") {
                .with("sheet", 100, 100)
                .failure(),
            "sheet"));
+}
+
+TEST_CASE("the day picture has up to six pixels for each of the map") {
+  const auto times = [](std::uint32_t scale) {
+    return LayeredMap{OnlyDay}.with("day", 384 * scale, 256 * scale).failure();
+  };
+  CHECK(times(6) == "");
+  CHECK(says(times(7), "up to 6"));
 }
 
 TEST_CASE("the frames of a turn fit their sheet, in one row or in several") {

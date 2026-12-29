@@ -49,7 +49,7 @@ struct MapLayerImages {
 };
 
 // The largest day picture, in pixels per background pixel.
-inline constexpr std::uint32_t MaxLayerScale = 4;
+inline constexpr std::uint32_t MaxLayerScale = 6;
 
 // The layers.yaml of a map, and the picture `name` of its layers folder. `mapId` is the map whose
 // folder has its images (mapAssetsOf).

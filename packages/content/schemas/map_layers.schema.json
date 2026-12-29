@@ -738,7 +738,7 @@
         "scale": {
           "type": "number",
           "minimum": 0.25,
-          "maximum": 4,
+          "maximum": 6,
           "description": "Sheet pixels per background pixel. The day picture's when left out."
         },
         "frames": {
@@ -899,7 +899,7 @@
         "scale": {
           "type": "number",
           "minimum": 0.25,
-          "maximum": 4,
+          "maximum": 6,
           "description": "Picture pixels per background pixel. The day picture's when left out."
         },
         "offset": {
