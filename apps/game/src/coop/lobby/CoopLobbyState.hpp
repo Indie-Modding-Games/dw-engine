@@ -90,8 +90,7 @@ struct CoopRoomChoices {
 struct CoopLobbyState {
   CoopLobbyState(ui::Ui& ui, modules::EventBus& events, std::shared_ptr<net::RtcSettings> settings,
                  CoopConnectionDesc desc)
-      : ui{&ui}, events{&events}, rtc{std::move(settings)}, species{std::move(desc.species)},
-        connection{std::move(desc)} {}
+      : ui{&ui}, events{&events}, rtc{std::move(settings)}, connection{std::move(desc)} {}
 
   ui::Ui* ui;
   // Where it tells the co-op glue what happened (CoopLobbyEvents.hpp).
@@ -119,6 +118,8 @@ struct CoopLobbyState {
 
 // The steps the lobby's commands, its tick and its views share.
 void publishLobby(CoopLobbyState& s);
+// Opens the connection and takes the installed species it read.
+void openConnection(CoopLobbyState& s);
 // The lobby opens (if it was not) for a host or a join intent.
 void openLobby(CoopLobbyState& s);
 // Opens the lobby as a guest about to enter a room code.

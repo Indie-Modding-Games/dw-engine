@@ -24,7 +24,7 @@ void unready(CoopLobbyState& s) {
 
 void CoopLobbyCommands::open() {
   CoopLobbyState& s = *s_;
-  s.connection.open();
+  openConnection(s);
   s.active = true;
   s.isHost = false;
   s.localReady = false;

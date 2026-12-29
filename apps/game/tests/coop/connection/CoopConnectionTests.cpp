@@ -32,6 +32,25 @@ TEST_CASE("cooperative connection host and guest complete the room handshake") {
   guest.close();
 }
 
+TEST_CASE("the game's identity is read once, when a room or the list of rooms needs it") {
+  int reads = 0;
+  CoopConnectionDesc desc = roomDesc({}, {});
+  desc.compat.clear();
+  desc.identify = [&reads](CoopConnectionDesc& asked) {
+    ++reads;
+    asked.identity.contentHash = "installed";
+    asked.compat = "coop-installed";
+    asked.configurationError = "content_identity_unavailable";
+  };
+  CoopConnection connection{std::move(desc)};
+  CHECK(reads == 0);
+  CHECK(connection.player().compat() == "coop-installed");
+  connection.open();
+  connection.open();
+  CHECK(reads == 1);
+  CHECK_FALSE(connection.host());
+}
+
 TEST_CASE("cooperative connection validates the entered room code") {
   CoopConnection connection{
       roomDesc({}, [](std::string_view) { return std::unique_ptr<dwe::net::PeerLink>{}; })};

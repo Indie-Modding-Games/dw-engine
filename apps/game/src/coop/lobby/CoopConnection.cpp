@@ -141,6 +141,7 @@ CoopConnectionState::~CoopConnectionState() {
 
 void CoopConnection::open() {
   close();
+  identified(state_.desc);
   state_.view = View::Menu;
 }
 

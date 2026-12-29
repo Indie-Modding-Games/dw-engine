@@ -21,8 +21,10 @@ namespace dwe::app {
 class SignalRoomDirectory final : public RoomDirectory {
 public:
   // `server`: the signaling server (wss://...); empty when none is configured. `compat`: the
-  // compatibility key of the rooms this game lists (net::compatKey; all rooms when empty).
-  SignalRoomDirectory(std::string server, net::SocketOpener open, std::string compat = {});
+  // compatibility key of the rooms this game lists (net::compatKey; all rooms when empty), asked
+  // for with the first list.
+  SignalRoomDirectory(std::string server, net::SocketOpener open,
+                      std::function<std::string()> compat = {});
 
   void refresh(double nowSeconds) override;
   void tick(double nowSeconds) override;
@@ -38,7 +40,7 @@ private:
 
   std::string server_;
   net::SocketOpener open_;
-  std::string compat_;
+  std::function<std::string()> compat_;
   // What the server said it can do: asked before a list until it answers.
   std::optional<net::ServerInfo> info_;
   std::unique_ptr<net::ServerInfoRequest> infoRequest_;

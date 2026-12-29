@@ -57,6 +57,7 @@ roomDesc(std::function<std::unique_ptr<net::PeerLink>(const std::optional<net::P
   return {.identity = coopTestIdentity(),
           .species = {},
           .configurationError = {},
+          .identify = {},
           .host = std::move(host),
           .join = std::move(join),
           .seat = {},

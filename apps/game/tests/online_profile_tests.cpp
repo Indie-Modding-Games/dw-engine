@@ -143,7 +143,8 @@ TEST_CASE("the public list asks what the server can do first, then its own game'
   server.answers["wss://s/v1/rooms?compat=coop-1-ab"] =
       R"({"rooms":[{"roomId":"r","joinCode":"AB23","players":1,"capacity":2,"phase":"open",)"
       R"("hostName":"Ana","state":"waiting"}]})";
-  SignalRoomDirectory directory{"wss://s", server.opener(), "coop-1-ab"};
+  SignalRoomDirectory directory{"wss://s", server.opener(),
+                                [] { return std::string{"coop-1-ab"}; }};
   directory.refresh(0.0);
   CHECK(directory.state() == DirectoryState::Loading);
   settle(directory);

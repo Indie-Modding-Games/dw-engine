@@ -125,7 +125,9 @@ public:
   // The profile icon a public room is listed with.
   void setPlayerIcon(std::string icon) { s_->player.icon = std::move(icon); }
   // The directory's compatibility key of these rooms.
-  [[nodiscard]] const std::string& compat() const { return s_->desc.compat; }
+  [[nodiscard]] const std::string& compat() const { return identified(s_->desc).compat; }
+  // The installed species, for the one who keeps them (CoopLobbyState::species).
+  [[nodiscard]] net::ContentPrints takeSpecies() { return std::exchange(s_->desc.species, {}); }
   [[nodiscard]] const std::optional<CoopSeatTicket>& seatTicket() const {
     return s_->player.ticket;
   }

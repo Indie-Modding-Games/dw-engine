@@ -14,32 +14,35 @@
 
 namespace dwe::app {
 namespace {
-CoopConnectionDesc connectionDesc(const assets::VirtualFileSystem& files, const Options& options,
-                                  const std::shared_ptr<net::RtcSettings>& settings) {
-  game::coop::Identity identity{.gameVersion = DWE_GAME_VERSION, .contentHash = {}};
-  net::ContentPrints species;
-  std::string configurationError;
-  if (auto rules = ruleset::loadRuleset(files, options.ruleset); rules) {
+void identify(CoopConnectionDesc& desc, const assets::VirtualFileSystem& files,
+              const std::string& ruleset) {
+  if (auto rules = ruleset::loadRuleset(files, ruleset); rules) {
     if (auto content = session::onlineContentOf(*rules, files); content) {
-      identity.contentHash = std::move(content->hash);
-      species = std::move(content->species);
+      desc.identity.contentHash = std::move(content->hash);
+      desc.species = std::move(content->species);
     } else {
-      configurationError = "content_identity_unavailable";
+      desc.configurationError = "content_identity_unavailable";
     }
   } else {
-    configurationError = "ruleset_unavailable";
+    desc.configurationError = "ruleset_unavailable";
   }
+  desc.compat = net::compatKey("coop", desc.identity.gameVersion, desc.identity.contentHash);
+}
+
+CoopConnectionDesc connectionDesc(const assets::VirtualFileSystem& files, const Options& options,
+                                  const std::shared_ptr<net::RtcSettings>& settings) {
   if (auto config = game::versus::loadNetworkConfig(files); config) {
     settings->iceServers = std::move(config->iceServers);
   }
   settings->signalServer = coopSignalServer(files, options);
   // A co-op room seats its host and up to three guests (#352).
   settings->seats = static_cast<int>(game::coop::MaxPlayers);
-  std::string compat = net::compatKey("coop", identity.gameVersion, identity.contentHash);
   // The settings are shared: the online profile's «relay only» changes them for the next room.
-  return {.identity = std::move(identity),
-          .species = std::move(species),
-          .configurationError = std::move(configurationError),
+  return {.identity = {.gameVersion = DWE_GAME_VERSION, .contentHash = {}},
+          .species = {},
+          .configurationError = {},
+          .identify = [&files, ruleset = options.ruleset](
+                          CoopConnectionDesc& desc) { identify(desc, files, ruleset); },
           .host =
               [settings](const std::optional<net::PublicHost>& listing) {
                 return net::RtcPeerLink::host(*settings, net::openWebSocket, listing);
@@ -54,7 +57,7 @@ CoopConnectionDesc connectionDesc(const assets::VirtualFileSystem& files, const 
                                                   net::openWebSocket);
               },
           .seats = settings->seats,
-          .compat = std::move(compat),
+          .compat = {},
           .signalServer = settings->signalServer,
           .open = net::openWebSocket};
 }
@@ -132,9 +135,16 @@ void CoopScreen::tick(double nowSeconds) {
   }
 }
 
+void openConnection(CoopLobbyState& s) {
+  s.connection.open();
+  if (auto installed = s.connection.player().takeSpecies(); !installed.empty()) {
+    s.species = game::coop::SpeciesDesk{std::move(installed)};
+  }
+}
+
 void openLobby(CoopLobbyState& s) {
   if (!s.active) {
-    s.connection.open();
+    openConnection(s);
     s.active = true;
   }
 }

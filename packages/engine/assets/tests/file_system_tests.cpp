@@ -134,3 +134,18 @@ TEST_CASE("a folder inside a listed one is not walked again") {
   CHECK(sorted(*one) == std::vector<std::string>{"map/a.png", "pack.yaml"});
   CHECK_FALSE(listed.listFiles("packs/missing").has_value());
 }
+
+TEST_CASE("a linked file of the memory file system is read from the disk when asked for") {
+  const TempFolder folder;
+  folder.write("model.glb", "first");
+  MemoryFileSystem files;
+  files.linkFile("/pack/model.glb", folder.path() / "model.glb");
+  CHECK(files.listFiles("/pack").value() == std::vector<std::string>{"model.glb"});
+
+  folder.write("model.glb", "changed");
+  CHECK(textOf(files.readFile("/pack/model.glb").value()) == "changed");
+  CHECK(files.fileSize("/pack/model.glb").value() == 7);
+
+  std::filesystem::remove(folder.path() / "model.glb");
+  CHECK_FALSE(files.readFile("/pack/model.glb").has_value());
+}

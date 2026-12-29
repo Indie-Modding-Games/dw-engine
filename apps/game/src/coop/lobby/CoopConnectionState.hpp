@@ -23,6 +23,9 @@ struct CoopConnectionDesc {
   // This machine's installed species (session::OnlineContent::species).
   net::ContentPrints species;
   std::string configurationError;
+  // Fills in the fields above and `compat`, the first time a room or a list needs them: it reads
+  // every installed species' files.
+  std::function<void(CoopConnectionDesc&)> identify;
   // Makes a room; a listed one goes in the signaling server's public list, with what its host
   // tells about it (none for a private room).
   std::function<std::unique_ptr<net::PeerLink>(const std::optional<net::PublicHost>& listing)> host;
@@ -43,6 +46,14 @@ struct CoopConnectionDesc {
   std::string signalServer;
   net::SocketOpener open;
 };
+
+// The description with its identity filled in.
+inline CoopConnectionDesc& identified(CoopConnectionDesc& desc) {
+  if (auto identify = std::exchange(desc.identify, {})) {
+    identify(desc);
+  }
+  return desc;
+}
 
 // How long a guest that dropped out of a game under way keeps its seat: coming back within it, it
 // gets the same player id (its seat key says it is the same player, #356).

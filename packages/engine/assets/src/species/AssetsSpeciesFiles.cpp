@@ -98,8 +98,7 @@ core::Result<std::string> hashSpeciesFiles(const VirtualFileSystem& files,
         if (!bytes) {
           return std::unexpected{bytes.error()};
         }
-        hashed += std::format("{}\n{}\n", asset.str(), bytes->size());
-        hashed += filesTextOf(*bytes);
+        hashed += std::format("{}\n{}\n", asset.str(), core::toHex(core::sha1(*bytes)));
       }
     }
   }
