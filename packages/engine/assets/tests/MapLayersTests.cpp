@@ -352,6 +352,14 @@ TEST_CASE("pictures that do not fit the map are told by name") {
            "sheet"));
 }
 
+TEST_CASE("the day picture has up to six pixels for each of the map") {
+  const auto times = [](std::uint32_t scale) {
+    return LayeredMap{OnlyDay}.with("day", 384 * scale, 256 * scale).failure();
+  };
+  CHECK(times(6) == "");
+  CHECK(says(times(7), "up to 6"));
+}
+
 TEST_CASE("the frames of a turn fit their sheet, in one row or in several") {
   const auto with = [](std::string_view frames, std::uint32_t width, std::uint32_t height) {
     return LayeredMap{
