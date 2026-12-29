@@ -15,6 +15,8 @@ constexpr double Change = 2.0;
 constexpr double Dawn = 3.0;
 constexpr std::int64_t MoonDays = 16;
 constexpr double DuskClouds = 0.5;
+constexpr assets::PerHour<double> Haze{0.4, 0.55, 0.45};
+constexpr double DawnHaze = 0.9;
 
 constexpr glm::vec3 FirstLight{0.9F, 0.98F, 1.12F};
 constexpr glm::vec3 Sunrise{1.06F, 1.0F, 0.9F};
@@ -62,6 +64,8 @@ MapDayLight mapDayLight(double hour, std::int64_t day, const TimeOfDaySchedule& 
       glm::mix(glm::vec3{1.0F}, glm::mix(NoMoon, FullMoon, moon), static_cast<float>(byNight));
   light.moon = moon * static_cast<float>(byNight);
   light.clouds = static_cast<float>(byDay + (DuskClouds * byDusk));
+  const double duskHaze = hour < (dawn + dusk) * 0.5 ? DawnHaze : Haze[1];
+  light.haze = static_cast<float>((Haze[0] * byDay) + (duskHaze * byDusk) + (Haze[2] * byNight));
   return light;
 }
 

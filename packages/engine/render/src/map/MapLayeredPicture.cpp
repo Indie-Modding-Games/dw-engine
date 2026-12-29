@@ -124,6 +124,11 @@ void MapLayeredPicture::drawOver(DrawContext& context, const MapCamera& camera,
   if (!ground.screen) {
     return;
   }
+  if (const MapDayLight* moment = living_->shownLight()) {
+    quads_.clear();
+    scene_.haze.add(quads_, camera, moved_.seconds, moment->haze * shade);
+    quads_.draw(context, pipelines_.pieces, shown_);
+  }
   scene_.cover.draw(context, camera, ground, pipelines_, shade);
   if (living_->look.living && living_->look.flow) {
     scene_.grit.draw(context, camera, pipelines_.pieces, shown_, moved_.seconds, shade);
