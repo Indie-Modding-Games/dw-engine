@@ -20,7 +20,8 @@ bool directorySocket(std::string_view socket) {
 
 // The rooms the list showed after each snapshot of the transcript, by its socket.
 std::map<std::string, std::vector<RoomListing>> playDirectory(const SignalReplay& replay) {
-  SignalRoomDirectory directory{replay.server(), replay.opener(), replay.compat()};
+  SignalRoomDirectory directory{replay.server(), replay.opener(),
+                                [&replay] { return replay.compat(); }};
   std::map<std::string, std::vector<RoomListing>> shown;
   for (const SignalStep& step : replay.steps()) {
     CAPTURE(step.socket);

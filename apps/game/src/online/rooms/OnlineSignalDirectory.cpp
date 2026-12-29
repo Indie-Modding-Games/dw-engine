@@ -34,7 +34,7 @@ std::optional<ListingState> listingState(const net::RoomListing& room, int playe
 } // namespace
 
 SignalRoomDirectory::SignalRoomDirectory(std::string server, net::SocketOpener open,
-                                         std::string compat)
+                                         std::function<std::string()> compat)
     : server_{std::move(server)}, open_{std::move(open)}, compat_{std::move(compat)} {}
 
 std::vector<RoomListing> SignalRoomDirectory::listings(std::span<const net::RoomListing> rooms) {
@@ -90,7 +90,8 @@ void SignalRoomDirectory::askList() {
     error_ = "directory_unavailable";
     return;
   }
-  request_ = std::make_unique<net::RoomListRequest>(open_(net::roomsUrl(server_, compat_)));
+  request_ = std::make_unique<net::RoomListRequest>(
+      open_(net::roomsUrl(server_, compat_ ? compat_() : std::string{})));
 }
 
 void SignalRoomDirectory::tick(double nowSeconds) {

@@ -4,9 +4,15 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
+#include <cstddef>
+#include <cstdint>
 #include <format>
+#include <optional>
 #include <set>
 #include <span>
+#include <thread>
+#include <utility>
 
 #include "packs/LoadOrder.hpp"
 #include "packs/PackTables.hpp"
@@ -30,6 +36,53 @@ const SpeciesId* missingDependency(const SpeciesFolder& folder,
   return missing != needs.end() ? &*missing : nullptr;
 }
 
+struct ReadSpecies {
+  SpeciesFolder folder;
+  std::int32_t bones = 0;
+};
+
+core::Result<ReadSpecies> readSpecies(const assets::FileSystem& files,
+                                      const std::filesystem::path& root,
+                                      const SpeciesFolderLimits& limits) {
+  auto folder = SpeciesFolder::read(files, root, limits);
+  if (!folder) {
+    return std::unexpected{folder.error()};
+  }
+  if (folder->definition().egg()) {
+    return ReadSpecies{.folder = std::move(*folder)};
+  }
+  const auto bones = files.readFile(root / "contract.yaml").and_then([](const auto& bytes) {
+    return contractBoneCount(packTextOf(bytes));
+  });
+  if (!bones) {
+    return std::unexpected{bones.error()};
+  }
+  return ReadSpecies{.folder = std::move(*folder), .bones = *bones};
+}
+
+// The folders of `ids` read on a few threads: hundreds of models take the start a second in one.
+std::vector<std::optional<core::Result<ReadSpecies>>> readAll(const assets::FileSystem& files,
+                                                              const std::filesystem::path& folder,
+                                                              std::span<const std::string> ids,
+                                                              const SpeciesFolderLimits& limits) {
+  std::vector<std::optional<core::Result<ReadSpecies>>> read(ids.size());
+  std::atomic<std::size_t> next{0};
+  const auto work = [&] {
+    for (std::size_t at = next++; at < ids.size(); at = next++) {
+      read[at] = readSpecies(files, folder / ids[at], limits);
+    }
+  };
+  const std::size_t threads =
+      std::min<std::size_t>({ids.size(), std::max(1U, std::thread::hardware_concurrency()), 8});
+  std::vector<std::jthread> helpers;
+  for (std::size_t helper = 1; helper < threads; ++helper) {
+    helpers.emplace_back(work);
+  }
+  work();
+  helpers.clear();
+  return read;
+}
+
 } // namespace
 
 SpeciesPacks::SpeciesPacks(std::filesystem::path folder, const SpeciesFolderLimits& limits)
@@ -51,6 +104,7 @@ void SpeciesPacks::readSource(const SpeciesSource& source, const SpeciesFolderLi
     return;
   }
   std::set<std::string, std::less<>> seen;
+  std::vector<std::string> admitted;
   for (const std::string& id : *ids) {
     auto parsed = SpeciesId::parse(id);
     const auto earlier = std::ranges::find(
@@ -65,21 +119,17 @@ void SpeciesPacks::readSource(const SpeciesSource& source, const SpeciesFolderLi
                          : std::format("already loaded from {}", earlier->root().string())});
       continue;
     }
-    auto read = SpeciesFolder::read(disk_, source.folder / id, limits);
-    auto bones = read.and_then([&](const SpeciesFolder& folder) -> core::Result<std::int32_t> {
-      if (folder.definition().egg()) {
-        return 0;
-      }
-      return disk_.readFile(source.folder / id / "contract.yaml").and_then([](const auto& bytes) {
-        return contractBoneCount(packTextOf(bytes));
-      });
-    });
-    if (!bones) {
-      leftOut_.push_back({.folder = id, .reason = bones.error().message});
+    admitted.push_back(id);
+  }
+  auto read = readAll(disk_, source.folder, admitted, limits);
+  for (std::size_t at = 0; at < admitted.size(); ++at) {
+    auto& species = *read[at];
+    if (!species) {
+      leftOut_.push_back({.folder = admitted[at], .reason = species.error().message});
       continue;
     }
-    species_.push_back(std::move(*read));
-    boneCounts_.push_back(*bones);
+    species_.push_back(std::move(species->folder));
+    boneCounts_.push_back(species->bones);
     carriers_.push_back(source.pack);
   }
 }
@@ -140,12 +190,7 @@ void SpeciesPacks::addPack(std::string_view author, std::span<const SpeciesFolde
   }
   for (const SpeciesFolder* folder : species) {
     for (const std::string& file : folder->files()) {
-      auto bytes = disk_.readFile(folder->root() / file);
-      if (!bytes) {
-        leftOut_.push_back({.folder = folder->id().str(), .reason = bytes.error().message});
-        continue;
-      }
-      files_.addFile(root / folder->id().assetFolder() / file, std::move(*bytes));
+      files_.linkFile(root / folder->id().assetFolder() / file, folder->root() / file);
     }
     if (const SpeciesSounds& sounds = folder->definition().sounds;
         sounds.like || !sounds.files.empty()) {

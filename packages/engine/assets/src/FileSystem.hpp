@@ -94,6 +94,8 @@ public:
   void addFile(const std::filesystem::path& file, std::span<const std::byte> bytes);
   void addFile(const std::filesystem::path& file, std::vector<std::byte> bytes);
   void addFile(const std::filesystem::path& file, std::string_view text);
+  // Adds a file whose bytes stay on disk, at `source`, and are read each time they are asked for.
+  void linkFile(const std::filesystem::path& file, std::filesystem::path source);
   // Removes a file, if it exists.
   void removeFile(const std::filesystem::path& file);
 
@@ -105,8 +107,14 @@ public:
   fileSize(const std::filesystem::path& file) const override;
 
 private:
+  struct Entry {
+    std::shared_ptr<const std::vector<std::byte>> bytes;
+    // Where the file is when it has no bytes here.
+    std::filesystem::path source;
+  };
+
   // Keyed by the normalized path with '/' separators.
-  std::map<std::string, std::shared_ptr<const std::vector<std::byte>>, std::less<>> files_;
+  std::map<std::string, Entry, std::less<>> files_;
 };
 
 // Returns a path as UTF-8 with '/' separators, for messages and asset ids.

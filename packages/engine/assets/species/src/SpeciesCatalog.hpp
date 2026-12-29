@@ -57,9 +57,6 @@ public:
   // Every declared edge, in load order.
   [[nodiscard]] std::span<const SpeciesEdge> edges() const { return edges_; }
   [[nodiscard]] std::span<const CatalogNote> notes() const { return notes_; }
-  // A hash of every species' files, to compare two catalogs (a network greeting, a cache).
-  // Computed from the files' bytes before they are parsed (hashSpeciesFiles).
-  [[nodiscard]] const std::string& hash() const { return hash_; }
   // The edges whose ends `installed` knows, by content id.
   [[nodiscard]] EdgeSelection
   activeEdges(const std::function<bool(std::string_view)>& installed) const;
@@ -75,7 +72,6 @@ private:
   std::map<std::string, SpeciesHandle, std::less<>> handles_;
   std::vector<SpeciesEdge> edges_;
   std::vector<CatalogNote> notes_;
-  std::string hash_;
 };
 
 // The installed species' definitions (not the disc's), by the folder of their model in the packs

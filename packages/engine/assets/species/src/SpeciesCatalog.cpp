@@ -85,8 +85,7 @@ core::Result<CatalogSpecies> readSpecies(const assets::VirtualFileSystem& files,
 
 core::Result<SpeciesCatalog> SpeciesCatalog::read(const assets::VirtualFileSystem& files) {
   SpeciesCatalog catalog;
-  const std::vector<assets::SpeciesFileSet> found = assets::findSpeciesFiles(files);
-  for (const assets::SpeciesFileSet& set : found) {
+  for (const assets::SpeciesFileSet& set : assets::findSpeciesFiles(files)) {
     std::vector<SpeciesEdge> edges;
     auto species = readSpecies(files, set, edges);
     if (!species) {
@@ -97,11 +96,6 @@ core::Result<SpeciesCatalog> SpeciesCatalog::read(const assets::VirtualFileSyste
     catalog.addEdges(edges);
     catalog.add(std::move(*species));
   }
-  auto hash = assets::hashSpeciesFiles(files, found);
-  if (!hash) {
-    return std::unexpected{hash.error()};
-  }
-  catalog.hash_ = std::move(*hash);
   return catalog;
 }
 

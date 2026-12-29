@@ -46,7 +46,6 @@ TEST_CASE(
   REQUIRE(catalog->species().size() == 1);
   CHECK(catalog->find("sample:pebble") == SpeciesHandle{0});
   CHECK(catalog->at(SpeciesHandle{0}).pack == "sample");
-  CHECK(catalog->hash().size() == 40);
 
   const auto digimon =
       assets::loadDigimonTable(*mount.files, *assets::AssetId::parse("data/digimon"));

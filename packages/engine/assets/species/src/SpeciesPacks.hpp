@@ -45,7 +45,7 @@ public:
   [[nodiscard]] std::span<const SpeciesFolder> species() const { return species_; }
   [[nodiscard]] std::span<const SpeciesLeftOut> leftOut() const { return leftOut_; }
 
-  // The packs' files, for the virtual file system: the folders' files are read once, here.
+  // The packs' files, for the virtual file system: the folders' own stay on disk.
   [[nodiscard]] const assets::FileSystem& files() const { return files_; }
 
 private:
