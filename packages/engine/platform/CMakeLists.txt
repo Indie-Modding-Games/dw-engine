@@ -21,6 +21,10 @@ dwe_add_module(platform
     DEPS core
     PUBLIC_LIBS SDL3::SDL3)
 
+if(WIN32)
+    dwe_unity_exclude("windows.h macros must not reach the sources after it" src/PlatformMemory.cpp)
+endif()
+
 # SDL has no process support on Android, so programs are started there with posix_spawn.
 if(ANDROID)
     target_sources(dwe_platform PRIVATE
