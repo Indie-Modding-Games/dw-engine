@@ -69,7 +69,10 @@ stage="$stage_root/$name"
 host_preset="linux-clang-package"
 host_dwx="$root/build/$host_preset/apps/dwx/dwx"
 if ((build)); then
-  PRESET="$preset" "$root/packages/tooling/dev.sh" configure -DDWE_BUILD_COMMIT="$commit"
+  # The second interface, which a player can pick; the classic one stays the default.
+  ui_modern="$("$root/packages/tooling/package/ui_modern.sh" x86_64-pc-windows-msvc)"
+  PRESET="$preset" "$root/packages/tooling/dev.sh" configure -DDWE_BUILD_COMMIT="$commit" \
+    -DDWE_UI_BACKEND_DIRS="orion=$ui_modern"
   PRESET="$preset" "$root/packages/tooling/dev.sh" build --target game dwx_cli
   PRESET="$host_preset" "$root/packages/tooling/dev.sh" configure -DDWE_BUILD_COMMIT="$commit"
   PRESET="$host_preset" "$root/packages/tooling/dev.sh" build --target dwx_cli

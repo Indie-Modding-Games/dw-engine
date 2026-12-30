@@ -437,3 +437,12 @@ TEST_CASE("without a UI addons folder no pack of the player's mounts") {
   CHECK_FALSE(packOf(**content, "settings").has_value());
   CHECK(packOf(**content, "ui/menu") == std::optional<std::string>{"game"});
 }
+
+TEST_CASE("a damaged pack of the second interface is left out, and the game still mounts") {
+  TempFolder folder;
+  writeGameContent(folder);
+  folder.write("content/packs/ui_modern.pak", "cut short");
+  auto content = GameContent::mount(folder.path() / "content", {});
+  REQUIRE_MESSAGE(content.has_value(), content.error().message);
+  CHECK(packIds(**content) == std::vector<std::string>{"base", "game"});
+}
