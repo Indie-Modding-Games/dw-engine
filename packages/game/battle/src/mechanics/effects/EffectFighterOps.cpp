@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "mechanics/effects/EffectOps.hpp"
+#include "mechanics/effects/EffectOrigins.hpp"
 #include "mechanics/effects/effect_math.hpp"
 
 // The sub-ops that read the fighters; the arguments come in push order.
@@ -31,8 +32,8 @@ void boneTransform(const EffectOp& op, const EffectArgs& args, std::optional<Fig
   op.slot.setVector(args[2], fx::toShort(fx::eulerYXZ(m)));
 }
 
-// BTL_checkTechCompatibility: the entry of the source's original type; without one the effect ends
-// (EFE_ACTIVE_SECTION -1). Without a body the first entry stands in.
+// BTL_checkTechCompatibility: where the effect starts on the source (effectOriginOf); without a
+// point the effect ends (EFE_ACTIVE_SECTION -1). Without a body the first entry stands in.
 void checkTechCompatibility(const EffectOp& op, const EffectArgs& args) {
   const auto found = op.slot.script.boneOffsets.find(static_cast<std::uint32_t>(args[0]));
   if (found == op.slot.script.boneOffsets.end() || found->second.empty()) {
@@ -45,15 +46,13 @@ void checkTechCompatibility(const EffectOp& op, const EffectArgs& args) {
     self.boneOffset = entries.front();
     return;
   }
-  const auto entry = std::ranges::find(entries, body->species, &assets::EffectBoneOffset::species);
-  if (entry == entries.end()) {
+  self.boneOffset = effectOriginOf(entries, *body, op.engine.fighters);
+  if (!self.boneOffset) {
     // The port also frees the instance the start spawned, which nothing would run or free.
     op.registers().activeSection.reset();
     op.slot.setFrame(op.registers().current, FreeFrame);
     op.abort();
-    return;
   }
-  self.boneOffset = *entry;
 }
 
 // A fighter the target picks may take: standing, and not the source unless allowed.

@@ -2,6 +2,7 @@
 
 #include <AssetsLuaApi.hpp>
 #include <CoreYaml.hpp>
+#include <SpeciesEffects.hpp>
 
 #include <format>
 #include <set>
@@ -98,6 +99,9 @@ YamlNode digimonRow(const SpeciesDefinition& species, std::int32_t bones,
     moves.append(slot < known.size() ? text(known[slot]) : none());
   }
   row.set("moves", std::move(moves));
+  if (species.effects != assets::SpeciesEffects{}) {
+    row.set("effects", assets::speciesEffectsNode(species.effects));
+  }
   return row;
 }
 

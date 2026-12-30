@@ -54,6 +54,9 @@ public:
     }
     return poses_->node(fighter, *clip_, frame_, *place, index);
   }
+  [[nodiscard]] std::optional<std::int32_t> radiusOf(std::string_view species) const override {
+    return bodies_->radiusOf(species);
+  }
   [[nodiscard]] std::vector<FighterId> fighters() const override { return fighters_; }
   [[nodiscard]] Point ground(const EffectVector& at) const override { return bodies_->ground(at); }
 

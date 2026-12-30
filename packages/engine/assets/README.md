@@ -75,6 +75,7 @@ layers, plus the readers of the game tables, maps, models, images and sounds.
 - `RaiseTable.hpp`: the care parameters of each partner, `data/raise`
 - `ShopTable.hpp`: the shops, `data/shops`
 - `SoundBank.hpp`: a bank of sound effects as dwx describes it
+- `SpeciesEffects.hpp`: where the technique effects start on a species a pack adds
 - `TableComposition.hpp`: how the packs' files of a content table combine
 - `TableHandle.hpp`: the handle of an entry of a composed table
 - `TableReference.hpp`: a reference from one game table to an entry of another

@@ -13,6 +13,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace dwe::app {
@@ -45,6 +46,24 @@ std::int32_t facingRotationOf(const game::battle::Facing& facing) {
 
 } // namespace
 
+void setEffectSpecies(game::battle::EffectBody& body, const assets::DigimonTable* table,
+                      std::string_view species) {
+  const assets::DigimonRow* row = table != nullptr ? table->find(species) : nullptr;
+  if (row == nullptr) {
+    return;
+  }
+  body.radius = row->radius;
+  body.height = row->height;
+  body.joints = row->boneCount;
+  body.effects = assets::addedSpecies(*row) ? &row->effects : nullptr;
+}
+
+std::optional<std::int32_t> speciesRadius(const assets::DigimonTable* table,
+                                          std::string_view species) {
+  const assets::DigimonRow* row = table != nullptr ? table->find(species) : nullptr;
+  return row != nullptr ? std::optional{row->radius} : std::nullopt;
+}
+
 std::optional<std::optional<std::int32_t>>
 BattleEffectBodies::npcOf(game::battle::FighterId fighter) const {
   if (fighter == 0) {
@@ -68,11 +87,7 @@ BattleEffectBodies::body(game::battle::FighterId fighter) const {
   out.location = originalOf(
       {static_cast<float>(shown.position.x), 0.0F, static_cast<float>(shown.position.z)});
   out.rotationY = facingRotationOf(shown.facing);
-  if (const assets::DigimonRow* row =
-          species_ != nullptr ? species_->find(shown.combatant.species) : nullptr) {
-    out.radius = row->radius;
-    out.height = row->height;
-  }
+  setEffectSpecies(out, species_, shown.combatant.species);
   out.standing = !shown.fainted;
   return out;
 }

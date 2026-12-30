@@ -8,11 +8,19 @@
 
 #include <cstdint>
 #include <optional>
+#include <string_view>
 #include <vector>
 
 namespace dwe::app {
 
 class FieldFeature;
+
+// What the effects read of a species' row: its size, its joints and where they start on it; nothing
+// for one the table lacks.
+void setEffectSpecies(game::battle::EffectBody& body, const assets::DigimonTable* table,
+                      std::string_view species);
+[[nodiscard]] std::optional<std::int32_t> speciesRadius(const assets::DigimonTable* table,
+                                                        std::string_view species);
 
 // The battle's fighters as the techniques' effects read them (game::battle::EffectBodies): the
 // battle's places and facings, the species table's sizes, and the nodes of the models the field
@@ -32,6 +40,9 @@ public:
   body(game::battle::FighterId fighter) const override;
   [[nodiscard]] std::optional<game::battle::EffectMatrix> node(game::battle::FighterId fighter,
                                                                std::int32_t index) const override;
+  [[nodiscard]] std::optional<std::int32_t> radiusOf(std::string_view species) const override {
+    return speciesRadius(species_, species);
+  }
   [[nodiscard]] std::vector<game::battle::FighterId> fighters() const override;
   [[nodiscard]] game::battle::Point ground(const game::battle::EffectVector& at) const override;
   [[nodiscard]] std::optional<game::battle::EffectMatrix>

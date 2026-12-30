@@ -38,7 +38,8 @@ core::Result<std::vector<SpeciesEdge>> parseEdgesYaml(std::string_view text, con
                                                       std::string_view file);
 core::Result<ChartHint> parseChartYaml(std::string_view text, std::string_view file);
 
-// species.yaml's `specialties` (or its `battle` block's) and `finisher`, after its level.
+// species.yaml's `specialties` (or its `battle` block's), the block's `effects` and `finisher`,
+// after its level.
 void readSpeciesBattle(assets::YamlReader& reader, const core::YamlNode& root,
                        SpeciesDefinition& species);
 

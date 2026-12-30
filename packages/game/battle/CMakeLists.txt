@@ -51,6 +51,7 @@ dwe_add_module(battle
         src/mechanics/effects/EffectInterpreter.cpp
         src/mechanics/effects/EffectLineOps.cpp
         src/mechanics/effects/EffectOp.cpp
+        src/mechanics/effects/EffectOrigins.cpp
         src/mechanics/effects/EffectQuadOps.cpp
         src/mechanics/effects/EffectRolls.cpp
         src/mechanics/effects/EffectRunner.cpp

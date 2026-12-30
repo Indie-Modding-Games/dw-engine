@@ -1,4 +1,5 @@
 #include <CoreYaml.hpp>
+#include <SpeciesEffects.hpp>
 #include <YamlReader.hpp>
 
 #include <charconv>
@@ -105,15 +106,19 @@ std::vector<std::int32_t> readBattleSpecialties(assets::YamlReader& reader,
 
 void readSpeciesBattle(assets::YamlReader& reader, const YamlNode& root,
                        SpeciesDefinition& species) {
+  const YamlNode* battle = root.find("battle");
   if (const YamlNode* specialties = root.find("specialties")) {
     species.specialties = readSpecialties(reader, *specialties);
-  } else if (const YamlNode* battle = root.find("battle")) {
+  } else if (battle != nullptr) {
     const YamlNode* special = battle->find("special");
     auto own =
         special != nullptr ? readBattleSpecialties(reader, *special) : std::vector<std::int32_t>{};
     if (!own.empty()) {
       species.specialties = std::move(own);
     }
+  }
+  if (const YamlNode* effects = battle != nullptr ? battle->find("effects") : nullptr) {
+    species.effects = assets::readSpeciesEffects(reader, *effects);
   }
   if (const YamlNode* finisher = root.find("finisher"); finisher != nullptr && reader.ok()) {
     if (species.egg()) {

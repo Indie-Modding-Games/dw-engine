@@ -45,21 +45,24 @@ public:
 private:
   class Bodies final : public game::battle::EffectBodies {
   public:
-    Bodies(const FieldFeature& scene, std::vector<std::optional<std::int32_t>> npcs,
+    Bodies(const FieldFeature& scene, const assets::DigimonTable* species,
+           std::vector<std::optional<std::int32_t>> npcs,
            std::vector<game::battle::EffectBody> bodies)
-        : scene_(&scene), npcs_(std::move(npcs)), bodies_(std::move(bodies)) {}
+        : scene_(&scene), species_(species), npcs_(std::move(npcs)), bodies_(std::move(bodies)) {}
 
     void place(const game::coop::BattleFrame& frame);
     [[nodiscard]] std::optional<game::battle::EffectBody>
     body(game::battle::FighterId fighter) const override;
     [[nodiscard]] std::optional<game::battle::EffectMatrix> node(game::battle::FighterId fighter,
                                                                  std::int32_t index) const override;
+    [[nodiscard]] std::optional<std::int32_t> radiusOf(std::string_view species) const override;
     [[nodiscard]] std::vector<game::battle::FighterId> fighters() const override;
     [[nodiscard]] game::battle::Point ground(const game::battle::EffectVector& at) const override;
     [[nodiscard]] std::vector<game::battle::Fighter> standing() const;
 
   private:
     const FieldFeature* scene_;
+    const assets::DigimonTable* species_;
     std::vector<std::optional<std::int32_t>> npcs_;
     std::vector<game::battle::EffectBody> bodies_;
   };

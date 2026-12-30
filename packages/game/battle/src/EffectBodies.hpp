@@ -2,11 +2,13 @@
 
 #include <BattleState.hpp>
 #include <EffectGeometry.hpp>
+#include <SpeciesEffects.hpp>
 
 #include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace dwe::game::battle {
@@ -24,6 +26,11 @@ struct EffectBody {
   std::int32_t height = 0;
   // Whether it can still be picked (currentHP > 0, on the map).
   bool standing = true;
+  // The joints of its model.
+  std::int32_t joints = 0;
+  // Where the effects that do not name it start, for a species a pack adds; null for a base one,
+  // whose effect ends there as the original's.
+  const assets::SpeciesEffects* effects = nullptr;
 };
 
 // A node of a fighter's model as the original poses it (PositionData), relative to its parent, in
@@ -59,6 +66,10 @@ public:
   // posMatrix.workm), the model's node 0 for one it lacks; nothing when the fighter is not drawn.
   [[nodiscard]] virtual std::optional<EffectMatrix> node(FighterId fighter,
                                                          std::int32_t index) const = 0;
+  // The radius of a species of the table, which need not fight.
+  [[nodiscard]] virtual std::optional<std::int32_t> radiusOf(std::string_view /*species*/) const {
+    return std::nullopt;
+  }
   // The battle's fighters in the original's entity order (ENTITY_TABLE 1 to 9).
   [[nodiscard]] virtual std::vector<FighterId> fighters() const = 0;
   // Where a point of the original's world stands on the battle's ground (the way back from

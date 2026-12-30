@@ -307,6 +307,13 @@ TEST_CASE("an effect whose bone list lacks the source's species draws nothing") 
   CHECK(std::ranges::all_of(frames, [](const auto& drawn) { return drawn.empty(); }));
 }
 
+TEST_CASE("an effect whose bone list lacks an added species draws on it") {
+  const dwe::assets::SpeciesEffects none;
+  const TwoFighters bodies{"pack:newcomer", &none};
+  const auto frames = drawsOf(drawingScript(), bodies, 2);
+  CHECK(std::ranges::none_of(frames, [](const auto& drawn) { return drawn.empty(); }));
+}
+
 TEST_CASE("the user's disc, extracted: every extracted effect runs and draws on two fighters") {
   const std::optional<std::filesystem::path> content = dwe::test_support::userContent();
   if (!content) {

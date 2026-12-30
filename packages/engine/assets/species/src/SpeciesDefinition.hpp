@@ -1,6 +1,7 @@
 #pragma once
 
 #include <AssetsOriginalSpeciesTables.hpp>
+#include <SpeciesEffects.hpp>
 #include <SpeciesId.hpp>
 #include <SpeciesSounds.hpp>
 
@@ -95,6 +96,8 @@ struct SpeciesDefinition {
   // Its specialties (one to three), the first the one its techniques come from.
   std::vector<std::int32_t> specialties{0};
   std::optional<SpeciesFinisher> finisher{};
+  // Where the techniques' effects start on it (the `battle` block's `effects`).
+  assets::SpeciesEffects effects{};
   // The species it needs installed, by species id.
   std::vector<SpeciesId> dependencies{};
   // The base game's egg an egg without a model looks like.
