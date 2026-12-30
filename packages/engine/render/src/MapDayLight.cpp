@@ -63,6 +63,7 @@ MapDayLight mapDayLight(double hour, std::int64_t day, const TimeOfDaySchedule& 
   light.tint *=
       glm::mix(glm::vec3{1.0F}, glm::mix(NoMoon, FullMoon, moon), static_cast<float>(byNight));
   light.moon = moon * static_cast<float>(byNight);
+  light.moonlight = static_cast<float>(byNight);
   light.clouds = static_cast<float>(byDay + (DuskClouds * byDusk));
   const double duskHaze = hour < (dawn + dusk) * 0.5 ? DawnHaze : Haze[1];
   light.haze = static_cast<float>((Haze[0] * byDay) + (duskHaze * byDusk) + (Haze[2] * byNight));

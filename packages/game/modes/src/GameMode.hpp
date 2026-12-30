@@ -54,6 +54,8 @@ struct GameMode {
   // Where the mode goes in the list: lower first, then by id.
   std::int32_t order = 0;
   std::vector<OptionPin> options;
+  // The options a new game of the mode starts with; its player may change them, for that game only.
+  std::vector<OptionPin> start{};
   // Whether a new game of the mode may be a randomized run (docs/modules/game/randomizer.md).
   bool randomizer = false;
   std::string entry{FieldEntry};

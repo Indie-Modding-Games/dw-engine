@@ -26,6 +26,7 @@ constexpr std::string_view RulesetKey = "ruleset";
 constexpr std::string_view RulesetsKey = "rulesets";
 constexpr std::string_view OrderKey = "order";
 constexpr std::string_view OptionsKey = "options";
+constexpr std::string_view StartKey = "start";
 constexpr std::string_view RandomizerKey = "randomizer";
 constexpr std::string_view BattleKey = "battle";
 constexpr std::string_view BattlesKey = "battles";
@@ -104,7 +105,7 @@ core::Result<GameMode> parseGameMode(std::string_view yaml, std::string_view fol
   YamlReader reader;
   if (!reader.expectKeys(root, messages::ModeText,
                          {IdKey, NameKey, DescriptionKey, RulesetKey, RulesetsKey, OrderKey},
-                         {OptionsKey, RandomizerKey, BattleKey, BattlesKey, EntryKey})) {
+                         {OptionsKey, StartKey, RandomizerKey, BattleKey, BattlesKey, EntryKey})) {
     return std::unexpected{reader.error(messages::ModeText)};
   }
   GameMode mode;
@@ -150,6 +151,9 @@ core::Result<GameMode> parseGameMode(std::string_view yaml, std::string_view fol
   }
   if (const YamlNode* options = root.find(OptionsKey); options != nullptr && reader.ok()) {
     mode.options = readPins(reader, *options);
+  }
+  if (const YamlNode* start = root.find(StartKey); start != nullptr && reader.ok()) {
+    mode.start = readPins(reader, *start);
   }
   if (const YamlNode* randomizer = root.find(RandomizerKey); randomizer != nullptr) {
     mode.randomizer = reader.boolean(*randomizer);

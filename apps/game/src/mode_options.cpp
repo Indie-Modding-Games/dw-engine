@@ -18,10 +18,8 @@
 
 namespace dwe::app {
 
-namespace {
-
 core::Result<UserSettings> withPins(const UserSettings& settings,
-                                    const std::vector<game::modes::OptionPin>& pins) {
+                                    std::span<const game::modes::OptionPin> pins) {
   auto text = formatUserSettings(settings);
   if (!text) {
     return std::unexpected{text.error()};
@@ -41,8 +39,6 @@ core::Result<UserSettings> withPins(const UserSettings& settings,
   return parseUserSettings(*emitted);
 }
 
-} // namespace
-
 ui::UiValue pinnedUiValue(std::string_view text) {
   if (text == "true") {
     return true;
@@ -56,6 +52,19 @@ ui::UiValue pinnedUiValue(std::string_view text) {
     return static_cast<double>(number);
   }
   return std::string{text};
+}
+
+UserSettings settingsUnder(const UserSettings& settings,
+                           std::span<const game::modes::OptionPin> pins) {
+  if (pins.empty()) {
+    return settings;
+  }
+  auto pinned = withPins(settings, pins);
+  if (!pinned) {
+    core::logWarning(messages::ModeOptionsNotApplied, pinned.error().message);
+    return settings;
+  }
+  return std::move(*pinned);
 }
 
 std::vector<game::modes::OptionPin> hostedOptions(const ui::UiFrame& ui) {
@@ -81,7 +90,7 @@ ModeOptions::ModeOptions(const game::modes::GameMode* mode, ui::UiFrame* ui) : u
                          messages::ModeOptionNotFixable);
         continue;
       }
-      if (auto checked = withPins({}, {pin}); !checked) {
+      if (auto checked = withPins({}, std::span{&pin, 1}); !checked) {
         core::logWarning(messages::ModeOptionRefused, mode->id, pin.option, pin.value,
                          checked.error().message);
         continue;
@@ -122,15 +131,7 @@ bool ModeOptions::fixes(std::string_view option) const {
 }
 
 UserSettings ModeOptions::over(const UserSettings& settings) const {
-  if (pins_.empty()) {
-    return settings;
-  }
-  auto pinned = withPins(settings, pins_);
-  if (!pinned) {
-    core::logWarning(messages::ModeOptionsNotApplied, pinned.error().message);
-    return settings;
-  }
-  return std::move(*pinned);
+  return settingsUnder(settings, pins_);
 }
 
 bool ModeOptions::refuse(std::string_view command) {
@@ -169,7 +170,7 @@ void ModeOptions::followHost(std::span<const game::modes::OptionPin> host) {
       hostMapArt_ = option.value;
     }
     if (!std::ranges::contains(HostedOptions, std::string_view{option.option}) ||
-        !withPins({}, {option})) {
+        !withPins({}, std::span{&option, 1})) {
       continue;
     }
     unpin(option.option);

@@ -114,14 +114,14 @@ TEST_CASE("the carer screen opens on the level, the next reward and the clean st
   screen.ui->show(CarerScreen, true);
   screen.ui->update();
   CHECK(screen.ui->elementHasClass(CarerScreen, "tab-carer", "selected"));
-  CHECK(screen.ui->elementText(CarerScreen, "ach-name-0") == "Novice");
+  CHECK(screen.ui->elementText(CarerScreen, "ach-text-0") == "Novice");
   CHECK(screen.ui->elementText(CarerScreen, "ach-count-0") == "40/100");
   CHECK_FALSE(screen.ui->elementHasClass(CarerScreen, "ach-row-0", "locked"));
-  CHECK(screen.ui->elementText(CarerScreen, "ach-name-1") == "Next reward");
+  CHECK(screen.ui->elementText(CarerScreen, "ach-text-1") == "Next reward");
   CHECK(screen.ui->elementText(CarerScreen, "ach-count-1") == "Apprentice");
-  CHECK(screen.ui->elementText(CarerScreen, "ach-name-2") == "Clean streak");
+  CHECK(screen.ui->elementText(CarerScreen, "ach-text-2") == "Clean streak");
   CHECK(screen.ui->elementText(CarerScreen, "ach-count-2") == "2/3");
-  CHECK(screen.ui->elementText(CarerScreen, "ach-name-3") == "Master Carer");
+  CHECK(screen.ui->elementText(CarerScreen, "ach-text-3") == "Master Carer");
   CHECK(screen.ui->elementHasClass(CarerScreen, "ach-row-3", "locked"));
   CHECK_FALSE(screen.ui->elementShown(CarerScreen, "ach-row-4"));
 }

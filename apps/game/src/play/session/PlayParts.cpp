@@ -71,6 +71,7 @@ PlayCore::PlayCore(const PlayContext& services, GameStart started,
       userSettings(*services.userSettings), settingsFile(services.settingsFile),
       modes(services.modes), returnsToLauncher(services.returnsToLauncher),
       game(std::move(started)), scene(std::move(field)), species(files, *game.session),
+      ownOptions(game.session->rules().ownOptions(), &ui),
       modeOptions(modeOf(modes, *game.session), &ui), composition(*services.composition) {}
 
 PlayScenes::PlayScenes(PlayCore& core)

@@ -46,4 +46,8 @@ std::optional<glm::vec3> MapHdScenery::groundLight(glm::vec3 feet) const {
   return drawer_->groundLight(feet);
 }
 
+glm::vec2 MapHdScenery::lampSide(glm::vec3 feet) const {
+  return drawer_->lampSide(feet);
+}
+
 } // namespace dwe::render

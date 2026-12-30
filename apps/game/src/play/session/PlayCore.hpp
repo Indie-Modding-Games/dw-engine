@@ -4,6 +4,7 @@
 
 #include <memory>
 
+#include "OwnOptions.hpp"
 #include "mode_options.hpp"
 #include "play/RulesetSpecies.hpp"
 #include "play/session/PlayContext.hpp"
@@ -31,6 +32,7 @@ struct PlayCore {
   GameStart game;
   std::unique_ptr<FieldFeature> scene;
   RulesetSpecies species;
+  OwnOptions ownOptions;
   ModeOptions modeOptions;
   Composition& composition;
 };

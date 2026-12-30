@@ -37,3 +37,10 @@ options:
   island_nature: false
   # The skin's own need bubble, as the original draws it.
   need_bubble_style: classic
+# What a new game starts with, so that it looks and plays as the original from its first map. The player may change any
+# of them on the options page: the change is that game's alone.
+start:
+  map_art: classic
+  item_art: classic
+  weather_effects: false
+  shop_job_mode: original

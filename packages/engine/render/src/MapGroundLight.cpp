@@ -43,6 +43,12 @@ constexpr float PaleBelow = 0.9F;
 constexpr float Pales = 1.05F;
 constexpr float Palest = 0.275F;
 constexpr float StoredPower = 1.0F / 2.2F;
+// The night on a character, where the moon stands, and how far from the feet a lamp is looked for,
+// in background pixels.
+constexpr glm::vec3 NightModel{0.50F, 0.62F, 0.86F};
+constexpr glm::vec2 MoonSide{0.7071F, 0.7071F};
+constexpr float LampReach = 16.0F;
+constexpr float LampOverMoon = 3.0F;
 
 glm::vec3 toLinear(glm::vec3 stored) {
   return glm::mix(glm::pow((stored + 0.055F) / 1.055F, glm::vec3{2.4F}), stored / 12.92F,
@@ -285,6 +291,14 @@ glm::vec3 MapGroundLight::at(glm::vec2 pixel, const LayeredPush& shown) const {
   return (changedLight(now, change) + Least) / ((day * glm::mix(1.0F, shade, past)) + Least);
 }
 
+glm::vec2 MapGroundLight::lampSide(glm::vec2 pixel, const LayeredPush& shown) const {
+  const auto level = [&](float x, float y) {
+    return glm::dot(at(pixel + glm::vec2{x, y}, shown), Brightness);
+  };
+  return {level(LampReach, 0.0F) - level(-LampReach, 0.0F),
+          level(0.0F, -LampReach) - level(0.0F, LampReach)};
+}
+
 glm::vec3 modelLight(glm::vec3 ground, float fighting) {
   const float darkest = glm::mix(DarkestModel, DarkestFighter, fighting);
   glm::vec3 light = glm::mix(glm::vec3{glm::dot(ground, Brightness)}, ground, Hue);
@@ -299,6 +313,17 @@ glm::vec3 modelLight(glm::vec3 ground, float fighting) {
 
 float modelPaleness(glm::vec3 modelLight) {
   return glm::clamp(Pales * (PaleBelow - glm::dot(modelLight, Brightness)), 0.0F, Palest);
+}
+
+glm::vec3 nightLight(glm::vec3 modelLight, float night, float fighting) {
+  const float level = glm::dot(modelLight, Brightness);
+  const glm::vec3 full = NightModel / glm::mix(1.0F, glm::dot(NightModel, Brightness), fighting);
+  return glm::mix(modelLight, level * full, night * modelPaleness(modelLight) / Palest);
+}
+
+glm::vec2 rimSide(glm::vec2 lampSide) {
+  const glm::vec2 side = MoonSide + (LampOverMoon * lampSide);
+  return side / std::max(glm::length(side), 1.0F);
 }
 
 } // namespace dwe::render

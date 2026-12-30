@@ -151,6 +151,7 @@ void TimeOfDayLight::followDaylight(bool outdoor) {
   living.light = state_.gradual;
   if (living.light) {
     living.light->clouds *= outdoor ? state_.weatherLight.sunShadow : 0.0F;
+    living.light->moonlight *= outdoor ? 1.0F : 0.0F;
   }
 }
 

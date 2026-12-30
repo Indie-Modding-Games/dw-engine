@@ -57,6 +57,9 @@ struct ModelInstance {
   glm::vec3 lift{0.0F};
   // How much of its hue each texel loses before the tint, 0 to 1: colours seen in a dim light.
   float pale = 0.0F;
+  // Lights the edges of the model that face this way in the window, to the right and up, as
+  // strongly as it is long, 0 to 1 (render::rimSide).
+  glm::vec2 rim{0.0F};
   // Moves every texel coordinate by this many texels of each material's image, the image repeating
   // (the battle effects' UV animations, battle_effect.c: BTL_offsetEFEPrimitiveUVs).
   glm::vec2 texelOffset{0.0F};

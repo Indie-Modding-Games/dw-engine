@@ -82,7 +82,7 @@ const game::partner::PartnerRules& SessionRuleBook::partnerRules() const {
 }
 
 const std::string& SessionRuleBook::mode() const {
-  return parts_->state->mode;
+  return parts_->state->mode.id;
 }
 
 const game::randomizer::Randomizer& SessionRuleBook::randomizer() const {
@@ -108,15 +108,23 @@ std::vector<std::string> SessionRuleBook::rookies() const {
 }
 
 const std::string& SessionRuleBook::battleSystem() const {
-  return parts_->state->battle;
+  return parts_->state->mode.battle;
 }
 
 core::Result<void> SessionRuleBook::setBattleSystem(std::string_view battle) {
   if (battle != game::modes::ClassicBattle && battle != game::modes::FolderBattle) {
     return core::fail(formatMessage(messages::UnknownBattleSystem, battle));
   }
-  parts_->state->battle = std::string{battle};
+  parts_->state->mode.battle = std::string{battle};
   return {};
+}
+
+const std::vector<game::modes::OptionPin>& SessionRuleBook::ownOptions() const {
+  return parts_->state->mode.ownOptions;
+}
+
+void SessionRuleBook::setOwnOptions(std::vector<game::modes::OptionPin> options) {
+  parts_->state->mode.ownOptions = std::move(options);
 }
 
 std::uint64_t SessionRuleBook::seed() const {

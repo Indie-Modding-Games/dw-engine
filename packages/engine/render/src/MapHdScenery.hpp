@@ -62,6 +62,8 @@ public:
   // How lit the ground is under a point of the world, as it was last shown (MapGroundLight::at);
   // nothing on a map of one light, or behind the camera.
   [[nodiscard]] std::optional<glm::vec3> groundLight(glm::vec3 feet) const;
+  // MapGroundLight::lampSide there; none where groundLight() has none.
+  [[nodiscard]] glm::vec2 lampSide(glm::vec3 feet) const;
 
 private:
   MapHdPass* pass_;

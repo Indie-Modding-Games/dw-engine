@@ -49,7 +49,7 @@ private:
   };
 
   [[nodiscard]] bool take(const ui::UiCommand& command);
-  [[nodiscard]] bool refusesFixedOption(const ui::UiCommand& command);
+  [[nodiscard]] bool takesModeOption(const ui::UiCommand& command);
 
   Deps deps_;
   FrameState& state_;

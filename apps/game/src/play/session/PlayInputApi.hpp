@@ -123,7 +123,7 @@ public:
   void changeBattleSystem(std::string_view name);
   // Whether the session autosaves (the autosave option, GameRuleOptions).
   void setAutosaveEnabled(bool on);
-  bool refusesFixedOption(const ui::UiCommand& command);
+  bool takesModeOption(const ui::UiCommand& command);
   [[nodiscard]] UserSettings playSettings() const { return playing::playSettings(parts_); }
   [[nodiscard]] const std::string& modeId() const;
   // The co-op difficulty the battles this game runs scale their enemies by (coop_difficulty).

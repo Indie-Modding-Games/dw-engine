@@ -151,6 +151,13 @@ TEST_CASE("a mode manifest may fix options of the options page at one value each
   CHECK(parseGameMode(ArenaMode, "arena")->options.empty());
 }
 
+TEST_CASE("a mode manifest may give the options a new game starts with") {
+  const auto mode = parseGameMode(std::string{ArenaMode} + "start:\n  map_art: classic\n", "arena");
+  REQUIRE_MESSAGE(mode.has_value(), errorOf(mode));
+  CHECK(mode->start == std::vector<OptionPin>{{.option = "map_art", .value = "classic"}});
+  CHECK(mode->options.empty());
+}
+
 TEST_CASE("a mode's fixed options must be a mapping of option names to one value") {
   CHECK(errorOf(parseGameMode(std::string{ArenaMode} + "options: [difficulty]\n", "arena"))
             .contains("options must be a mapping"));

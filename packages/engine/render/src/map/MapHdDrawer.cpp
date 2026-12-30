@@ -34,6 +34,13 @@ std::optional<glm::vec3> MapHdDrawer::groundLight(glm::vec3 feet) const {
                                             : plainLight(parts_.colors.fade().shownWeights()));
 }
 
+glm::vec2 MapHdDrawer::lampSide(glm::vec3 feet) const {
+  const auto place = parts_.view.mapCamera().projectToBackground(feet);
+  return place && !parts_.ground.empty() && parts_.layered.loaded()
+             ? parts_.ground.lampSide(place->pixel, parts_.layered.shown())
+             : glm::vec2{0.0F};
+}
+
 void MapHdDrawer::draw(DrawContext& context) {
   const TextureId colors = parts_.hd.resolved().background();
   if (!parts_.content.loaded() || !parts_.hd.active() || parts_.view.staged() || !colors.valid() ||

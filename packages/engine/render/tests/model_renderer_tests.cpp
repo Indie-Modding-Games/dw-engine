@@ -1,6 +1,7 @@
 #include <ModelRenderer.hpp>
 
 #include <doctest/doctest.h>
+#include <model/ModelPush.hpp>
 
 using dwe::assets::AlphaMode;
 using dwe::assets::ModelMaterial;
@@ -51,4 +52,12 @@ TEST_CASE("the default lighting leaves a lit face near the texel's own color") {
       lighting.ambient.x + (lighting.lights[0].color.x * -lighting.lights[0].direction.y);
   CHECK(up > 0.9F);
   CHECK(up < 1.3F);
+}
+
+TEST_CASE("the side the moon lights reaches the shader, and none does by day") {
+  const dwe::render::GpuMaterial skin;
+  dwe::render::PreparedModel instance;
+  CHECK(dwe::render::modelPush(skin, instance).rim == glm::vec2{0.0F});
+  instance.rim = {0.6F, 0.8F};
+  CHECK(dwe::render::modelPush(skin, instance).rim == glm::vec2{0.6F, 0.8F});
 }

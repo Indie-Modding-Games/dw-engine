@@ -292,6 +292,7 @@ dwe_add_app_core(game_core
         src/gym_batch.cpp
         src/flow/title/TitleOptions.cpp
         src/mode_options.cpp
+        src/OwnOptions.cpp
         src/dev/tools/FreeExploration.cpp
         src/game_saves.cpp
         src/model_viewer.cpp
