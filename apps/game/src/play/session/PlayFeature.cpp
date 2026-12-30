@@ -145,6 +145,7 @@ void wireStory(PlayParts& parts) {
                    .shopHaggle = &parts.menus.shopHaggleScreen,
                    .discard = &parts.menus.discardScreen,
                    .jukebox = &parts.menus.jukeboxScreen,
+                   .notebook = &parts.story.notebookPage,
                    .schedule = &parts.venues.scheduleScreen,
                    .trade = &parts.venues.tradeScreen,
                    .counters = {.cardShop = &parts.venues.cardShopScreen,
@@ -192,9 +193,9 @@ void addRoutes(PlayParts& parts, PlayController& controller, PlaySettingRoutes& 
   if (auto added = addScreenRoutes(
           parts.core.composition.session(), parts.menus.devMenu, parts.menus.shopJobRules,
           parts.menus.shopHaggleScreen, parts.menus.shopScreen, parts.menus.itemKeeperScreen,
-          parts.menus.jukeboxScreen, parts.venues.tradeScreen, parts.venues.cardShopScreen,
-          parts.venues.cardMarketScreen, parts.venues.meritShopScreen, parts.field.awardScreen,
-          parts.field.fishingScreen);
+          parts.menus.jukeboxScreen, parts.story.notebookPage, parts.venues.tradeScreen,
+          parts.venues.cardShopScreen, parts.venues.cardMarketScreen, parts.venues.meritShopScreen,
+          parts.field.awardScreen, parts.field.fishingScreen);
       !added) {
     core::logError("game: the play's screen routes: {}", added.error().message);
   }

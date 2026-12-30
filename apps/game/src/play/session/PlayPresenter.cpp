@@ -201,6 +201,7 @@ PlayPresenter::ScreensIdle PlayPresenter::updateScreens(double frameSeconds) {
   parts_.hud.partnerMenu.update();
   parts_.menus.collectionViews.update();
   parts_.menus.calendarPage.update();
+  parts_.story.notebookPage.update();
   parts_.hud.chartRequirements.update(*parts_.core.game.session);
   parts_.menus.shopScreen.update();
   parts_.menus.itemKeeperScreen.update();
@@ -383,7 +384,8 @@ void PlayPresenter::showStoryTextbox(const assets::DigimonTable* species) {
       parts_.venues.scheduleScreen.active() || parts_.venues.tradeScreen.active() ||
       parts_.core.composition.session().birdTransport().active() ||
       parts_.venues.cardShopScreen.active() || parts_.venues.cardMarketScreen.active() ||
-      parts_.venues.meritShopScreen.active() || parts_.story.cardDuel.active());
+      parts_.venues.meritShopScreen.active() || parts_.story.cardDuel.active() ||
+      parts_.story.notebookPage.active());
   parts_.story.storyTextbox->putAside(parts_.coop.coopBattleHold);
   parts_.story.storyTextbox->update(*parts_.core.scene, species);
 }

@@ -23,6 +23,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <variant>
 #include <vector>
 
 namespace dwe::app::test {
@@ -117,6 +118,12 @@ struct GamePackUi {
   }
 
   void load(std::string_view name, std::string_view asset) const { loadDocument(*ui, name, asset); }
+  [[nodiscard]] std::string text(std::string_view name) const {
+    return std::get<std::string>(ui->setting(name));
+  }
+  [[nodiscard]] double number(std::string_view name) const {
+    return std::get<double>(ui->setting(name));
+  }
 };
 
 } // namespace dwe::app::test

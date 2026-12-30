@@ -30,6 +30,7 @@ class InventoryAdapter;
 class ItemKeeper;
 class PlayerToolsAdapter;
 class PoopAdapter;
+class Notebook;
 class ResidentChallenges;
 class StoryAdapter;
 class StoryPackState;
@@ -109,6 +110,7 @@ struct StoryGameOrdersDesc {
   PlayerToolsAdapter* tools = nullptr;
   // The weather that changes the farm's harvest (weather_effects' harvest block).
   const WorldWeather* weather = nullptr;
+  Notebook* notebook = nullptr;
 };
 
 struct StoryGameContext;
@@ -148,7 +150,7 @@ public:
                        ResidentChallenges* challenges);
   // Where the player's items are besides the bag.
   void attachItemPlaces(ItemKeeper* keeper, PlayerToolsAdapter* tools);
-  void attachWeather(const WorldWeather* weather);
+  void attachWorld(const WorldWeather* weather, Notebook* notebook);
 
 private:
   std::unique_ptr<StoryGameContext> context_;

@@ -26,6 +26,7 @@
 #include <MedalsAdapter.hpp>
 #include <MeritShop.hpp>
 #include <ModScripts.hpp>
+#include <Notebook.hpp>
 #include <PartnerRewind.hpp>
 #include <PlayerToolsAdapter.hpp>
 #include <PoopAdapter.hpp>
@@ -297,15 +298,15 @@ void listArena(GameSystems& game, const assets::VirtualFileSystem& files,
   // After the story, whose digimon table and new game they read.
   warnStoryClaimOverlaps(files);
   game.world.figures = add(game, std::make_unique<StoryFigures>());
-  auto* packState = add(game, std::make_unique<StoryPackState>());
+  game.world.packState = add(game, std::make_unique<StoryPackState>());
   game.world.city = add(game, std::make_unique<CityAdapter>(story));
-  game.world.city->attachPackState(packState);
+  game.world.city->attachPackState(game.world.packState);
   auto* challenges = add(game, std::make_unique<ResidentChallenges>(
                                    ResidentChallengesDesc{.files = &files,
                                                           .story = &story,
                                                           .city = game.world.city,
                                                           .inventory = raising.inventory}));
-  game.world.storyOrders->attachPackState(packState, game.world.city, challenges);
+  game.world.storyOrders->attachPackState(game.world.packState, game.world.city, challenges);
   raising.battle->setRequestAdjuster(
       [challenges](const GameSession& session, BattleRequest& request) {
         challenges->adjustBattle(session, request);
@@ -326,12 +327,17 @@ void listExtras(GameSystems& game, const assets::VirtualFileSystem& files) {
   RaisingSystems& raising = game.raising;
   raising.registry = add(game, std::make_unique<BattleRegistry>());
   game.world.mapVisits = add(game, std::make_unique<MapVisits>());
+  game.world.notebook =
+      add(game, std::make_unique<Notebook>(NotebookDesc{.files = &files,
+                                                        .story = game.world.story,
+                                                        .packState = game.world.packState,
+                                                        .visits = game.world.mapVisits}));
   game.raising.fieldItems->pickups().attachDaily(add(game, std::make_unique<DailyPickups>()));
   game.world.weather = add(game, std::make_unique<WeatherSeed>());
   game.world.climate = add(game, std::make_unique<WorldWeather>(WorldWeatherDesc{
                                      .files = &files, .seed = game.world.weather}));
   game.raising.battle->attachWeather(game.world.climate);
-  game.world.storyOrders->attachWeather(game.world.climate);
+  game.world.storyOrders->attachWorld(game.world.climate, game.world.notebook);
   game.world.weatherCare =
       add(game, std::make_unique<WeatherCare>(WeatherCareDesc{.weather = game.world.climate,
                                                               .battle = raising.battle,

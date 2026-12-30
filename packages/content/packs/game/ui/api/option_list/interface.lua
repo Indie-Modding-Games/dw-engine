@@ -210,4 +210,14 @@ option_list.interface = {
     tab = "interface",
     help = "pause_menu.help.card_motion",
   },
+  -- Notebook design: which of its three looks the island notebook has (ui/notebook).
+  {
+    name = "notebook_style",
+    label = "pause_menu.notebook_style",
+    values = { "book", "board", "map" },
+    texts = "pause_menu.notebook_style",
+    default = "book",
+    tab = "interface",
+    help = "pause_menu.help.notebook_style",
+  },
 }

@@ -3,6 +3,7 @@
 #include "core/settings/CardMotionOptions.hpp"
 #include "core/settings/MapLayersOptions.hpp"
 #include "core/settings/NeedBubbleOptions.hpp"
+#include "core/settings/NotebookStyleOptions.hpp"
 #include "core/settings/OptionContext.hpp"
 #include "core/settings/StyleOptions.hpp"
 
@@ -12,19 +13,22 @@ namespace dwe::app {
 // do, the item icons, the partner's need bubble and how the duel's cards move.
 struct DrawnStyleOptions {
   explicit DrawnStyleOptions(const OptionContext& context)
-      : styles{context}, mapLayers{context}, needBubble{context}, cardMotion{context} {}
+      : styles{context}, mapLayers{context}, needBubble{context}, cardMotion{context},
+        notebook{context} {}
 
   void publish() {
     styles.publish();
     mapLayers.publish();
     needBubble.publish();
     cardMotion.publish();
+    notebook.publish();
   }
 
   StyleOptions styles;
   MapLayersOptions mapLayers;
   NeedBubbleOptions needBubble;
   CardMotionOptions cardMotion;
+  NotebookStyleOptions notebook;
 };
 
 } // namespace dwe::app

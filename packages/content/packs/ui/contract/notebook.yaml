@@ -1,0 +1,164 @@
+# The island notebook (apps/game: notebook/NotebookPage.cpp), over the pause menu:
+# ui.show("notebook", true). The story opens it too, when it is handed over.
+screen: notebook
+tiers: [T1, T2, T3]
+entries:
+  - kind: Option
+    name: "notebook_style"
+    value: Text
+    summary: "Which of the notebook's three designs is shown: book, board or map."
+  - kind: Option
+    name: "notebook_hints"
+    value: Boolean
+    summary: "Whether the story gives hints; off, the notebook only holds what the player found out."
+  - kind: Option
+    name: "reduced_motion"
+    value: Boolean
+    summary: "The screens' decorative motion stands still."
+  - kind: Option
+    name: "graphics_preset"
+    value: Text
+    summary: "Graphics preset: performance, balanced or quality (the default look); custom when the options match none."
+  - kind: Setting
+    name: "season"
+    value: Text
+    summary: "The current season, when seasons are on; empty when they are off."
+  - kind: Setting
+    name: "notebook.revision"
+    value: Number
+    number: int
+    summary: "Goes up each time what is below changes."
+  - kind: Setting
+    name: "notebook.owned"
+    value: Boolean
+    summary: "Whether the player has the notebook; until then the menu has no entry for it."
+  - kind: Setting
+    name: "notebook.title"
+    value: Text
+    text: key
+    summary: "The notebook's own title."
+  - kind: Setting
+    name: "notebook.ask"
+    value: Text
+    text: key
+    summary: "The line for an entry that still has a hint to ask for."
+  - kind: Setting
+    name: "notebook.map"
+    value: Text
+    text: asset
+    summary: "The picture of the map the entries are placed on."
+  - kind: Setting
+    name: "notebook.map_title"
+    value: Text
+    text: key
+    summary: "The map's title."
+  - kind: Setting
+    name: "notebook.goals"
+    value: Number
+    number: int
+    summary: "How many goals the notebook has now."
+  - kind: Setting
+    name: "notebook.goal"
+    value: Number
+    number: int
+    summary: "The goal it is open at, from 1; the settings below are that goal's."
+  - kind: Setting
+    name: "notebook.tab.<n>.icon"
+    value: Text
+    text: asset
+    summary: "The small light drawing of each goal, from 1, for the tab that opens it; empty for none."
+  - kind: Setting
+    name: "notebook.goal.title"
+    value: Text
+    text: key
+    summary: "The goal's title."
+  - kind: Setting
+    name: "notebook.goal.stamp"
+    value: Text
+    text: key
+    summary: "The word stamped on a finished entry."
+  - kind: Setting
+    name: "notebook.goal.picture"
+    value: Text
+    text: asset
+    summary: "A picture of the goal itself; empty for none."
+  - kind: Setting
+    name: "notebook.goal.finished"
+    value: Boolean
+    summary: "The goal itself is reached; it can take more than its entries."
+  - kind: Setting
+    name: "notebook.done"
+    value: Number
+    number: int
+    summary: "How many of its entries are finished."
+  - kind: Setting
+    name: "notebook.tallies"
+    value: Number
+    number: int
+    summary: "How many counts the goal has."
+  - kind: Setting
+    name: "notebook.tally.<n>.label"
+    value: Text
+    text: key
+    summary: "What a count is of, from 1."
+  - kind: Setting
+    name: "notebook.tally.<n>.count"
+    value: Number
+    number: int
+    summary: "Where the count is; it can go past its goal."
+  - kind: Setting
+    name: "notebook.tally.<n>.goal"
+    value: Number
+    number: int
+    summary: "The number the count must reach; 1 is a condition that holds or not."
+  - kind: Setting
+    name: "notebook.entries"
+    value: Number
+    number: int
+    summary: "How many entries the goal has, up to 6, the most important first."
+  - kind: Setting
+    name: "notebook.entry.<n>.id"
+    value: Text
+    summary: "An entry's id, from 1."
+  - kind: Setting
+    name: "notebook.entry.<n>.level"
+    value: Number
+    number: int
+    summary: "What is known of it: 0 nothing (a question mark), 1 a rumour (pencil), 2 where (ink), 3 what to do (colour), 4 finished (colour and stamp)."
+  - kind: Setting
+    name: "notebook.entry.<n>.seen"
+    value: Number
+    number: int
+    summary: "The level the player last saw here; below the level, the page plays the change once."
+  - kind: Setting
+    name: "notebook.entry.<n>.name"
+    value: Text
+    text: key
+    summary: "Its name, from level 3; empty before."
+  - kind: Setting
+    name: "notebook.entry.<n>.place"
+    value: Text
+    text: key
+    summary: "The name of its place, from level 2; empty before."
+  - kind: Setting
+    name: "notebook.entry.<n>.note.<n>"
+    value: Text
+    text: key
+    summary: "The hints written down, 1 to 3; empty for one not told. A finished entry has the three."
+  - kind: Setting
+    name: "notebook.entry.<n>.drawing"
+    value: Text
+    text: asset
+    summary: "The common name of its drawings: add _pen, _ink, _col, _sil, _head, _pola, _foto or _acu and .webp."
+  - kind: Setting
+    name: "notebook.entry.<n>.x"
+    value: Number
+    summary: "Its place on the map's picture, 0 at the left to 1 at the right."
+  - kind: Setting
+    name: "notebook.entry.<n>.y"
+    value: Number
+    summary: "Its place on the map's picture, 0 at the top to 1 at the bottom."
+  - kind: Command
+    name: "notebook_action"
+    value: Text
+    summary: "next or previous turns to another goal, goal:<n> opens one, seen says the page showed its changes."

@@ -1,0 +1,14 @@
+# The island notebook (ui/notebook), opened from the pause menu: goals with their entries, and what is known of each.
+title: "Notebook"
+# An entry nothing is known of yet, and one whose name is not known.
+unknown: "Nothing yet"
+unknown_name: "Who could it be?"
+unknown_place: "Unknown place"
+# {done} entries finished of {all}.
+progress: "{done} of {all}"
+# A count of the goal, as "Points 32 / 50".
+count: "{count} / {goal}"
+finished: "Goal finished!"
+key_goal: "Goal"
+key_entry: "Entry"
+back: "Back"

@@ -126,6 +126,16 @@ option_list.game = {
     original = false,
     developer = true,
   },
+  -- Hints: who gave the island notebook tells one more each time you talk (on by default; off
+  -- leaves only what the player finds out).
+  {
+    name = "notebook_hints",
+    label = "pause_menu.notebook_hints",
+    default = true,
+    tab = "game",
+    help = "pause_menu.help.notebook_hints",
+    original = false,
+  },
   -- Long names: the naming box takes names of up to twelve letters (on by default; off keeps the
   -- original's six).
   {

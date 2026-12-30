@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Island notebook",
+  "description": "data/notebook.yaml: the goals of the island notebook (packages/session: Notebook; docs/modding/notebook.md). Goals compose by id.",
+  "type": "object",
+  "required": ["notebook", "goals"],
+  "additionalProperties": false,
+  "properties": {
+    "notebook": {
+      "type": "object",
+      "required": ["owned_trigger", "texts", "map"],
+      "additionalProperties": false,
+      "properties": {
+        "owned_trigger": { "description": "The story trigger set once the notebook was handed over; claim it in story/reserved.yaml.", "type": "integer", "minimum": 0 },
+        "texts": { "description": "The text table: <texts>.title, .map and .ask; <texts>.<goal>.title, .stamp and .<tally>; <texts>.<goal>.<entry>.name, .place, .hint_1 to .hint_3 for the pages and .say_1 to .say_3 for the text box.", "type": "string" },
+        "map": { "description": "The picture the entries are placed on.", "type": "string" }
+      }
+    },
+    "goals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "entries"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "packs": { "$ref": "#/$defs/packs" },
+          "without_packs": { "description": "Hidden while any of these packs is mounted.", "type": "array", "items": { "type": "string" } },
+          "renewed_maps": { "description": "Only while the option map_art shows the renewed drawings (default false).", "type": "boolean" },
+          "picture": { "description": "A picture of the goal itself.", "type": "string" },
+          "icon": { "description": "Its small light drawing, for the tab that opens it.", "type": "string" },
+          "done": { "$ref": "#/$defs/signs" },
+          "tallies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "goal"],
+              "additionalProperties": false,
+              "properties": {
+                "id": { "type": "string" },
+                "goal": { "type": "integer", "minimum": 1 },
+                "variable": { "description": "The story variable counted.", "type": "integer", "minimum": 0 },
+                "points": {
+                  "description": "What each trigger set is worth.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["points", "triggers"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "points": { "type": "integer" },
+                      "triggers": { "type": "array", "items": { "type": "integer", "minimum": 0 } }
+                    }
+                  }
+                },
+                "partner_not": {
+                  "description": "Counts one while the partner is of none of these species.",
+                  "type": "array",
+                  "items": { "type": "string" }
+                }
+              }
+            }
+          },
+          "entries": {
+            "description": "The most important first: the hints follow this order.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "required": ["id", "place", "at", "drawing", "done"],
+              "additionalProperties": false,
+              "properties": {
+                "id": { "type": "string" },
+                "place": { "description": "A map id.", "type": "string" },
+                "at": { "description": "Its place on the notebook's map, each number from 0 to 1.", "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0, "maximum": 1 } },
+                "drawing": { "description": "The common name of its drawings: <drawing>_pen, _ink, _col, _sil, _head, _pola, _foto and _acu.", "type": "string" },
+                "done": { "$ref": "#/$defs/signs" },
+                "lost": { "description": "The story can take it back: then it is open again at its last hint (default false).", "type": "boolean" },
+                "packs": { "$ref": "#/$defs/packs" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "signs": {
+      "description": "Finished when any of these holds.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": false,
+        "properties": {
+          "trigger": { "type": "integer", "minimum": 0 },
+          "wide": { "description": "A wide register, with its bit.", "type": "integer", "minimum": 0 },
+          "bit": { "type": "integer", "minimum": 0, "maximum": 30 },
+          "variable": { "type": "integer", "minimum": 0 },
+          "at_least": { "description": "What the variable must reach (default 1).", "type": "integer" },
+          "visited": { "description": "A map the player has stood on.", "type": "string" }
+        }
+      }
+    },
+    "packs": { "description": "Only while all these packs are mounted.", "type": "array", "items": { "type": "string" } }
+  }
+}

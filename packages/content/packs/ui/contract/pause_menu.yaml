@@ -762,6 +762,18 @@ entries:
     value: Boolean
     summary: "The screens' decorative motion stands still."
   - kind: Option
+    name: "notebook_style"
+    value: Text
+    summary: "Which of the island notebook's three designs is shown: book, board or map."
+  - kind: Option
+    name: "notebook_hints"
+    value: Boolean
+    summary: "Whether the story gives hints for the island notebook."
+  - kind: Setting
+    name: "notebook.owned"
+    value: Boolean
+    summary: "Whether the player has the island notebook; until then the menu has no entry for it."
+  - kind: Option
     name: "island_nature"
     value: Boolean
     summary: "Nature sound on the original's maps."

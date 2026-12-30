@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0x0E61F636;
+export type ContractHash = 0x8B6BDA20;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -291,6 +291,8 @@ export interface Settings {
   "graphics.gpu": string;
   /** Why the automatic quality chose the look: software, integrated, compatible or slow; empty when it does not choose. */
   "graphics.auto_reason": string;
+  /** Whether the player has the island notebook; until then the menu has no entry for it. */
+  "notebook.owned": boolean;
   /** Why the chosen interface could not be used; empty if it could. */
   "ui_addon.problem": string;
   /** The file the last screenshot went to; empty when it could not be written. */
@@ -1859,6 +1861,60 @@ export interface Settings {
   "calendar.sign_up_until": number;
   /** The last minute of the day the entered one can go in. */
   "calendar.enter_until": number;
+  /** Goes up each time what is below changes. */
+  "notebook.revision": number;
+  /** The notebook's own title. */
+  "notebook.title": string;
+  /** The line for an entry that still has a hint to ask for. */
+  "notebook.ask": string;
+  /** The picture of the map the entries are placed on. */
+  "notebook.map": string;
+  /** The map's title. */
+  "notebook.map_title": string;
+  /** How many goals the notebook has now. */
+  "notebook.goals": number;
+  /** The goal it is open at, from 1; the settings below are that goal's. */
+  "notebook.goal": number;
+  /** The small light drawing of each goal, from 1, for the tab that opens it; empty for none. */
+  "notebook.tab.<n>.icon": string;
+  /** The goal's title. */
+  "notebook.goal.title": string;
+  /** The word stamped on a finished entry. */
+  "notebook.goal.stamp": string;
+  /** A picture of the goal itself; empty for none. */
+  "notebook.goal.picture": string;
+  /** The goal itself is reached; it can take more than its entries. */
+  "notebook.goal.finished": boolean;
+  /** How many of its entries are finished. */
+  "notebook.done": number;
+  /** How many counts the goal has. */
+  "notebook.tallies": number;
+  /** What a count is of, from 1. */
+  "notebook.tally.<n>.label": string;
+  /** Where the count is; it can go past its goal. */
+  "notebook.tally.<n>.count": number;
+  /** The number the count must reach; 1 is a condition that holds or not. */
+  "notebook.tally.<n>.goal": number;
+  /** How many entries the goal has, up to 6, the most important first. */
+  "notebook.entries": number;
+  /** An entry's id, from 1. */
+  "notebook.entry.<n>.id": string;
+  /** What is known of it: 0 nothing (a question mark), 1 a rumour (pencil), 2 where (ink), 3 what to do (colour), 4 finished (colour and stamp). */
+  "notebook.entry.<n>.level": number;
+  /** The level the player last saw here; below the level, the page plays the change once. */
+  "notebook.entry.<n>.seen": number;
+  /** Its name, from level 3; empty before. */
+  "notebook.entry.<n>.name": string;
+  /** The name of its place, from level 2; empty before. */
+  "notebook.entry.<n>.place": string;
+  /** The hints written down, 1 to 3; empty for one not told. A finished entry has the three. */
+  "notebook.entry.<n>.note.<n>": string;
+  /** The common name of its drawings: add _pen, _ink, _col, _sil, _head, _pola, _foto or _acu and .webp. */
+  "notebook.entry.<n>.drawing": string;
+  /** Its place on the map's picture, 0 at the left to 1 at the right. */
+  "notebook.entry.<n>.x": number;
+  /** Its place on the map's picture, 0 at the top to 1 at the bottom. */
+  "notebook.entry.<n>.y": number;
   /** How many places there are to choose. */
   "exploration_places": number;
   /** The place the story takes now, from 0; -1 for none. */
@@ -3545,6 +3601,8 @@ export interface Commands {
   "egg_box_closed": number;
   /** From the arena counter: enters the cup with this id, or leaves the receptionist's line saying why not. */
   "collections_enter_cup": string;
+  /** next or previous turns to another goal, goal:<n> opens one, seen says the page showed its changes. */
+  "notebook_action": string;
   /** The place the player chose to go to. */
   "choose_destination": unknown;
   /** Closes the list and stays. */
@@ -3883,6 +3941,10 @@ export interface Options {
   "reduce_flashes": boolean;
   /** The screens' decorative motion stands still. */
   "reduced_motion": boolean;
+  /** Which of the island notebook's three designs is shown: book, board or map. */
+  "notebook_style": string;
+  /** Whether the story gives hints for the island notebook. */
+  "notebook_hints": boolean;
   /** Nature sound on the original's maps. */
   "island_nature": boolean;
   /** The developer tools: the hidden menu's switch. */
@@ -4492,7 +4554,7 @@ export interface PlayerCity {
 
 /** A row of what options.list gives. */
 export interface OptionsList {
-  name: "angemon_event_zone" | "animated_icons" | "antialiasing" | "auto_pause" | "auto_quality" | "autosave" | "battle_bag_filter" | "battle_bits" | "battle_speed" | "battle_start_stance" | "battle_system" | "boosted_techniques" | "bulk_trades" | "camera_depth" | "canonical_stages" | "card_motion" | "card_shop" | "care_bubbles" | "care_menu" | "chibi_style" | "choose_egg_after_lives_lost" | "continuous_music" | "coop_difficulty" | "coop_open_to_join" | "coop_roam" | "damage_arrows" | "danger_alert" | "dev_tools" | "difficulty" | "digital_time" | "effects_volume" | "enemy_hp_bars" | "enhanced_lighting" | "evolution_requirements" | "evolution_timer_info" | "extra_toilets" | "fair_trades" | "farm_bubble" | "fast_tallies" | "favorite_food" | "frame_limit" | "frame_tall_partner" | "free_exploration" | "fullscreen" | "game_speed" | "generous_talk" | "graphics_preset" | "gym_sessions" | "hd_scenery" | "hold_to_cancel_evolution" | "island_nature" | "item_art" | "language" | "living_maps" | "long_names" | "map_art" | "menu_vitals" | "minimap" | "minimap_enemies" | "minimap_items" | "minimap_size" | "minimap_visible" | "model_characters" | "music_volume" | "name_spacing" | "nature_volume" | "need_bubble_stack" | "need_bubble_style" | "need_meters" | "optional_partner_name" | "poop_cleanup" | "quick_battle_start" | "random_eligible_evolution" | "rare_items" | "reduce_flashes" | "reduced_motion" | "refresh_rate" | "remember_chart_place" | "render_scale" | "reverb" | "roaming_rare_chance" | "save_notice" | "scenery_quality" | "seasons" | "shadows" | "shop_extras" | "shop_job_bar" | "shop_job_mode" | "skip_evolution" | "smooth_motion" | "sprint" | "status_extras" | "stream_effects" | "text_font" | "texture_filter" | "touch_opacity" | "touch_scale" | "translated_signs" | "ui_addon" | "ui_plugins" | "ui_scale" | "ui_skin" | "vivid_colors" | "vsync" | "walk_as_rookie" | "walk_control" | "weather" | "weather_effects" | "whamon_in_water" | "widescreen_pictures" | "wild_evolution" | "world_map";
+  name: "angemon_event_zone" | "animated_icons" | "antialiasing" | "auto_pause" | "auto_quality" | "autosave" | "battle_bag_filter" | "battle_bits" | "battle_speed" | "battle_start_stance" | "battle_system" | "boosted_techniques" | "bulk_trades" | "camera_depth" | "canonical_stages" | "card_motion" | "card_shop" | "care_bubbles" | "care_menu" | "chibi_style" | "choose_egg_after_lives_lost" | "continuous_music" | "coop_difficulty" | "coop_open_to_join" | "coop_roam" | "damage_arrows" | "danger_alert" | "dev_tools" | "difficulty" | "digital_time" | "effects_volume" | "enemy_hp_bars" | "enhanced_lighting" | "evolution_requirements" | "evolution_timer_info" | "extra_toilets" | "fair_trades" | "farm_bubble" | "fast_tallies" | "favorite_food" | "frame_limit" | "frame_tall_partner" | "free_exploration" | "fullscreen" | "game_speed" | "generous_talk" | "graphics_preset" | "gym_sessions" | "hd_scenery" | "hold_to_cancel_evolution" | "island_nature" | "item_art" | "language" | "living_maps" | "long_names" | "map_art" | "menu_vitals" | "minimap" | "minimap_enemies" | "minimap_items" | "minimap_size" | "minimap_visible" | "model_characters" | "music_volume" | "name_spacing" | "nature_volume" | "need_bubble_stack" | "need_bubble_style" | "need_meters" | "notebook_hints" | "notebook_style" | "optional_partner_name" | "poop_cleanup" | "quick_battle_start" | "random_eligible_evolution" | "rare_items" | "reduce_flashes" | "reduced_motion" | "refresh_rate" | "remember_chart_place" | "render_scale" | "reverb" | "roaming_rare_chance" | "save_notice" | "scenery_quality" | "seasons" | "shadows" | "shop_extras" | "shop_job_bar" | "shop_job_mode" | "skip_evolution" | "smooth_motion" | "sprint" | "status_extras" | "stream_effects" | "text_font" | "texture_filter" | "touch_opacity" | "touch_scale" | "translated_signs" | "ui_addon" | "ui_plugins" | "ui_scale" | "ui_skin" | "vivid_colors" | "vsync" | "walk_as_rookie" | "walk_control" | "weather" | "weather_effects" | "whamon_in_water" | "widescreen_pictures" | "wild_evolution" | "world_map";
   kind: string;
   label_key: string;
   help_key: string;
@@ -7093,6 +7155,43 @@ export interface EntryIds {
   "card_duel/Option/reduced_motion": 2311;
   "card_duel/Report/card_duel.fingers": 2312;
   "hud/Setting/hud.minimap_exit": 2313;
+  "pause_menu/Option/notebook_style": 2314;
+  "pause_menu/Option/notebook_hints": 2315;
+  "pause_menu/Setting/notebook.owned": 2316;
+  "notebook/Option/notebook_style": 2317;
+  "notebook/Option/notebook_hints": 2318;
+  "notebook/Option/reduced_motion": 2319;
+  "notebook/Option/graphics_preset": 2320;
+  "notebook/Setting/season": 2321;
+  "notebook/Setting/notebook.revision": 2322;
+  "notebook/Setting/notebook.owned": 2323;
+  "notebook/Setting/notebook.title": 2324;
+  "notebook/Setting/notebook.ask": 2325;
+  "notebook/Setting/notebook.map": 2326;
+  "notebook/Setting/notebook.map_title": 2327;
+  "notebook/Setting/notebook.goals": 2328;
+  "notebook/Setting/notebook.goal": 2329;
+  "notebook/Setting/notebook.goal.title": 2330;
+  "notebook/Setting/notebook.goal.stamp": 2331;
+  "notebook/Setting/notebook.goal.picture": 2332;
+  "notebook/Setting/notebook.done": 2333;
+  "notebook/Setting/notebook.tallies": 2334;
+  "notebook/Setting/notebook.tally.<n>.label": 2335;
+  "notebook/Setting/notebook.tally.<n>.count": 2336;
+  "notebook/Setting/notebook.tally.<n>.goal": 2337;
+  "notebook/Setting/notebook.entries": 2338;
+  "notebook/Setting/notebook.entry.<n>.id": 2339;
+  "notebook/Setting/notebook.entry.<n>.level": 2340;
+  "notebook/Setting/notebook.entry.<n>.seen": 2341;
+  "notebook/Setting/notebook.entry.<n>.name": 2342;
+  "notebook/Setting/notebook.entry.<n>.place": 2343;
+  "notebook/Setting/notebook.entry.<n>.note.<n>": 2344;
+  "notebook/Setting/notebook.entry.<n>.drawing": 2345;
+  "notebook/Setting/notebook.entry.<n>.x": 2346;
+  "notebook/Setting/notebook.entry.<n>.y": 2347;
+  "notebook/Command/notebook_action": 2348;
+  "notebook/Setting/notebook.tab.<n>.icon": 2349;
+  "notebook/Setting/notebook.goal.finished": 2350;
 }
 
 /** The index of every screen (contract.ids), by which a backend is told what to show. */
@@ -7183,4 +7282,5 @@ export interface ScreenIds {
   "card_deck": 83;
   "controls": 84;
   "calendar": 85;
+  "notebook": 86;
 }

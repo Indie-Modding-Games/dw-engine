@@ -53,6 +53,7 @@ public:
         on<OptionId::BoostedTechniques>(&S::playOption<OptionId::BoostedTechniques>),
         on<OptionId::WeatherEffects>(&S::playOption<OptionId::WeatherEffects>),
         on<OptionId::CardShop>(&S::playOption<OptionId::CardShop>),
+        on<OptionId::NotebookHints>(&S::playOption<OptionId::NotebookHints>),
         on<OptionId::FairTrades>(&S::playOption<OptionId::FairTrades>),
         on<OptionId::WildEvolution>(&S::playOption<OptionId::WildEvolution>),
         on<OptionId::EnemyHpBars>(&S::enemyHpBars),

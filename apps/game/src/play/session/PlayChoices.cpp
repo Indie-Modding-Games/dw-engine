@@ -9,6 +9,7 @@
 #include <FieldParts.hpp>
 #include <GameSession.hpp>
 #include <MedalsAdapter.hpp>
+#include <Notebook.hpp>
 #include <PlayerToolsAdapter.hpp>
 #include <SessionFieldFacts.hpp>
 #include <ShopJobAdapter.hpp>
@@ -111,6 +112,8 @@ constexpr std::array PlayOptions{
     PlayOption{
         .setting = WeatherEffectsSetting, .saved = &RuleSettings::weatherEffects, .fallback = true},
     PlayOption{.setting = CardShopSetting, .saved = &RuleSettings::cardShop, .fallback = true},
+    PlayOption{
+        .setting = NotebookHintsSetting, .saved = &TweakSettings::notebookHints, .fallback = true},
     PlayOption{.setting = FairTradesSetting, .saved = &RuleSettings::fairTrades, .fallback = true},
     PlayOption{.setting = WildEvolutionSetting, .saved = &RuleSettings::wildEvolution},
     PlayOption{.setting = ReduceFlashesSetting, .saved = &UiSettings::reduceFlashes},
@@ -169,8 +172,15 @@ void applyStoryImprovements(PlayParts& parts, const UserSettings& settings) {
   setup.setImprovement(AngemonZone, settings.tweaks.angemonEventZone.value_or(true));
   setup.setImprovement(WhamonInWater, settings.tweaks.whamonInWater.value_or(true));
   setup.setImprovement(Additions, !keepsOriginalContent(settings));
-  setup.setImprovement(MapArt, mapArtOf(parts.core.modeOptions.storyMapArt(settings)) ==
-                                   assets::MapArt::Retail);
+  const bool renewedMaps =
+      mapArtOf(parts.core.modeOptions.storyMapArt(settings)) == assets::MapArt::Retail;
+  setup.setImprovement(MapArt, renewedMaps);
+  if (parts.core.game.systems.world.notebook != nullptr) {
+    parts.core.game.systems.world.notebook->setOptions(
+        {.hints = settings.tweaks.notebookHints.value_or(true),
+         .additions = !keepsOriginalContent(settings),
+         .renewedMaps = renewedMaps});
+  }
 }
 
 // Publishes the on/off play options; the medals take those switched off.

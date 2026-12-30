@@ -48,6 +48,7 @@ enum class StoryScreen : std::uint8_t {
   // (UnnamedCardMarket first, then the CardMarketTab): the shop of card packs (card_market), waited
   // for.
   CardMarket,
+  Notebook, // engine routine 271: the island notebook, waited for
 };
 
 // A screen a routine asks the app for. `waits`: the script waits until the app closes it.

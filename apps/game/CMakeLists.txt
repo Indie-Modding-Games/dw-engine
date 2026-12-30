@@ -203,6 +203,7 @@ dwe_add_app_core(game_core
         src/core/settings/BattleRewardOptions.cpp
         src/core/settings/MapLayersOptions.cpp
         src/core/settings/CardMotionOptions.cpp
+        src/core/settings/NotebookStyleOptions.cpp
         src/core/settings/NeedBubbleOptions.cpp
         src/core/settings/StyleNotice.cpp
         src/core/settings/StyleOptions.cpp
@@ -314,6 +315,7 @@ dwe_add_app_core(game_core
         src/partner_events.cpp
         src/partner/menu/PartnerMenu.cpp
         src/calendar/CalendarPage.cpp
+        src/notebook/NotebookPage.cpp
         src/collections/CollectionViews.cpp
         src/collections/MedalGridPublisher.cpp
         src/collections/CupListPublisher.cpp

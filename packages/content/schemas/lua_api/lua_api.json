@@ -1,5 +1,5 @@
 {
-  "version": "1.10.0",
+  "version": "1.11.0",
   "event_table_version": 1,
   "events": [
     {"name": "field.map_entered", "fields": [{"name": "map", "type": "string"}, {"name": "previous", "type": "string?"}]},
