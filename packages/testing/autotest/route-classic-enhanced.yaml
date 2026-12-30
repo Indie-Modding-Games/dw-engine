@@ -29,6 +29,11 @@ steps:
   - expect_setting: {options.variant: modes.classic_name}
   - expect_setting: {options.locked.rare_items: true}
   - expect_setting: {difficulty: normal}
+  # It starts with the original's look and rules, which stay the player's to change.
+  - expect_setting: {map_art: classic}
+  - expect_setting: {item_art: classic}
+  - expect_setting: {weather_effects: false}
+  - expect_setting: {shop_job_mode: original}
   - wait: {setting: {screen_fade: 0}, timeout: 10}
   - script: save("slot_01")
   - wait: {seconds: 1}
@@ -56,6 +61,8 @@ steps:
   - wait: {shown: main_menu, seconds: 2, timeout: 15}
   - expect_setting: {options.variant: ""}
   - expect_setting: {options.locked.rare_items: false}
+  - expect_setting: {map_art: retail}
+  - expect_setting: {item_art: retail}
   # The original look (and the skins built on it) opens on its landing screen, which Return passes; the modern one
   # shows the menu right away.
   - when:

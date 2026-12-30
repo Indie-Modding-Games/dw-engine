@@ -23,6 +23,8 @@ struct MapDayLight {
   float clouds = 0.0F;
   // The haze over the far ground, 0 to 1: the most at dawn.
   float haze = 0.0F;
+  // How far the characters are in the light of the moon, 0 to 1.
+  float moonlight = 0.0F;
 
   bool operator==(const MapDayLight&) const = default;
 };

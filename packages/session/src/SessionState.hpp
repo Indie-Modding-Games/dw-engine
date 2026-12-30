@@ -14,12 +14,30 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace dwe::session {
 
 // The systems' random numbers start from the seed after the partner's, so the two do not repeat
 // each other.
 inline constexpr std::uint64_t SystemsSeedOffset = 1;
+
+// How the playthrough is played, saved in its own section.
+struct ModeState {
+  // The game mode (packages/game/modes).
+  std::string id{game::modes::DefaultMode};
+  // The battle system its battles play (docs/architecture/folder-battle.md).
+  std::string battle{game::modes::DefaultBattle};
+  // The options this playthrough keeps for itself, over the player's settings.
+  std::vector<game::modes::OptionPin> ownOptions;
+};
+
+// The game was finished (MAIN_STATE 2): a save made now loads into the after-game with its movie,
+// and continues on `map` when the ending's save named one.
+struct EndingState {
+  bool cleared = false;
+  std::optional<std::string> map;
+};
 
 // What a session keeps of the playthrough, which its save sections write and read. Not movable: the
 // partner points to the rules here.
@@ -51,17 +69,10 @@ struct SessionState {
   bool playing = false;
   TamerState tamer;
   std::optional<FieldPlace> savedPlace;
-  // The game was finished (MAIN_STATE 2): a save made now loads into the after-game with its
-  // movie, and continues on `clearedMap` when the ending's save named one.
-  bool cleared = false;
-  std::optional<std::string> clearedMap;
-  // The game mode the playthrough plays (packages/game/modes), saved in its own section.
-  std::string mode{game::modes::DefaultMode};
+  EndingState ending;
+  ModeState mode;
   // The randomized run's settings and the ruleset's randomizer rules, saved in their own section.
   game::randomizer::Randomizer randomizer;
-  // The battle system its battles play (docs/architecture/folder-battle.md), saved with the
-  // mode.
-  std::string battle{game::modes::DefaultBattle};
   const game::field::Field* field = nullptr;
 };
 

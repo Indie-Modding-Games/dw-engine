@@ -1,6 +1,8 @@
 #include <FileSystem.hpp>
 #include <GameMode.hpp>
 #include <ModeCatalog.hpp>
+#include <Ui.hpp>
+#include <UiFrame.hpp>
 #include <VirtualFileSystem.hpp>
 
 #include <doctest/doctest.h>
@@ -12,6 +14,8 @@
 #include <variant>
 #include <vector>
 
+#include "GamePackUi.hpp"
+#include "OwnOptions.hpp"
 #include "core/settings/StyleOptions.hpp"
 #include "core/settings/UserSettings.hpp"
 #include "mode_options.hpp"
@@ -21,6 +25,7 @@
 using dwe::app::mapArtOf;
 using dwe::app::ModeOptions;
 using dwe::app::NewGameModes;
+using dwe::app::OwnOptions;
 using dwe::app::pinnedUiValue;
 using dwe::app::PlayStart;
 using dwe::app::UserSettings;
@@ -198,6 +203,52 @@ TEST_CASE("a mode fixes only the options a game applies from its settings") {
   ModeOptions fixed{&mode, nullptr};
   CHECK_FALSE(fixed.fixes("smooth_motion"));
   CHECK(fixed.fixes("difficulty"));
+}
+
+TEST_CASE("a new Classic game starts with the original's look, and its player may change it") {
+  const ModeCatalog modes = shippedModes();
+  const GameMode* classic = modes.find(dwe::game::modes::ClassicMode);
+  REQUIRE(classic != nullptr);
+  CHECK(classic->start.size() == dwe::app::StartOptions.size());
+  OwnOptions options{classic->start, nullptr};
+  CHECK(options.pins() == classic->start);
+  const UserSettings played = options.over(everythingOn());
+  CHECK(mapArtOf(played.ui.mapArt) == dwe::assets::MapArt::Classic);
+  CHECK(played.ui.itemArt == "classic");
+  CHECK(played.rules.weatherEffects == false);
+  CHECK(played.rules.shopJobMode == "original");
+  CHECK_FALSE(ModeOptions{classic, nullptr}.fixes("map_art"));
+
+  CHECK(options.keep({.name = "map_art", .value = std::string{"retail"}}));
+  CHECK(options.keep({.name = "weather_effects", .value = true}));
+  CHECK_FALSE(options.keep({.name = "battle_speed", .value = std::string{"fast"}}));
+  const UserSettings changed = options.over({});
+  CHECK(changed.ui.mapArt == "retail");
+  CHECK(changed.rules.weatherEffects == true);
+  CHECK(changed.ui.itemArt == "classic");
+  // A save from before the start options keeps none and plays the player's settings.
+  CHECK(mapArtOf(OwnOptions{{}, nullptr}.over({}).ui.mapArt) == dwe::assets::MapArt::Retail);
+}
+
+TEST_CASE("a co-op host's value goes over the game's own, and the player's come back at the end") {
+  const std::vector<dwe::game::modes::OptionPin> own{
+      {.option = "weather_effects", .value = "false"},
+      {.option = "smooth_motion", .value = "false"}};
+  const dwe::app::test::GamePackUi pack{"en"};
+  dwe::ui::UiFrame& ui = *pack.ui;
+  ui.setSetting("weather_effects", true);
+  {
+    const OwnOptions kept{own, &ui};
+    ModeOptions options{nullptr, &ui};
+    CHECK(kept.pins().size() == 1);
+    CHECK(std::get<bool>(ui.setting("weather_effects")) == false);
+    const std::vector<dwe::game::modes::OptionPin> host{
+        {.option = "weather_effects", .value = "true"}};
+    options.followHost(host);
+    CHECK(options.refuse("weather_effects"));
+    CHECK(options.over(kept.over({})).rules.weatherEffects == true);
+  }
+  CHECK(std::get<bool>(ui.setting("weather_effects")));
 }
 
 TEST_CASE("a fixed value is published as the option's own kind") {

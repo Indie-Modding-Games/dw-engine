@@ -74,23 +74,23 @@ void SessionProgress::restart(PlayerNames names, double playSeconds) {
 }
 
 bool SessionProgress::gameCleared() const {
-  return parts_->state->cleared;
+  return parts_->state->ending.cleared;
 }
 
 void SessionProgress::markGameCleared(std::optional<std::string> continueMap) {
   core::logDebug("[port:save] gameClearSave (main_menu.c:5322): MAIN_STATE 2, continues on {}",
                  continueMap.value_or("the current map"));
-  parts_->state->cleared = true;
-  parts_->state->clearedMap = std::move(continueMap);
+  parts_->state->ending.cleared = true;
+  parts_->state->ending.map = std::move(continueMap);
 }
 
 void SessionProgress::resumeStory() {
   SessionState& state = *parts_->state;
-  if (state.cleared) {
+  if (state.ending.cleared) {
     core::logDebug("[port:save] openSaveMachine (main_menu.c:5276): MAIN_STATE 1");
   }
-  state.cleared = false;
-  state.clearedMap.reset();
+  state.ending.cleared = false;
+  state.ending.map.reset();
 }
 
 } // namespace dwe::session

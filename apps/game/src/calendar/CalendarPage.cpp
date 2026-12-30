@@ -17,7 +17,7 @@ namespace {
 using session::CupState;
 using session::OutlookCup;
 
-constexpr std::string_view RevisionSetting = "calendar.revision";
+constexpr std::string_view CalendarRevisionSetting = "calendar.revision";
 constexpr std::string_view ArenaOpenSetting = "calendar.arena_open";
 constexpr std::string_view PartnerSetting = "calendar.partner";
 constexpr std::string_view DaysSetting = "calendar.days";
@@ -117,7 +117,7 @@ void CalendarPage::publish(const Moment& now) {
   }
   publishDays(cups);
   publishEntry(cups, now);
-  ui.setSetting(RevisionSetting, static_cast<double>(++revision_));
+  ui.setSetting(CalendarRevisionSetting, static_cast<double>(++revision_));
 }
 
 void CalendarPage::publishDays(const std::vector<OutlookCup>& cups) const {

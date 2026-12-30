@@ -174,3 +174,21 @@ TEST_CASE("a game saves its battle system with the mode; a save without one play
   REQUIRE(loaded->saves().loadFile(file));
   CHECK(loaded->rules().battleSystem() == "classic");
 }
+
+TEST_CASE("a game saves the options it keeps for itself; a save without them keeps none") {
+  const TestPacks packs;
+  const auto session = newGame(packs, nullptr, 7);
+  CHECK(session->rules().ownOptions().empty());
+  CHECK(session->saves().saveFile().value().sections.at("mode").state.find("options") == nullptr);
+  const std::vector<dwe::game::modes::OptionPin> own{
+      {.option = "map_art", .value = "classic"}, {.option = "weather_effects", .value = "false"}};
+  session->rules().setOwnOptions(own);
+
+  SaveFile file = throughText(session->saves().saveFile().value());
+  const auto loaded = newGame(packs, nullptr, 99);
+  REQUIRE(loaded->saves().loadFile(file));
+  CHECK(loaded->rules().ownOptions() == own);
+  file.sections.erase("mode");
+  REQUIRE(loaded->saves().loadFile(file));
+  CHECK(loaded->rules().ownOptions().empty());
+}

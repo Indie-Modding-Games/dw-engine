@@ -25,13 +25,13 @@ bool CommandDispatch::AppExit::quit() {
   return true;
 }
 
-bool CommandDispatch::refusesFixedOption(const ui::UiCommand& command) {
+bool CommandDispatch::takesModeOption(const ui::UiCommand& command) {
   PlaySession* play = deps_.flow.playing();
-  return play != nullptr && play->refusesFixedOption(command);
+  return play != nullptr && play->takesModeOption(command);
 }
 
 bool CommandDispatch::take(const ui::UiCommand& command) {
-  if (deps_.router.route(command) || refusesFixedOption(command)) {
+  if (deps_.router.route(command) || takesModeOption(command)) {
     return true;
   }
   if (const routing::RouteOutcome option = deps_.options.dispatch(command);

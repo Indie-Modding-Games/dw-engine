@@ -21,6 +21,7 @@
 #include <StoryScenes.hpp>
 #include <Ui.hpp>
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -261,7 +262,23 @@ void wireScreens(PlayParts& parts) {
   }
 }
 
-assets::MapArt mapArtOf(const PlayContext& context) {
+// A new game keeps its mode's start options for itself; a co-op guest plays the host's.
+void startOwnOptions(const PlayContext& context, const PlayStart& start,
+                     session::GameSession& session) {
+  if (start.load || start.coopGuest()) {
+    return;
+  }
+  if (const game::modes::GameMode* mode = modeOf(context.modes, session); mode != nullptr) {
+    session.rules().setOwnOptions(mode->start);
+  }
+}
+
+assets::MapArt mapArtOf(const PlayContext& context, const session::GameSession& session) {
+  const auto& own = session.rules().ownOptions();
+  if (const auto found = std::ranges::find(own, MapArtSetting, &game::modes::OptionPin::option);
+      found != own.end()) {
+    return app::mapArtOf(found->value);
+  }
   return context.userSettings != nullptr ? app::mapArtOf(context.userSettings->ui.mapArt)
                                          : assets::MapArt::Classic;
 }
@@ -293,6 +310,7 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
     return std::unexpected{game.error()};
   }
   session::GameSession& session = *game->session;
+  startOwnOptions(context, start, session);
   if (context.composition != nullptr) {
     reportSaveFallbacks(*game, context.composition->modules().report);
   }
@@ -321,7 +339,7 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
                                          game->systems.raising.tools, *game->systems.world.story),
        .writeTrigger = session::fieldTriggerWriter(*game->systems.world.story),
        .explore = false,
-       .mapArt = mapArtOf(context),
+       .mapArt = mapArtOf(context, session),
        .shortOfMemory = context.userSettings != nullptr && context.userSettings->maps.shortOfMemory,
        .figures = &game->systems.world.figures->store(),
        .upscaleCache = context.upscaleCache});

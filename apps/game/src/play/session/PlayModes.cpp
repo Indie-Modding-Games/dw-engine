@@ -51,8 +51,17 @@ void PlayModes::setAutosaveEnabled(bool on) {
   parts_.core.game.session->autosave().setAutosaveEnabled(on);
 }
 
-bool PlayModes::refusesFixedOption(const ui::UiCommand& command) {
-  return parts_.core.modeOptions.refuse(command.name);
+bool PlayModes::takesModeOption(const ui::UiCommand& command) {
+  if (parts_.core.modeOptions.refuse(command.name)) {
+    return true;
+  }
+  OwnOptions& own = parts_.core.ownOptions;
+  if (!own.keep(command)) {
+    return false;
+  }
+  parts_.core.game.session->rules().setOwnOptions(own.pins());
+  playing::applyPlayOptions(parts_);
+  return true;
 }
 
 void PlayModes::changeBattleSystem(std::string_view name) {

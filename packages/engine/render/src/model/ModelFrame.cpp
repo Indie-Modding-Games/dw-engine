@@ -47,16 +47,17 @@ void ModelFrame::submit(const ModelInstance& instance, std::span<const glm::mat4
   for (const glm::mat4& joint : joints) {
     joints_.push_back(instance.world * joint);
   }
-  submitted_.push_back({.model = instance.model,
-                        .world = instance.world,
+  submitted_.push_back({.drawn = {.model = instance.model,
+                                  .tint = instance.tint,
+                                  .lift = instance.lift,
+                                  .pale = instance.pale,
+                                  .texelOffset = instance.texelOffset,
+                                  .rim = instance.rim,
+                                  .again = instance.again,
+                                  .additive = instance.additive},
+                        .place = instance.world[3],
                         .firstJoint = first,
-                        .jointCount = count,
-                        .tint = instance.tint,
-                        .lift = instance.lift,
-                        .pale = instance.pale,
-                        .texelOffset = instance.texelOffset,
-                        .again = instance.again,
-                        .additive = instance.additive});
+                        .jointCount = count});
 }
 
 void ModelFrame::clear() {
@@ -90,15 +91,9 @@ void ModelFrame::prepareInstances(rhi::UploadRing& ring) {
     if (!joints) {
       break;
     }
-    prepared_.push_back({.model = instance.model,
-                         .viewDepth = (camera_.view * instance.world[3]).z,
-                         .joints = joints->address,
-                         .tint = instance.tint,
-                         .lift = instance.lift,
-                         .pale = instance.pale,
-                         .texelOffset = instance.texelOffset,
-                         .again = instance.again,
-                         .additive = instance.additive});
+    PreparedModel& model = prepared_.emplace_back(instance.drawn);
+    model.viewDepth = (camera_.view * instance.place).z;
+    model.joints = joints->address;
   }
 }
 

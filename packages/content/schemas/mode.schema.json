@@ -74,6 +74,20 @@
         ]
       }
     },
+    "start": {
+      "description": "The options a new game of the mode starts with, by name, at one value each (as in options). Its player may change them; the change is saved with that game and the player's settings keep theirs. Only options of the style group no mode fixes: map_art, item_art, weather_effects and shop_job_mode.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": [
+          "boolean",
+          "string",
+          "integer"
+        ]
+      }
+    },
     "randomizer": {
       "type": "boolean",
       "description": "Whether a new game of the mode may be a randomized run (docs/modules/game/randomizer.md). Off by default."

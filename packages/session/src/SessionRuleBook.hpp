@@ -2,6 +2,7 @@
 
 #include <CoreError.hpp>
 #include <GameClock.hpp>
+#include <GameMode.hpp>
 #include <PartnerRules.hpp>
 #include <Randomizer.hpp>
 #include <RulesetStore.hpp>
@@ -46,6 +47,9 @@ public:
   // ClassicBattle or FolderBattle; the next battle plays the one set.
   [[nodiscard]] const std::string& battleSystem() const;
   core::Result<void> setBattleSystem(std::string_view battle);
+  // The options this playthrough keeps for itself, over the player's settings (GameMode::start).
+  [[nodiscard]] const std::vector<game::modes::OptionPin>& ownOptions() const;
+  void setOwnOptions(std::vector<game::modes::OptionPin> options);
   // The seed of every random roll of the playthrough.
   [[nodiscard]] std::uint64_t seed() const;
 

@@ -192,7 +192,7 @@ void ActorPoses::submit(const FieldActor& actor, float alpha, const ActorLook& l
     }
     joints = kept;
   }
-  const GroundTint ground = look.additive ? GroundTint{} : groundTint(core_, pose.position);
+  const GroundTint ground = look.additive ? GroundTint{} : characterTint(core_, pose.position);
   // A fighter comes out of the mist as the battle's light comes up.
   const float again = look.overMist ? 1.0F : (actor.fighter ? core_.frame.fightLit : 0.0F);
   core_.models->submit({.model = actor.handle,
@@ -201,6 +201,7 @@ void ActorPoses::submit(const FieldActor& actor, float alpha, const ActorLook& l
                         .tint = look.tint * ground.tint,
                         .lift = look.lift,
                         .pale = ground.pale,
+                        .rim = ground.rim,
                         .again = again * core_.frame.shownOverMist,
                         .additive = look.additive});
 }

@@ -21,6 +21,7 @@ struct PreparedModel {
   glm::vec3 lift{0.0F};
   float pale = 0.0F;
   glm::vec2 texelOffset{0.0F};
+  glm::vec2 rim{0.0F};
   float again = 0.0F;
   bool additive = false;
 };
@@ -46,16 +47,11 @@ public:
 
 private:
   struct Submitted {
-    ModelHandle model;
-    glm::mat4 world;
+    // All but its depth and its joints, which prepare() knows.
+    PreparedModel drawn;
+    glm::vec4 place{0.0F};
     std::size_t firstJoint = 0;
     std::size_t jointCount = 0;
-    glm::vec4 tint{1.0F};
-    glm::vec3 lift{0.0F};
-    float pale = 0.0F;
-    glm::vec2 texelOffset{0.0F};
-    float again = 0.0F;
-    bool additive = false;
   };
 
   void prepareInstances(rhi::UploadRing& ring);

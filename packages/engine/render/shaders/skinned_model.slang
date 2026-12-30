@@ -33,6 +33,10 @@ static const uint FlagSmooth = 4;
 
 static const float3 Brightness = float3(0.2126, 0.7152, 0.0722);
 
+// The moon on an edge, and how far a face must have turned from the eye to be one.
+static const float3 MoonRim = float3(0.16, 0.30, 0.42);
+static const float RimFrom = 0.7;
+
 struct Push {
     // One matrix per joint, as its columns: world * joint * inverse bind.
     uint64_t joints;
@@ -49,7 +53,9 @@ struct Push {
     // The texel coordinates' offset in texture units (render::ModelInstance::texelOffset); a texture
     // with one repeats.
     float2 uvOffset;
-    float2 padding;
+    // Which way the lit edges face in the window, to the right and up, as long as the light is strong
+    // (render::ModelInstance::rim).
+    float2 rim;
 };
 
 [[vk::push_constant]]
@@ -79,6 +85,15 @@ struct VertexOut {
 
 Frame* frameOf() {
     return (Frame*)push.frame;
+}
+
+// How much of the moon the edge has whose normal this is.
+float rimLight(Frame* frame, float3 normal) {
+    const float3 ahead = normalize(float3(frame->viewProjection0.w, frame->viewProjection1.w, frame->viewProjection2.w));
+    const float3 row = float3(frame->viewProjection0.x, frame->viewProjection1.x, frame->viewProjection2.x);
+    const float3 across = normalize(row - ahead * dot(row, ahead));
+    const float2 facing = float2(dot(normal, across), dot(normal, cross(across, ahead)));
+    return smoothstep(RimFrom, 1.0, length(facing)) * saturate(dot(facing, push.rim));
 }
 
 [shader("vertex")]
@@ -123,6 +138,9 @@ float4 fragmentMain(VertexOut input) : SV_Target {
         light += max(dot(normal, -frame->lightDirection1.xyz), 0.0) * frame->lightColor1.rgb;
         light += max(dot(normal, -frame->lightDirection2.xyz), 0.0) * frame->lightColor2.rgb;
         color *= clamp(light, 0.0, 2.0);
+        if (any(push.rim != 0.0)) {
+            color += MoonRim * rimLight(frame, normal);
+        }
     }
     return float4(min(color, 1.0), push.blendAlpha);
 }

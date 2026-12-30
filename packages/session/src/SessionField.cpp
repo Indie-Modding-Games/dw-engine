@@ -37,8 +37,8 @@ std::optional<FieldPlace> SessionState::currentPlace() const {
 
 std::optional<FieldPlace> SessionState::continuePlace() const {
   std::optional<FieldPlace> place = currentPlace();
-  if (place && clearedMap) {
-    place->map = *clearedMap;
+  if (place && ending.map) {
+    place->map = *ending.map;
     place->goneNpcs.clear();
   }
   return place;

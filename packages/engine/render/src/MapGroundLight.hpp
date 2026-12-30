@@ -33,6 +33,9 @@ public:
   [[nodiscard]] bool empty() const { return columns_ == 0; }
   // The light at a background pixel as the ground is shown, per channel and linear: 1 by day.
   [[nodiscard]] glm::vec3 at(glm::vec2 pixel, const LayeredPush& shown) const;
+  // Which way it grows from there, to the right and up: about 1 long next to a lamp, 0 where the
+  // ground is lit the same all round.
+  [[nodiscard]] glm::vec2 lampSide(glm::vec2 pixel, const LayeredPush& shown) const;
 
 private:
   // The stored colour of a picture at a place of the map, 0 to 1.
@@ -66,5 +69,13 @@ private:
 // How much of its hue a model loses in that light, 0 by day (ModelInstance::pale): a pure yellow
 // has no blue to give back, and would stay as bright and warm at night as by day.
 [[nodiscard]] float modelPaleness(glm::vec3 modelLight);
+
+// That light on a character, `night` 0 to 1: darker and of the blue of the night, the less the
+// nearer a lamp is. `fighting`, 0 to 1, leaves only the blue.
+[[nodiscard]] glm::vec3 nightLight(glm::vec3 modelLight, float night, float fighting = 0.0F);
+
+// The side of the window, to the right and up, whose edges the moon lights: its own, or that of the
+// lamp near by (MapGroundLight::lampSide).
+[[nodiscard]] glm::vec2 rimSide(glm::vec2 lampSide);
 
 } // namespace dwe::render

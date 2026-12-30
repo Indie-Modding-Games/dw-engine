@@ -199,7 +199,7 @@ session::MedalOptions publishOnOff(ui::Ui& ui, const UserSettings& settings) {
 } // namespace
 
 UserSettings playSettings(const PlayParts& parts) {
-  return parts.core.modeOptions.over(parts.core.userSettings);
+  return parts.core.modeOptions.over(parts.core.ownOptions.over(parts.core.userSettings));
 }
 
 bool battleSystemSwitchable(const PlayParts& parts) {

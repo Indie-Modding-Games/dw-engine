@@ -35,7 +35,7 @@ game::save::SaveSummary summaryOf(const SessionParts& parts,
           .species = state.partner.state().species,
           .nickname = names.partner,
           .map = place ? place->map : std::string{},
-          .mode = state.mode,
+          .mode = state.mode.id,
           .randomizer = run.active() ? game::randomizer::runCode(run) : std::string{}};
 }
 

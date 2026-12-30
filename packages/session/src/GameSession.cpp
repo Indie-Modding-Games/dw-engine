@@ -137,10 +137,11 @@ void resetPlaythrough(SessionParts& parts, const NewGameRules& start, const NewG
   SessionState& state = *parts.state;
   state.tamer = {.level = start.tamerLevel, .look = choice.look};
   state.savedPlace.reset();
-  state.cleared = false;
-  state.clearedMap.reset();
-  state.mode = parts.desc.modeId;
-  state.battle = parts.desc.battle;
+  state.ending.cleared = false;
+  state.ending.map.reset();
+  state.mode.id = parts.desc.modeId;
+  state.mode.ownOptions.clear();
+  state.mode.battle = parts.desc.battle;
   parts.saves->startPlaythrough();
   parts.progress->restart({.tamer = choice.tamerName, .partner = choice.partnerName}, 0.0);
   parts.care->forgetEvents();

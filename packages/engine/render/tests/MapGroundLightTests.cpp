@@ -165,6 +165,46 @@ TEST_CASE("a character is never lost in the dark, nor much brighter than by day"
   CHECK(lamplight.b < lamplight.r);
 }
 
+TEST_CASE("the night turns a character darker and bluer, and the day and a lamp leave them") {
+  constexpr glm::vec3 Brightness{0.2126F, 0.7152F, 0.0722F};
+  const glm::vec3 dark = render::modelLight(glm::vec3{0.1F});
+  const glm::vec3 night = render::nightLight(dark, 1.0F) / dark;
+  CHECK(night.r == doctest::Approx(0.50F));
+  CHECK(night.g == doctest::Approx(0.62F));
+  CHECK(night.b == doctest::Approx(0.86F));
+  CHECK((render::nightLight(dark, 0.5F) / dark).r == doctest::Approx(0.75F));
+  CHECK(render::nightLight(dark, 0.0F) == dark);
+  const glm::vec3 lamplight = render::modelLight({3.0F, 2.0F, 1.0F});
+  CHECK(render::nightLight(lamplight, 1.0F) == lamplight);
+  // A ground that is blue already makes them no bluer.
+  const glm::vec3 moonlit = render::nightLight(render::modelLight({0.1F, 0.15F, 0.3F}), 1.0F);
+  CHECK(moonlit.b / moonlit.r == doctest::Approx(0.86F / 0.50F));
+  // Who fights turns as blue, but no darker.
+  const glm::vec3 fighter = render::nightLight(dark, 1.0F, 1.0F);
+  CHECK(fighter.b / fighter.r == doctest::Approx(0.86F / 0.50F));
+  CHECK(glm::dot(fighter, Brightness) == doctest::Approx(glm::dot(dark, Brightness)));
+}
+
+TEST_CASE("the moon lights the edge up and to the right, or a lamp the one towards it") {
+  const glm::vec2 moon = render::rimSide(glm::vec2{0.0F});
+  CHECK(moon.x > 0.5F);
+  CHECK(moon.y > 0.5F);
+  CHECK(glm::length(moon) == doctest::Approx(1.0F));
+
+  const render::MapGroundLight light = withLamp(picture(200, 200), picture(60, 60));
+  render::LayeredPush shown = hours(0.0F, 1.0F);
+  CHECK(glm::length(light.lampSide({20.0F, 40.0F}, shown)) == doctest::Approx(0.0F));
+  shown.lampChange[0] = 1.0F;
+  float brightest = 0.0F;
+  for (float x = 0.0F; x < Map.x; x += 4.0F) {
+    brightest = std::max(brightest, light.lampSide({x, 40.0F}, shown).x);
+  }
+  CHECK(brightest > 0.5F);
+  const glm::vec2 left = render::rimSide({-1.0F, 0.0F});
+  CHECK(left.x < -0.8F);
+  CHECK(glm::length(left) <= 1.0F);
+}
+
 TEST_CASE("a finished picture without layers lights them by its palettes") {
   assets::MapImages images;
   images.background = {.width = 160,

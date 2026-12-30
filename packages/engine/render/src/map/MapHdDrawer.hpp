@@ -38,6 +38,7 @@ public:
   };
   explicit MapHdDrawer(const Parts& parts) : parts_(parts) {}
 
+  [[nodiscard]] glm::vec2 lampSide(glm::vec3 feet) const;
   void draw(DrawContext& context) override;
   [[nodiscard]] std::optional<TextureScene> scene() const;
   [[nodiscard]] std::optional<glm::vec3> groundLight(glm::vec3 feet) const;

@@ -32,6 +32,7 @@ constexpr std::string_view EnemiesKey = "enemies";
 constexpr std::string_view ItemsKey = "items";
 constexpr std::string_view DropsKey = "drops";
 constexpr std::string_view ModeBattleKey = "battle";
+constexpr std::string_view ModeOptionsKey = "options";
 constexpr std::string_view PendingFramesKey = "pending_frames";
 constexpr std::string_view LevelKey = "level";
 constexpr std::string_view RaisedKey = "raised";
@@ -270,7 +271,7 @@ core::Result<YamlNode> FieldSave::write() const {
     }
   }
   // main_menu.c: writeSavegame keeps MAIN_STATE; only a finished game's (2) is written.
-  if (state_->cleared) {
+  if (state_->ending.cleared) {
     node.set(std::string{ClearedKey}, YamlNode::scalar("true"));
   }
   return node;
@@ -278,7 +279,7 @@ core::Result<YamlNode> FieldSave::write() const {
 
 core::Result<void> FieldSave::read(const YamlNode& state) {
   YamlReader reader;
-  state_->clearedMap.reset();
+  state_->ending.map.reset();
   // main_menu.c: loadSavegame: MAIN_STATE comes back from the save; only a finished game's is
   // written.
   const YamlNode* cleared = state.isMapping() ? state.find(ClearedKey) : nullptr;
@@ -290,7 +291,7 @@ core::Result<void> FieldSave::read(const YamlNode& state) {
       return std::unexpected{done.error()};
     }
     state_->savedPlace.reset();
-    state_->cleared = finished;
+    state_->ending.cleared = finished;
     return {};
   }
   // The partner's place came after the player's: a save without it puts the partner next to him.
@@ -319,7 +320,7 @@ core::Result<void> FieldSave::read(const YamlNode& state) {
     return std::unexpected{done.error()};
   }
   state_->savedPlace = std::move(*done);
-  state_->cleared = finished;
+  state_->ending.cleared = finished;
   return {};
 }
 
@@ -349,14 +350,22 @@ core::Result<void> RandomSave::read(const YamlNode& state) {
 
 core::Result<YamlNode> ModeSave::write() const {
   YamlNode node = YamlNode::mapping();
-  node.set(std::string{ModeIdKey}, YamlNode::scalar(state_->mode));
-  node.set(std::string{ModeBattleKey}, YamlNode::scalar(state_->battle));
+  node.set(std::string{ModeIdKey}, YamlNode::scalar(state_->mode.id));
+  node.set(std::string{ModeBattleKey}, YamlNode::scalar(state_->mode.battle));
+  if (!state_->mode.ownOptions.empty()) {
+    YamlNode options = YamlNode::mapping();
+    for (const game::modes::OptionPin& own : state_->mode.ownOptions) {
+      options.set(own.option, YamlNode::scalar(own.value));
+    }
+    node.set(std::string{ModeOptionsKey}, std::move(options));
+  }
   return node;
 }
 
 core::Result<void> ModeSave::read(const YamlNode& state) {
   YamlReader reader;
-  if (!reader.expectKeys(state, messages::ModeStateText, {ModeIdKey}, {ModeBattleKey})) {
+  if (!reader.expectKeys(state, messages::ModeStateText, {ModeIdKey},
+                         {ModeBattleKey, ModeOptionsKey})) {
     return std::unexpected{reader.error(messages::ModeStateText)};
   }
   std::string mode = reader.text(reader.field(state, ModeIdKey));
@@ -368,17 +377,25 @@ core::Result<void> ModeSave::read(const YamlNode& state) {
       reader.fail(*saved, core::formatMessage(messages::UnknownBattleSystem, battle));
     }
   }
+  std::vector<game::modes::OptionPin> own;
+  if (const YamlNode* saved = state.find(ModeOptionsKey); saved != nullptr) {
+    for (const core::YamlEntry& entry : saved->entries()) {
+      own.push_back({.option = entry.key, .value = reader.text(entry.value)});
+    }
+  }
   if (auto done = reader.finish(true, messages::ModeStateText); !done) {
     return std::unexpected{done.error()};
   }
-  state_->mode = std::string{game::modes::currentModeId(mode)};
-  state_->battle = std::move(battle);
+  state_->mode.id = std::string{game::modes::currentModeId(mode)};
+  state_->mode.battle = std::move(battle);
+  state_->mode.ownOptions = std::move(own);
   return {};
 }
 
 core::Result<void> ModeSave::readMissing() {
-  state_->mode = std::string{game::modes::DefaultMode};
-  state_->battle = std::string{game::modes::DefaultBattle};
+  state_->mode.id = std::string{game::modes::DefaultMode};
+  state_->mode.battle = std::string{game::modes::DefaultBattle};
+  state_->mode.ownOptions.clear();
   return {};
 }
 

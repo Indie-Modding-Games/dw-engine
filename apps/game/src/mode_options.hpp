@@ -1,5 +1,6 @@
 #pragma once
 
+#include <CoreError.hpp>
 #include <GameMode.hpp>
 #include <UiFrame.hpp>
 
@@ -38,6 +39,12 @@ inline constexpr std::array<std::string_view, 8> HostedOptions{
     "shop_job_mode",   "battle_bits", "roaming_rare_chance", "fair_trades"};
 
 [[nodiscard]] ui::UiValue pinnedUiValue(std::string_view text);
+// `settings` with each option at its pin's value; an error when an option does not take it.
+[[nodiscard]] core::Result<UserSettings> withPins(const UserSettings& settings,
+                                                  std::span<const game::modes::OptionPin> pins);
+// `settings` with every pin's value, or as they are when one can't be taken.
+[[nodiscard]] UserSettings settingsUnder(const UserSettings& settings,
+                                         std::span<const game::modes::OptionPin> pins);
 // HostedOptions and the maps' art as this game plays them, from what it published, to send to its
 // guests.
 [[nodiscard]] std::vector<game::modes::OptionPin> hostedOptions(const ui::UiFrame& ui);
