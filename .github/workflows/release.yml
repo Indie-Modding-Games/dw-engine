@@ -25,7 +25,9 @@ name: Release
 # they are that version, built with this run's values, and otherwise the publish jobs fetch
 # dw-launcher's release v<version> and sign it (packages/tooling/ci/launcher_reuse.sh). The Android
 # game bundle those APKs carry is built and published by the dw-android repository from a release
-# of this one; the phone takes each release's packs from the android-aarch64 package here.
+# of this one. The android-aarch64 package here holds the packs of that same release, never newer
+# ones: the phone's game only changes with the APK, and it does not start with packs made for a
+# newer UI API.
 #
 # One computer never waits for another. publish publishes the release as soon as Linux and Windows,
 # the APKs and the phone's packs are signed and checked; publish-mac adds the Macs to that same
@@ -660,8 +662,21 @@ jobs:
           DWE_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.DWE_ANDROID_KEYSTORE_PASSWORD }}
         run: packages/tooling/ci/sign_apks.sh artifacts/launcher-android
 
+      # The packs the phone's game was made with: those of the dw-engine release its APK carries,
+      # which dw-launcher's release notes name.
+      - name: Fetch the packs of the phone's game
+        run: |
+          version="$(tr -d '[:space:]' < packages/tooling/package/launcher-version)"
+          game="$(gh release view "v$version" -R Indie-Modding-Games/dw-launcher --json body --jq .body \
+            | grep -oP 'the APKs carry the game of dw-engine \Kv[0-9]+(\.[0-9]+)+-[a-z]+\.[0-9]+')" || {
+            echo "dw-launcher's release v$version does not say which game its APKs carry" >&2
+            exit 1
+          }
+          gh release download "$game" -D artifacts/phone -p 'dwe-game-*-linux-x86_64.tar.xz'
+          echo "The phone's packs are those of $game" | tee -a "$GITHUB_STEP_SUMMARY"
+
       # One game-manifest.json of one version names every package; it names main's commit (the
-      # packages name their tree). The phone's packs come from the Linux package (the same cooked
+      # packages name their tree). The phone's packs come from a Linux package (the same cooked
       # bytes). Fetched launcher files are signed here; reused ones keep the signatures they were
       # published with.
       - name: Sign the files and write the game manifest
@@ -672,8 +687,8 @@ jobs:
             packages/tooling/package_release.sh --platform "$platform" --tarball "${tarballs[0]}" --version "$VERSION" \
               --commit "$GITHUB_SHA" --out dist
           done
-          linux=(artifacts/game-linux-x86_64/dwe-beta-*-linux-x86_64.tar.xz)
-          packages/tooling/package_release.sh --platform android-aarch64 --packs-from "${linux[0]}" --version "$VERSION" \
+          phone=(artifacts/phone/dwe-game-*-linux-x86_64.tar.xz)
+          packages/tooling/package_release.sh --platform android-aarch64 --packs-from "${phone[0]}" --version "$VERSION" \
             --commit "$GITHUB_SHA" --out dist
           cp artifacts/launcher-*/* dist/
           for file in dist/*.AppImage dist/*.deb dist/*-setup.exe dist/*.apk; do
