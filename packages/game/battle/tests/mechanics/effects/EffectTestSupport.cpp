@@ -237,7 +237,9 @@ std::optional<EffectBody> TwoFighters::body(FighterId fighter) const {
                     .rotationY = attacker ? FacingPlusX : FacingMinusX,
                     .radius = Radius,
                     .height = Height,
-                    .standing = true};
+                    .standing = true,
+                    .joints = Joints,
+                    .effects = attacker ? added_ : nullptr};
 }
 
 std::optional<EffectMatrix> TwoFighters::node(FighterId fighter, std::int32_t /*index*/) const {

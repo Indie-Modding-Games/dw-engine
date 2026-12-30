@@ -2,6 +2,7 @@
 
 #include <AssetId.hpp>
 #include <CoreError.hpp>
+#include <SpeciesEffects.hpp>
 #include <TableComposition.hpp>
 
 #include <array>
@@ -46,6 +47,8 @@ struct DigimonRow {
   std::array<std::optional<std::string>, 16> moves{};
   // Nothing for a species the executable's table does not cover (a pack's new one).
   std::optional<ConditionFxPoint> conditionFx;
+  // Where the techniques' effects start on a species a pack adds.
+  SpeciesEffects effects;
 };
 
 struct DigimonTable {
@@ -68,6 +71,9 @@ inline constexpr std::int32_t MegaLevel = 6;
 // when none has rows; the species itself when it has its own.
 [[nodiscard]] const DigimonRow* standInRow(const DigimonTable& table, const DigimonRow& species,
                                            const std::function<bool(const DigimonRow&)>& hasRows);
+
+// Whether a pack adds the species (a namespaced id).
+[[nodiscard]] bool addedSpecies(const DigimonRow& species);
 
 // Whether a species' row lists any move: the enemies' copies of the partner forms list none (they
 // fight with their map's moves), so the developer's evolve gives them their stand-in's list.

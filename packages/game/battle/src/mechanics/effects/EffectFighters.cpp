@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <string_view>
 #include <vector>
 
 namespace dwe::game::battle {
@@ -35,6 +36,10 @@ std::optional<EffectMatrix> EffectFighters::drawnNode(FighterId fighter, std::in
     return std::nullopt;
   }
   return bodies_->node(fighter, index);
+}
+
+std::optional<std::int32_t> EffectFighters::radiusOf(std::string_view species) const {
+  return bodies_ != nullptr ? bodies_->radiusOf(species) : std::nullopt;
 }
 
 std::vector<FighterId> EffectFighters::all() const {

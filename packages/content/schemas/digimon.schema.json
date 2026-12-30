@@ -43,6 +43,32 @@
               "node": { "type": "integer", "minimum": 0 },
               "offset": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "integer" } }
             }
+          },
+          "effects": {
+            "description": "Where the techniques' effects start on a species a pack adds, when their bone lists do not name it. All of it is optional.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "like": { "description": "The species whose points it borrows.", "type": "string", "minLength": 1 },
+              "origins": {
+                "description": "Where the borrowed points that hang from a joint go on this model: from [joint] or [joint, x, y, z], to [joint, x, y, z], in the original's axes and units.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["from", "to"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "from": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "type": "integer" } },
+                    "to": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "integer" } }
+                  }
+                }
+              },
+              "origin": {
+                "description": "Where an effect that starts on a joint starts when nothing else says: [joint, x, y, z]; joint 0 is the fighter's place. A point before the chest when absent.",
+                "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "integer" }
+              },
+              "always": { "description": "Whether the effects that start on the fighter's place start at `origin` too.", "type": "boolean" }
+            }
           }
         }
       }

@@ -35,6 +35,7 @@ constexpr std::string_view DropItemKey = "drop_item";
 constexpr std::string_view DropChanceKey = "drop_chance";
 constexpr std::string_view MovesKey = "moves";
 constexpr std::string_view ConditionFxKey = "condition_fx";
+constexpr std::string_view EffectsKey = "effects";
 constexpr std::string_view NodeKey = "node";
 constexpr std::string_view OffsetKey = "offset";
 constexpr std::size_t OffsetAxes = 3;
@@ -70,10 +71,11 @@ DigimonRow readDigimonRow(YamlReader& reader, const YamlNode& node) {
                          {DigimonIdKey, EntryIndexKey, DigimonNameKey, FileNameKey, BoneCountKey,
                           RadiusKey, DigimonHeightKey, TypeKey, LevelKey, SpecialKey, DropItemKey,
                           DropChanceKey, MovesKey},
-                         {ConditionFxKey})) {
+                         {ConditionFxKey, EffectsKey})) {
     return {};
   }
   const auto integer = integerFields(reader, node);
+  const YamlNode* effects = node.find(EffectsKey);
   return {.id = reader.text(reader.field(node, DigimonIdKey)),
           .index = integer(EntryIndexKey),
           .name = reader.text(reader.field(node, DigimonNameKey)),
@@ -91,7 +93,8 @@ DigimonRow readDigimonRow(YamlReader& reader, const YamlNode& node) {
           .moves =
               readOptionals<16>(reader, reader.field(node, MovesKey), messages::MovesText,
                                 [&](const YamlNode& item) { return reader.optionalText(item); }),
-          .conditionFx = readConditionFx(reader, node)};
+          .conditionFx = readConditionFx(reader, node),
+          .effects = effects != nullptr ? readSpeciesEffects(reader, *effects) : SpeciesEffects{}};
 }
 
 } // namespace
@@ -99,6 +102,10 @@ DigimonRow readDigimonRow(YamlReader& reader, const YamlNode& node) {
 const DigimonRow* DigimonTable::find(std::string_view id) const {
   const auto found = std::ranges::find(digimon, id, &DigimonRow::id);
   return found == digimon.end() ? nullptr : &*found;
+}
+
+bool addedSpecies(const DigimonRow& species) {
+  return species.id.contains(':');
 }
 
 bool listsMoves(const DigimonRow& species) {

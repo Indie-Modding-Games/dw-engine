@@ -125,10 +125,12 @@ EffectScript madeUpScript();
 std::optional<EffectScript> extractedEffect(const std::filesystem::path& folder);
 
 // Two fighters 1000 units apart on the console's x, facing each other: the attacker at the origin
-// faces +x (rotation.vy 3072), the target faces -x (1024). Their nodes are their places.
-class TwoFighters final : public EffectBodies {
+// faces +x (rotation.vy 3072), the target faces -x (1024). Their nodes are their places. With
+// `added`, the attacker is of a species a pack adds.
+class TwoFighters : public EffectBodies {
 public:
-  explicit TwoFighters(std::string species) : species_(std::move(species)) {}
+  explicit TwoFighters(std::string species, const assets::SpeciesEffects* added = nullptr)
+      : species_(std::move(species)), added_(added) {}
 
   [[nodiscard]] std::optional<EffectBody> body(FighterId fighter) const override;
   [[nodiscard]] std::optional<EffectMatrix> node(FighterId fighter,
@@ -142,9 +144,11 @@ public:
   static constexpr std::int32_t FacingMinusX = 1024;
   static constexpr std::int32_t Radius = 100;
   static constexpr std::int32_t Height = 300;
+  static constexpr std::int32_t Joints = 20;
 
 private:
   std::string species_;
+  const assets::SpeciesEffects* added_;
 };
 
 // The attacker and the defender standing on the console's x and z, without nodes: the defender a

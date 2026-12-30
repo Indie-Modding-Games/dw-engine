@@ -82,6 +82,7 @@ dwe_add_module(assets
         src/MapTable.cpp
         src/AssetsMapWarps.cpp
         src/DigimonTable.cpp
+        src/SpeciesEffects.cpp
         src/RaiseTable.cpp
         src/ItemTable.cpp
         src/CardTable.cpp

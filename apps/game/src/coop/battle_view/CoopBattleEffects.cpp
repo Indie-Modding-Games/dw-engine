@@ -12,6 +12,7 @@
 #include <span>
 #include <utility>
 
+#include "battle_effect_bodies.hpp"
 #include "battle_scene_view.hpp"
 
 namespace dwe::app {
@@ -55,17 +56,11 @@ void CoopBattleEffects::start(const coop::BattleBegin& begin, const Sources& sou
         fighter < begin.species.size() ? begin.species[fighter] : std::string{};
     body.species =
         sources.rules != nullptr ? std::string{sources.rules->originalTypeOf(species)} : species;
-    std::int32_t nodes = 0;
-    if (const assets::DigimonRow* row =
-            sources.species != nullptr ? sources.species->find(species) : nullptr) {
-      body.radius = row->radius;
-      body.height = row->height;
-      nodes = row->boneCount;
-    }
+    setEffectSpecies(body, sources.species, species);
+    nodeCounts.push_back(body.joints);
     bodies.push_back(std::move(body));
-    nodeCounts.push_back(nodes);
   }
-  bodies_.emplace(scene, std::move(npcs), std::move(bodies));
+  bodies_.emplace(scene, sources.species, std::move(npcs), std::move(bodies));
   particles_.emplace();
   particles_->setNodeCounts(std::move(nodeCounts));
   if (sources.files != nullptr && sources.sound != nullptr && sources.moves != nullptr) {
@@ -149,6 +144,10 @@ CoopBattleEffects::Bodies::node(game::battle::FighterId fighter, std::int32_t in
     return std::nullopt;
   }
   return game::battle::boneMatrix(bodies_[fighter], *chain);
+}
+
+std::optional<std::int32_t> CoopBattleEffects::Bodies::radiusOf(std::string_view species) const {
+  return speciesRadius(species_, species);
 }
 
 std::vector<game::battle::FighterId> CoopBattleEffects::Bodies::fighters() const {

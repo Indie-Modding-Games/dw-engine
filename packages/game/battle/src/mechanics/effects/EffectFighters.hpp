@@ -6,6 +6,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <string_view>
 #include <vector>
 
 namespace dwe::game::battle {
@@ -20,6 +21,7 @@ public:
                                                  std::int32_t index) const;
   // The node the app draws, nothing for a fighter it does not.
   [[nodiscard]] std::optional<EffectMatrix> drawnNode(FighterId fighter, std::int32_t index) const;
+  [[nodiscard]] std::optional<std::int32_t> radiusOf(std::string_view species) const;
   // In the original's entity order.
   [[nodiscard]] std::vector<FighterId> all() const;
 

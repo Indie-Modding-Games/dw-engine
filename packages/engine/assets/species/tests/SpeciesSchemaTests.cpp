@@ -13,6 +13,8 @@
 #include <string>
 #include <string_view>
 
+#include "SpeciesFixture.hpp"
+
 namespace dwe::species {
 
 namespace {
@@ -57,6 +59,14 @@ TEST_CASE("the sample species follows the schemas and reads, with its name in ni
                      Sample / "text" / std::format("{}.yaml", language)) == std::string{});
     CHECK(folder->texts().contains(std::string{language}));
   }
+}
+
+TEST_CASE("the schema knows a species' effects block") {
+  const test_support::TempFolder folder;
+  constexpr std::string_view Effects = "battle: { effects: { like: rock, origin: [4, 0, -10, -60], "
+                                       "origins: [{ from: [3], to: [5, 0, 0, -51] }] } }\n";
+  folder.write("species.yaml", test::speciesYaml("sample.pebble", Effects));
+  CHECK(problemsOf("species.schema.json", folder.path() / "species.yaml") == std::string{});
 }
 
 } // namespace dwe::species
