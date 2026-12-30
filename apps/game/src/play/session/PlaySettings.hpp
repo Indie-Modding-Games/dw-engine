@@ -91,6 +91,8 @@ inline constexpr std::string_view WeatherEffectsSetting = "weather_effects";
 // Card packs (an engine addition, on unless turned off; session::CardMarket::setEnabled): with the
 // card pack, the card shops sell packs of duel cards; off, they are the original's.
 inline constexpr std::string_view CardShopSetting = "card_shop";
+// The island notebook's hints (an engine addition, on unless turned off; session::Notebook).
+inline constexpr std::string_view NotebookHintsSetting = "notebook_hints";
 // Fair trades (an engine fix, on unless a mode pins it off;
 // session::InventoryAdapter::setFairTrades): the shops' and the exchange's prices that close the
 // trades repeated for a profit.

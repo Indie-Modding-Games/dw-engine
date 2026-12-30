@@ -2149,6 +2149,43 @@
 2311	card_duel	Option	reduced_motion
 2312	card_duel	Report	card_duel.fingers
 2313	hud	Setting	hud.minimap_exit
+2314	pause_menu	Option	notebook_style
+2315	pause_menu	Option	notebook_hints
+2316	pause_menu	Setting	notebook.owned
+2317	notebook	Option	notebook_style
+2318	notebook	Option	notebook_hints
+2319	notebook	Option	reduced_motion
+2320	notebook	Option	graphics_preset
+2321	notebook	Setting	season
+2322	notebook	Setting	notebook.revision
+2323	notebook	Setting	notebook.owned
+2324	notebook	Setting	notebook.title
+2325	notebook	Setting	notebook.ask
+2326	notebook	Setting	notebook.map
+2327	notebook	Setting	notebook.map_title
+2328	notebook	Setting	notebook.goals
+2329	notebook	Setting	notebook.goal
+2330	notebook	Setting	notebook.goal.title
+2331	notebook	Setting	notebook.goal.stamp
+2332	notebook	Setting	notebook.goal.picture
+2333	notebook	Setting	notebook.done
+2334	notebook	Setting	notebook.tallies
+2335	notebook	Setting	notebook.tally.<n>.label
+2336	notebook	Setting	notebook.tally.<n>.count
+2337	notebook	Setting	notebook.tally.<n>.goal
+2338	notebook	Setting	notebook.entries
+2339	notebook	Setting	notebook.entry.<n>.id
+2340	notebook	Setting	notebook.entry.<n>.level
+2341	notebook	Setting	notebook.entry.<n>.seen
+2342	notebook	Setting	notebook.entry.<n>.name
+2343	notebook	Setting	notebook.entry.<n>.place
+2344	notebook	Setting	notebook.entry.<n>.note.<n>
+2345	notebook	Setting	notebook.entry.<n>.drawing
+2346	notebook	Setting	notebook.entry.<n>.x
+2347	notebook	Setting	notebook.entry.<n>.y
+2348	notebook	Command	notebook_action
+2349	notebook	Setting	notebook.tab.<n>.icon
+2350	notebook	Setting	notebook.goal.finished
 screen	0	hud
 screen	1	pause_menu
 screen	2	ui_notice
@@ -2235,3 +2272,4 @@ screen	82	card_market
 screen	83	card_deck
 screen	84	controls
 screen	85	calendar
+screen	86	notebook

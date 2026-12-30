@@ -56,6 +56,8 @@ schemas:
     - data/map_pictures
   resident_challenges:
     - data/resident_challenges
+  notebook:
+    - data/notebook
   stream_effects:
     - stream/effects
   story_names:

@@ -47,6 +47,7 @@ inline constexpr auto GameToggles = std::to_array<GameToggle>({
     // Game tab.
     {contract::OptionId::WorldMap, &HudSettings::worldMap, true},
     {contract::OptionId::BulkTrades, &TweakSettings::bulkTrades, true},
+    {contract::OptionId::NotebookHints, &TweakSettings::notebookHints, true},
     {contract::OptionId::LongNames, &UiSettings::longNames, true},
     {contract::OptionId::OptionalPartnerName, &UiSettings::optionalPartnerName, true},
     {contract::OptionId::EvolutionRequirements, &HudSettings::evolutionRequirements, true},

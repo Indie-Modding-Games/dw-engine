@@ -190,9 +190,10 @@ void bind(StoryGameContext& context, bool& done, GameSession& session) {
     return;
   }
   script::ApiRegistry api = vm->api();
-  for (auto* publish : {&publishBagOrders, &publishPartnerOrders, &publishDateOrders,
-                        &publishMapOrders, &publishFieldItemOrders, &publishCardOrders,
-                        &publishServiceOrders, &publishPackOrders, &publishFigureOrders}) {
+  for (auto* publish :
+       {&publishBagOrders, &publishPartnerOrders, &publishDateOrders, &publishMapOrders,
+        &publishFieldItemOrders, &publishCardOrders, &publishServiceOrders, &publishPackOrders,
+        &publishFigureOrders, &publishNotebookOrders}) {
     if (auto published = publish(api, context); !published) {
       core::logError("{}", published.error().message);
     }
@@ -278,8 +279,9 @@ void StoryGameOrders::attachItemPlaces(ItemKeeper* keeper, PlayerToolsAdapter* t
   context_->desc.tools = tools;
 }
 
-void StoryGameOrders::attachWeather(const WorldWeather* weather) {
+void StoryGameOrders::attachWorld(const WorldWeather* weather, Notebook* notebook) {
   context_->desc.weather = weather;
+  context_->desc.notebook = notebook;
 }
 
 } // namespace dwe::session

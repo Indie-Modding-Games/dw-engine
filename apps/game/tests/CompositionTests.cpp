@@ -37,6 +37,7 @@
 #include "core/settings/DisplayApply.hpp"
 #include "core/settings/MapLayersOptions.hpp"
 #include "core/settings/NeedBubbleOptions.hpp"
+#include "core/settings/NotebookStyleOptions.hpp"
 #include "core/settings/SettingsApply.hpp"
 #include "core/settings/StyleOptions.hpp"
 #include "core/settings/UserConfig.hpp"
@@ -51,6 +52,7 @@
 #include "inventory/field_items/FieldItemsScreen.hpp"
 #include "inventory/field_items/ItemKeeperScreen.hpp"
 #include "jukebox/music/JukeboxScreen.hpp"
+#include "notebook/NotebookPage.hpp"
 #include "partner/PartnerMenuController.hpp"
 #include "partner/field/PraiseScoldCall.hpp"
 #include "pause_menu_ui.hpp"
@@ -85,9 +87,9 @@ using RunOptionTypes =
                std::type_identity<GameRuleOptions>, std::type_identity<BattleRewardOptions>,
                std::type_identity<CoopOptions>, std::type_identity<NeedBubbleOptions>,
                std::type_identity<CardMotionOptions>, std::type_identity<StyleOptions>,
-               std::type_identity<MapLayersOptions>, std::type_identity<UiToggleOptions>,
-               std::type_identity<DisplayOptions>, std::type_identity<UiAddonChanger>,
-               std::type_identity<TouchOptions>>;
+               std::type_identity<MapLayersOptions>, std::type_identity<NotebookStyleOptions>,
+               std::type_identity<UiToggleOptions>, std::type_identity<DisplayOptions>,
+               std::type_identity<UiAddonChanger>, std::type_identity<TouchOptions>>;
 
 class CountedFeature final : public modules::FeatureLifecycle {
 public:
@@ -156,6 +158,7 @@ struct SessionScreens {
   ShopScreen shop{{}};
   ItemKeeperScreen itemKeeper{{}};
   JukeboxScreen jukebox{{}};
+  NotebookPage notebook{{}};
   TradeScreen trade{{}};
   CardShopScreen cardShop{{}};
   CardMarketScreen cardMarket{{}};
@@ -169,8 +172,8 @@ struct SessionScreens {
                 nullptr) {}
 
   core::Result<void> addRoutes(routing::CommandRouter& router) {
-    return addScreenRoutes(router, shopJobRules, shopHaggle, shop, itemKeeper, jukebox, trade,
-                           cardShop, cardMarket, meritShop, award, fishing);
+    return addScreenRoutes(router, shopJobRules, shopHaggle, shop, itemKeeper, jukebox, notebook,
+                           trade, cardShop, cardMarket, meritShop, award, fishing);
   }
 };
 

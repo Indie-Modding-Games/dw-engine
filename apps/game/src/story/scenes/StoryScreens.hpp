@@ -23,6 +23,7 @@ class GymScreen;
 class JukeboxScreen;
 class MeritShopScreen;
 class MoneyBoxScreen;
+class NotebookPage;
 class SaveMachine;
 class ShopHaggleScreen;
 class TournamentBracketScreen;
@@ -73,6 +74,7 @@ struct StoryScreens {
   // call_routine 2).
   DiscardScreen* discard = nullptr;
   JukeboxScreen* jukebox = nullptr;
+  NotebookPage* notebook = nullptr;
   TournamentScheduleScreen* schedule = nullptr;
   TradeScreen* trade = nullptr;
   StoryCounterScreens counters;

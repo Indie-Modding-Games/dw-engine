@@ -17,6 +17,7 @@
 #include "inventory/bag/DiscardScreen.hpp"
 #include "jukebox/music/JukeboxScreen.hpp"
 #include "money_box_screen.hpp"
+#include "notebook/NotebookPage.hpp"
 #include "save/machine/SaveMachine.hpp"
 #include "shop/shops/CardShopScreen.hpp"
 #include "shop/shops/MeritShopScreen.hpp"
@@ -85,6 +86,9 @@ void StorySceneGlue::updateScreens(session::StoryScenes& scenes) {
   if (screens_.jukebox != nullptr) {
     screens_.jukebox->update(scenes);
   }
+  if (screens_.notebook != nullptr) {
+    screens_.notebook->update(scenes);
+  }
   if (screens_.schedule != nullptr) {
     screens_.schedule->update(scenes);
   }
@@ -141,6 +145,7 @@ bool StorySceneGlue::takeScreen(const session::StoryScreenRequest& screen,
          (screens_.shopHaggle != nullptr && screens_.shopHaggle->take(screen, scenes)) ||
          (screens_.discard != nullptr && screens_.discard->take(screen)) ||
          (screens_.jukebox != nullptr && screens_.jukebox->take(screen, scene)) ||
+         (screens_.notebook != nullptr && screens_.notebook->take(screen)) ||
          (screens_.schedule != nullptr && screens_.schedule->take(screen, scene)) ||
          (screens_.trade != nullptr && screens_.trade->take(screen, scene.queries())) ||
          (menus_.bird != nullptr && openBirdTransport(*menus_.bird, screen, scene.queries())) ||

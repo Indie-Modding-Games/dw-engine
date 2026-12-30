@@ -160,7 +160,8 @@ PlayStory::PlayStory(PlayCore& core)
                 .adapter = core.game.systems.services.cardDuel,
                 .files = &core.files,
                 .builder = core.composition.gameplay().cardDeck(),
-                .decks = core.game.systems.services.cardDecks}) {}
+                .decks = core.game.systems.services.cardDecks}),
+      notebookPage({.notebook = core.game.systems.world.notebook, .ui = &core.ui}) {}
 
 PlayMenus::PlayMenus(PlayCore& core)
     : shopJobRules({.ui = &core.ui,

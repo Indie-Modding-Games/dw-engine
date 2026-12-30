@@ -98,6 +98,8 @@ dwe_add_module(session
         src/ItemUseRules.cpp
         src/SessionMapHeadLines.cpp
         src/MapVisits.cpp
+        src/Notebook.cpp
+        src/NotebookTable.cpp
         src/WeatherSeed.cpp
         src/WorldWeather.cpp
         src/WeatherCare.cpp
@@ -165,6 +167,7 @@ dwe_add_module(session
         src/StoryFacings.cpp
         src/StoryServiceOrders.cpp
         src/StoryPackOrders.cpp
+        src/StoryNotebookOrders.cpp
         src/StoryPackState.cpp
         src/StoryFigures.cpp
         src/StoryFigureOrders.cpp
@@ -209,6 +212,7 @@ dwe_add_module(session
         src/story_routines/routine_shop_job.cpp
         src/story_routines/CardDuelRoutine.cpp
         src/story_routines/CardMarketRoutine.cpp
+        src/story_routines/NotebookRoutine.cpp
         src/story_routines/routine_smoke_effect.cpp
         src/story_routines/routine_start_ending.cpp
         src/story_routines/routine_story_improvement.cpp

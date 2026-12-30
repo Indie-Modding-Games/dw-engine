@@ -55,6 +55,8 @@ class StoryScenes;
 class TournamentAdapter;
 class CurlingAdapter;
 class MapVisits;
+class Notebook;
+class StoryPackState;
 class PartnerRewind;
 class WeatherSeed;
 class WeatherCare;
@@ -116,6 +118,8 @@ struct WorldSystems {
   CalendarAdapter* calendar = nullptr;
   // The city's prosperity and the medals the field gives.
   CityAdapter* city = nullptr;
+  // The packs' registers and recruits by id.
+  StoryPackState* packState = nullptr;
   MedalsAdapter* medals = nullptr;
   // What the packs add to the collections that the player holds (their medals and cups won).
   CollectionRecord* collections = nullptr;
@@ -123,6 +127,7 @@ struct WorldSystems {
   StoryFigures* figures = nullptr;
   // The maps the player has stood on, for the island map.
   MapVisits* mapVisits = nullptr;
+  Notebook* notebook = nullptr;
   // The playthrough's weather seed (an engine improvement).
   WeatherSeed* weather = nullptr;
   // The weather the rules read (the weather_effects option).

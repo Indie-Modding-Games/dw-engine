@@ -93,6 +93,7 @@ core::Result<void> publishCardOrders(script::ApiRegistry& api, StoryGameContext&
 core::Result<void> publishServiceOrders(script::ApiRegistry& api, StoryGameContext& context);
 core::Result<void> publishPackOrders(script::ApiRegistry& api, StoryGameContext& context);
 core::Result<void> publishFigureOrders(script::ApiRegistry& api, StoryGameContext& context);
+core::Result<void> publishNotebookOrders(script::ApiRegistry& api, StoryGameContext& context);
 
 // Leaves an edit for the field to take; with no field shown there is no map to change.
 void keepMapEdit(StoryGameContext& context, const StoryMapEdit& edit);

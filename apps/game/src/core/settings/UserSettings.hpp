@@ -57,6 +57,9 @@ struct UiSettings {
   // How the duel's cards move (card_motion: normal, fast, off; CardMotionOptions.hpp); normal when
   // not chosen yet.
   std::optional<std::string> cardMotion = std::nullopt;
+  // The island notebook's design (notebook_style: book, board, map; NotebookStyleOptions.hpp); book
+  // when not chosen yet.
+  std::optional<std::string> notebookStyle = std::nullopt;
   // Whether this player has already been offered How to play (CardDuelScreen).
   std::optional<bool> cardGuideShown = std::nullopt;
   // The drawings of the maps and of the item icons (map_art, item_art: classic, retail;
@@ -295,6 +298,9 @@ struct TweakSettings {
   // Bulk trades (bulk_trades: true, false): the item trader and the card shop's packs ask how many
   // at once; on when not chosen yet.
   std::optional<bool> bulkTrades = std::nullopt;
+  // The island notebook's hints (notebook_hints: true, false; session::Notebook); on when not
+  // chosen yet.
+  std::optional<bool> notebookHints = std::nullopt;
   // Quick battles (battle_speed: normal, key, fast; battle_speed.hpp): fights at twice the speed,
   // always or switched with a key; normal, the original's, when not chosen yet.
   std::optional<std::string> battleSpeed = std::nullopt;

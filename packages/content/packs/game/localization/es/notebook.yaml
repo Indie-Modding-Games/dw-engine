@@ -1,0 +1,11 @@
+# La libreta de la isla (ui/notebook), desde el menú de pausa: metas con sus apuntes y lo que se sabe de cada uno.
+title: "Libreta"
+unknown: "Nada todavía"
+unknown_name: "¿Quién será?"
+unknown_place: "Lugar desconocido"
+progress: "{done} de {all}"
+count: "{count} / {goal}"
+finished: "¡Meta cumplida!"
+key_goal: "Meta"
+key_entry: "Apunte"
+back: "Volver"

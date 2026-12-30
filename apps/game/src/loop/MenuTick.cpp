@@ -20,6 +20,7 @@
 #include "flow/TitleFlow.hpp"
 #include "game_audio.hpp"
 #include "net/CoopLink.hpp"
+#include "notebook/NotebookPage.hpp"
 #include "partner/menu/PartnerMenu.hpp"
 #include "play/session/PlaySession.hpp"
 #include "shared_pause.hpp"
@@ -131,8 +132,10 @@ MenuTick::MenuState MenuTick::menuState() {
     state_.reportAsked = true;
     deps_.menuSounds.play(ui::UiCue::Confirm);
   }
+  // The notebook lies over the menu, and the options key closes it.
   const bool optionsOpen =
-      !menuHeld && (deps_.ui.isVisible(MenuDocument) || (!deps_.ui.hasModal() && !menuShut));
+      !menuHeld && !deps_.ui.isVisible(NotebookDocument) &&
+      (deps_.ui.isVisible(MenuDocument) || (!deps_.ui.hasModal() && !menuShut));
   // The menu was closed by another path: the next settings press opens it again, not closes it.
   if (!deps_.ui.isVisible(MenuDocument)) {
     state_.optionsDirect = false;

@@ -55,6 +55,8 @@ played and saved.
 - `ItemsSetAside.hpp`: the stacks of a saved bag whose items no mounted pack has, such as a removed mod's.
 - `LastSave.hpp`: the playthrough as it was last loaded or saved, and the recovery points that go past it.
 - `MapHeadLineKeys.hpp`: the text keys of the MAPHEAD lines a menu of the story shows.
+- `Notebook.hpp`: the island notebook, what the player knows of the goals the packs write in `data/notebook`.
+- `NotebookTable.hpp`: those goals, their entries and the rules of their hints as the packs give them.
 - `MapVisits.hpp`: the maps the player has stood on, for the island map.
 - `MedalAwardFacts.hpp`: what a pack medal's award conditions read from the session's systems.
 - `MedalsAdapter.hpp`: the medals the field gives and the notice they leave due.
