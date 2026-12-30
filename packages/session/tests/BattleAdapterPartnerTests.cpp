@@ -183,6 +183,47 @@ TEST_CASE("the partner fights with its own charge mode, 0 unless something chang
   CHECK(cautious->chargeMode == dwe::game::battle::ChargeMode::Cautious);
 }
 
+TEST_CASE("a loaded partner without any technique of its species learns and equips the weakest") {
+  const TestPacks packs;
+  BattleRigAdapters adapters;
+  auto session = sessionWithBattle(packs, adapters);
+  auto& moves = adapters.battle->moveBook().moves();
+  const PartnerMoves started = moves;
+
+  SUBCASE("one that evolved into a form that taught it nothing") {
+    moves.learned = {"move_121"};
+    moves.equipped.at(0) = std::nullopt;
+    adapters.battle->moveBook().teachWithoutTechniques(*session);
+    CHECK(moves.equipped.at(0).has_value());
+    CHECK(moves.learned.size() == 2);
+    CHECK(moves.equipped.at(dwe::game::battle::FinisherSlot) == FinisherPosition);
+    CHECK(adapters.battle->moveBook().canFinishTechniqueEdit(*session));
+  }
+  SUBCASE("one that fights already stays as it is") {
+    adapters.battle->moveBook().teachWithoutTechniques(*session);
+    CHECK(moves == started);
+  }
+  SUBCASE("one that knows a technique equips it in the menu") {
+    moves.equipped.at(0) = std::nullopt;
+    adapters.battle->moveBook().teachWithoutTechniques(*session);
+    CHECK_FALSE(moves.equipped.at(0).has_value());
+  }
+}
+
+TEST_CASE("loading a game gives a partner without techniques one, through the evolution") {
+  const TestPacks packs;
+  BattleRigAdapters adapters;
+  const dwe::game::evolution::testing::TableFixture fixture;
+  auto session = sessionWithEvolutionAndBattle(packs, fixture, adapters);
+  auto& moves = adapters.battle->moveBook().moves();
+  moves.learned.clear();
+  moves.equipped.at(0) = std::nullopt;
+  const auto saved = session->saves().saveFile();
+  REQUIRE(saved);
+  REQUIRE(session->saves().loadFile(*saved));
+  CHECK(moves.equipped.at(0).has_value());
+}
+
 TEST_CASE("only learned techniques are equipped, at positions the species has a move at") {
   const TestPacks packs;
   BattleRigAdapters adapters;

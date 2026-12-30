@@ -113,6 +113,12 @@ std::optional<EvolutionInputs> EvolutionSources::inputsOf(const GameSession& ses
                          .cupWon = cupReader(tournament_)};
 }
 
+void EvolutionSources::teachWithoutTechniques(const GameSession& session) const {
+  if (battle_ != nullptr) {
+    battle_->moveBook().teachWithoutTechniques(session);
+  }
+}
+
 void EvolutionSources::evolveMoves(const game::evolution::EvolutionResult& result) const {
   if (battle_ != nullptr) {
     battle_->moveBook().evolveMoves(result.learnedMove, result.equippedMoves);

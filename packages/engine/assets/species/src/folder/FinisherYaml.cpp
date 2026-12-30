@@ -89,12 +89,31 @@ std::vector<std::int32_t> readSpecialties(assets::YamlReader& reader, const Yaml
   return specialties;
 }
 
+// The specialties of the `battle` block, whose empty places are null.
+std::vector<std::int32_t> readBattleSpecialties(assets::YamlReader& reader,
+                                                const YamlNode& special) {
+  std::vector<std::int32_t> specialties;
+  for (const YamlNode& item : reader.sequence(special, "special")) {
+    if (!assets::YamlReader::isNull(item)) {
+      specialties.push_back(reader.integer<std::int32_t>(item));
+    }
+  }
+  return specialties;
+}
+
 } // namespace
 
 void readSpeciesBattle(assets::YamlReader& reader, const YamlNode& root,
                        SpeciesDefinition& species) {
   if (const YamlNode* specialties = root.find("specialties")) {
     species.specialties = readSpecialties(reader, *specialties);
+  } else if (const YamlNode* battle = root.find("battle")) {
+    const YamlNode* special = battle->find("special");
+    auto own =
+        special != nullptr ? readBattleSpecialties(reader, *special) : std::vector<std::int32_t>{};
+    if (!own.empty()) {
+      species.specialties = std::move(own);
+    }
   }
   if (const YamlNode* finisher = root.find("finisher"); finisher != nullptr && reader.ok()) {
     if (species.egg()) {

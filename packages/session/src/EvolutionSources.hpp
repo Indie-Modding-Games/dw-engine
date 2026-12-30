@@ -48,6 +48,8 @@ public:
   // What the rules read of the partner now, or nothing when its form is not in the tables.
   [[nodiscard]] std::optional<game::evolution::EvolutionInputs> inputsOf(const GameSession& session,
                                                                          bool scriptRunning) const;
+  // A loaded partner without techniques gets one (BattleMoveBook::teachWithoutTechniques).
+  void teachWithoutTechniques(const GameSession& session) const;
   // Gives the battle adapter the new form's moves, when there is one.
   void evolveMoves(const game::evolution::EvolutionResult& result) const;
 

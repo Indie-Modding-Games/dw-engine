@@ -76,6 +76,10 @@ public:
   // cleared the upper half of the move's word; dwe forgets only the move).
   std::vector<std::string> unlearnMoveNumber(const GameSession& session, std::int32_t number);
 
+  // A loaded partner that knows none of its species' techniques and has none equipped cannot fight
+  // or use its menu: it learns and equips the weakest one.
+  void teachWithoutTechniques(const GameSession& session);
+
 private:
   // The move catalog once the rules are read; null before.
   [[nodiscard]] const game::battle::MoveCatalog* catalog() const;

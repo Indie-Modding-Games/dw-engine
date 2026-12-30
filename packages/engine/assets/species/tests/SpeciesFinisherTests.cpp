@@ -73,6 +73,22 @@ TEST_CASE("a species without a finisher keeps the one-specialty row and adds no 
   CHECK(test::textAsset(*mount.files, "data/moves").empty());
 }
 
+TEST_CASE("a species with a disc species' battle block has its specialties") {
+  const TempFolder folder;
+  test::writeSpecies(folder, "sample.pebble", {}, "battle: { special: [6, 1, null] }\n");
+  test::writeSpecies(folder, "sample.stone", {},
+                     "battle: { special: [6, 1, 2] }\nspecialties: [3]\n");
+  const test::SpeciesMount mount{folder};
+  const assets::DigimonTable table = speciesTableOf(mount);
+  const assets::DigimonRow* pebble = table.find("sample:pebble");
+  REQUIRE(pebble != nullptr);
+  using Specialties = decltype(pebble->special);
+  CHECK((pebble->special == Specialties{6, 1}));
+  const assets::DigimonRow* stone = table.find("sample:stone");
+  REQUIRE(stone != nullptr);
+  CHECK((stone->special == Specialties{3}));
+}
+
 TEST_CASE("a finisher needs a power for the species' level, and an egg has none") {
   const TempFolder folder;
   test::writeSpecies(folder, "sample.pebble", {}, "finisher: { power: { 5: 300 } }\n");
