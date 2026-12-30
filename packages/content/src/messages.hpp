@@ -21,6 +21,7 @@ inline constexpr std::string_view ModWithoutApi =
     "its pack.yaml: a mod without it will be left out";
 inline constexpr std::string_view LooseTeamPack =
     "content: left out {}: a package loads the team's packs only from their .pak archives";
+inline constexpr std::string_view UnreadableUiPack = "content: left out the second interface: {}";
 
 // The dev assets (dev_assets.cpp).
 inline constexpr std::string_view InFile = "{}: {}";

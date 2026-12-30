@@ -29,6 +29,8 @@ namespace {
 // The folder of the content folder's extra packs, and the stem of the team's game pack.
 constexpr std::string_view PacksFolder = "packs";
 constexpr std::string_view GamePackName = "game";
+// The stem of the second interface's pack, which the game can do without.
+constexpr std::string_view SecondUiPackName = "ui_modern";
 
 // A mod that opened, waiting to be mounted.
 struct ModCandidate {
@@ -70,6 +72,19 @@ core::Result<void> addUiPacks(const assets::FileSystem& disk, const std::filesys
   return {};
 }
 
+// Whether a pack is the second interface's and does not open, with a warning when so.
+bool damagedSecondUi(const assets::FileSystem& disk, const assets::FoundPack& pack) {
+  if (pack.path.stem() != SecondUiPackName) {
+    return false;
+  }
+  const auto opening = assets::openPacks(disk, std::span{&pack, 1}, assets::PackOrigin::Engine);
+  if (!opening) {
+    core::logWarning("{}",
+                     core::formatMessage(messages::UnreadableUiPack, opening.error().message));
+  }
+  return !opening;
+}
+
 // The game's own packs: the content folder, its packs/ folder, and the team's and the UI's packs
 // when there is no game pack.
 core::Result<std::vector<assets::FoundPack>> findGamePacks(const assets::FileSystem& disk,
@@ -90,6 +105,9 @@ core::Result<std::vector<assets::FoundPack>> findGamePacks(const assets::FileSys
       if (archivesOnly && pack.path.extension() != assets::PakExtension) {
         core::logWarning("{}",
                          core::formatMessage(messages::LooseTeamPack, assets::pathText(pack.path)));
+        continue;
+      }
+      if (damagedSecondUi(disk, pack)) {
         continue;
       }
       found.push_back(pack);
