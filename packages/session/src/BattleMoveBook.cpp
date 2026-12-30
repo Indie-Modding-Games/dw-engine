@@ -7,6 +7,8 @@
 
 #include <algorithm>
 #include <iterator>
+#include <limits>
+#include <span>
 #include <utility>
 
 namespace dwe::session {
@@ -153,6 +155,29 @@ core::Result<void> BattleMoveBook::equip(const GameSession& session, std::size_t
   }
   moves_.equipped.at(place) = slot;
   return {};
+}
+
+void BattleMoveBook::teachWithoutTechniques(const GameSession& session) {
+  const auto* row = tables_->species().rowOf(session.partner().state().species);
+  const game::battle::MoveCatalog* moves = catalog();
+  const auto techniques = std::span{moves_.equipped}.first(game::battle::FinisherSlot);
+  if (row == nullptr || moves == nullptr ||
+      std::ranges::any_of(techniques, [](const auto& slot) { return slot.has_value(); })) {
+    return;
+  }
+  const std::vector<std::string> own = learnableMoves(*row, *moves);
+  if (own.empty() ||
+      std::ranges::any_of(own, [&](const std::string& move) { return knows(moves_, move); })) {
+    return;
+  }
+  const auto powerOf = [&](const std::string& move) {
+    const std::int32_t power = moves->at(*moves->find(move)).power;
+    return power > 0 ? power : std::numeric_limits<std::int32_t>::max();
+  };
+  const std::string& weakest = *std::ranges::min_element(own, {}, powerOf);
+  learnMove(weakest);
+  techniques.front() = static_cast<MoveSlot>(
+      std::ranges::distance(row->moves.begin(), std::ranges::find(row->moves, weakest)));
 }
 
 TechniqueToggle BattleMoveBook::toggleTechnique(const GameSession& session, MoveSlot slot) {

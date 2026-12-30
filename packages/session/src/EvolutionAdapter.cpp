@@ -117,6 +117,7 @@ core::Result<void> EvolutionAdapter::startNewGame(GameSession& session) {
 void EvolutionAdapter::afterLoad(GameSession& session) {
   parts().hold.clear();
   parts().catalog.bindRandomizer(session.rules().randomizer());
+  parts().sources.teachWithoutTechniques(session);
 }
 
 void EvolutionAdapter::tick(GameSession& session, const ruleset::ClockAdvance& advance) {
