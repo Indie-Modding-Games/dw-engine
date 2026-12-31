@@ -43,6 +43,11 @@ bool apart(CoopSessions& room, PlayerId player) {
   return host;
 }
 
+bool warned(CoopSessions& room) {
+  const bool host = !room.host().lobby->species().takeNotices().empty();
+  return !room.guest().lobby->species().takeNotices().empty() || host;
+}
+
 } // namespace
 
 TEST_CASE("the host is told of a species it lacks at the first start, and the second one plays") {
@@ -71,6 +76,15 @@ TEST_CASE("species that nobody brings do not stop the start") {
   CHECK_FALSE(apart(room, room.guest().id()));
 }
 
+TEST_CASE("a partner whose species is another version in the host's game stays with the others") {
+  CoopSessions room{added("one"), added("other")};
+  room.start();
+  bring(room, Added);
+  CHECK(room.guest().game->session().partner().state().species == Added);
+  CHECK_FALSE(apart(room, room.guest().id()));
+  CHECK_FALSE(warned(room));
+}
+
 TEST_CASE("a partner that evolves in the game sets itself apart, and joins the others again when "
           "everybody has its species") {
   CoopSessions room{{}, added()};
@@ -85,8 +99,7 @@ TEST_CASE("a partner that evolves in the game sets itself apart, and joins the o
   CHECK_FALSE(apart(room, guest));
   bring(room, Added);
   CHECK(apart(room, guest));
-  CHECK(room.host().lobby->species().takeNotices().empty());
-  CHECK(room.guest().lobby->species().takeNotices().empty());
+  CHECK_FALSE(warned(room));
 }
 
 TEST_CASE("a guest that drops and comes back with a species the host lacks is still apart") {

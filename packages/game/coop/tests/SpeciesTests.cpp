@@ -131,13 +131,18 @@ TEST_CASE("a species that the host lacks, or that it lacks in a guest") {
   CHECK(other[1].missingLevel(Pebble) == 3);
 }
 
-TEST_CASE("another version of a species is drawn as each game has it, apart") {
-  Room room{{{0, installed("p1")}, {1, installed("p2")}}};
+TEST_CASE("another version of a species is drawn as each game has it, and fights with the others") {
+  Room room{{{0, installed("p1")}, {1, installed("p2")}, {2, installed("p3")}}};
   room.bring(0, Pebble);
-  REQUIRE(room[1].gaps().size() == 1);
-  CHECK(room[1].gaps()[0].differs);
-  CHECK(room[1].apart(0));
-  CHECK_FALSE(room[1].missingLevel(Pebble));
+  room.bring(1, Pebble);
+  for (const PlayerId player : {PlayerId{0}, PlayerId{1}, PlayerId{2}}) {
+    CAPTURE(player);
+    CHECK(room[player].gaps().empty());
+    CHECK(room[player].takeNotices().empty());
+    CHECK_FALSE(room[player].apart(0));
+    CHECK_FALSE(room[player].apart(1));
+    CHECK_FALSE(room[player].missingLevel(Pebble));
+  }
 }
 
 TEST_CASE("a guest that comes back is told what is in play, and takes its gaps with it") {
