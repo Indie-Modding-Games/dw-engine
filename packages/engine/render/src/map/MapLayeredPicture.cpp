@@ -45,6 +45,7 @@ bool MapLayeredPicture::look(std::span<const double> hours, const MapCamera& cam
   } else {
     scene_.light.apply(now, hours, moved);
   }
+  scene_.haze.name(now);
   const glm::vec2 centre = living_->look.cameraDepth
                                ? camera.scroll() + (camera.visibleSize() * 0.5F)
                                : scene_.mapSize * 0.5F;
@@ -124,17 +125,21 @@ void MapLayeredPicture::drawOver(DrawContext& context, const MapCamera& camera,
   if (!ground.screen) {
     return;
   }
-  if (const MapDayLight* moment = living_->shownLight()) {
+  const MapDayLight* const moment = living_->shownLight();
+  const std::optional<HazeShown> haze =
+      moment ? scene_.haze.shown(camera, shown_, moved_.seconds, moment->haze * shade)
+             : std::nullopt;
+  if (haze) {
     quads_.clear();
-    scene_.haze.add(quads_, camera, moved_.seconds, moment->haze * shade);
+    scene_.haze.add(quads_, camera, *haze);
     quads_.draw(context, pipelines_.pieces, shown_);
   }
-  scene_.cover.draw(context, camera, ground, pipelines_, shade);
+  scene_.cover.draw(context, camera, ground, pipelines_, shade, shown_, haze);
   if (living_->look.living && living_->look.flow) {
     scene_.grit.draw(context, camera, pipelines_.pieces, shown_, moved_.seconds, shade);
   }
   scene_.pieces.draw(context, camera, pipelines_, shown_, living_->facings, shade,
-                     living_->look.living);
+                     living_->look.living, haze);
   scene_.cover.hide(context, pipelines_);
 }
 

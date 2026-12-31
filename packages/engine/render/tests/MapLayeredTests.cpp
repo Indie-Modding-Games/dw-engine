@@ -4,8 +4,10 @@
 #include <doctest/doctest.h>
 #include <map/MapHaze.hpp>
 #include <map/MapLayeredCover.hpp>
+#include <map/WaterNoise.hpp>
 
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 
@@ -63,4 +65,23 @@ TEST_CASE("a mist that goes by in front is told from birds, gusts and what stays
   CHECK_FALSE(dwe::render::bringsMist({}));
   CHECK_FALSE(dwe::render::bringsMist(std::array{birds, leaves}));
   CHECK(dwe::render::bringsMist(std::array{birds, mist}));
+}
+
+TEST_CASE("the haze is whole at the top of the window and none where it ends") {
+  const dwe::render::HazeShown haze{.top = 100.0F, .end = 200.0F};
+  CHECK(haze.far(100.0F) == 1.0F);
+  CHECK(haze.far(150.0F) == 0.5F);
+  CHECK(haze.far(200.0F) == 0.0F);
+  CHECK(haze.far(250.0F) < 0.0F);
+}
+
+TEST_CASE("the haze goes on without a jump when its banks come round") {
+  const dwe::render::HazeShown before{.gone = glm::vec2{0.0F}};
+  const float round = 10.0F * static_cast<float>(dwe::render::WaterNoiseSize);
+  const dwe::render::HazeShown after{.gone = glm::vec2{round}};
+  const glm::vec4 moved = after.banks({40.0F, 30.0F}) - before.banks({40.0F, 30.0F});
+  for (glm::length_t axis = 0; axis < 4; ++axis) {
+    const float times = moved[axis] / static_cast<float>(dwe::render::WaterNoiseSize);
+    CHECK(times == doctest::Approx(std::round(times)));
+  }
 }

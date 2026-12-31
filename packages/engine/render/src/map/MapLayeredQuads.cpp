@@ -6,7 +6,7 @@ namespace dwe::render {
 
 std::span<const rhi::VertexAttribute> layeredAttributes() {
   constexpr std::size_t HalfPictures = sizeof(glm::uvec2);
-  static constexpr std::array<rhi::VertexAttribute, 8> Attributes{{
+  static constexpr std::array<rhi::VertexAttribute, 11> Attributes{{
       {.location = 0,
        .format = rhi::VertexFormat::Float4,
        .offset = offsetof(LayeredVertex, position)},
@@ -23,6 +23,11 @@ std::span<const rhi::VertexAttribute> layeredAttributes() {
       {.location = 5, .format = rhi::VertexFormat::Float4, .offset = offsetof(LayeredVertex, part)},
       {.location = 6, .format = rhi::VertexFormat::Float2, .offset = offsetof(LayeredVertex, tint)},
       {.location = 7, .format = rhi::VertexFormat::Float2, .offset = offsetof(LayeredVertex, row)},
+      {.location = 8,
+       .format = rhi::VertexFormat::Float4,
+       .offset = offsetof(LayeredVertex, banks)},
+      {.location = 9, .format = rhi::VertexFormat::Float4, .offset = offsetof(LayeredVertex, haze)},
+      {.location = 10, .format = rhi::VertexFormat::Float1, .offset = offsetof(LayeredVertex, far)},
   }};
   return Attributes;
 }

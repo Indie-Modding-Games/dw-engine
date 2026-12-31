@@ -153,6 +153,8 @@ void MapLayeredPieces::addFrame(const Piece& piece, const MapCamera& camera, boo
   const glm::vec2 uvFirst = piece.uvFrom + (size * glm::vec2{cell} * piece.uvScale);
   const glm::vec2 gone = living ? piece.state.moved(piece.piece) : glm::vec2{0.0F};
   const bool opened = piece.opening && openings_.opened(*piece.opening);
+  // What has its own light shines through it.
+  const bool hazed = haze_ && !piece.piece.glow;
   const auto vertex = [&](glm::vec2 at) {
     const glm::vec2 rest = first + (at * size);
     const glm::vec2 now = living
@@ -167,7 +169,10 @@ void MapLayeredPieces::addFrame(const Piece& piece, const MapCamera& camera, boo
                          .place = rest / mapSize_,
                          .pictures = piece.pictures,
                          .part = {uvFirst, uvFirst + (size * piece.uvScale)},
-                         .tint = {tint.x, tint.y * left}};
+                         .tint = {tint.x, tint.y * left},
+                         .banks = hazed ? haze_->banks(seen) : glm::vec4{0.0F},
+                         .haze = hazed ? haze_->colour : glm::vec4{0.0F},
+                         .far = hazed ? haze_->far(seen.y) : 0.0F};
   };
   const glm::uvec2 cells = cellsOf(piece.piece, living, opened);
   for (std::uint32_t row = 0; row < cells.y; ++row) {
@@ -214,7 +219,9 @@ void MapLayeredPieces::addJets(const Piece& piece, const MapCamera& camera, cons
 
 void MapLayeredPieces::draw(DrawContext& context, const MapCamera& camera,
                             const MapLayeredPipelines& pipelines, const LayeredPush& push,
-                            MapFacings& facings, float shade, bool living) {
+                            MapFacings& facings, float shade, bool living,
+                            const std::optional<HazeShown>& haze) {
+  haze_ = haze;
   quads_.clear();
   sort(camera);
   insects_.start(push, shade, living);

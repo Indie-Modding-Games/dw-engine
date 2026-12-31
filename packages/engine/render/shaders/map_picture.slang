@@ -22,6 +22,9 @@ public struct Push {
     // How far the evening has gone, 0 to 1, and the moment of it each lamp is lit at, a channel for each group.
     public float evening;
     public uint moments;
+    // The noise the haze is made from, and the map's ground.
+    public uint hazeNoise;
+    public uint hazeGround;
 };
 
 [[vk::push_constant]]

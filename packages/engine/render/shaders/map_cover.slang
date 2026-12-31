@@ -1,7 +1,8 @@
 // What a character walks behind on a map of layers (render::MapLayeredCover): the ground's own pixels, as they were
 // drawn at this place of the window, again over whatever is farther than the cover's depth there. The cover's alpha is
-// how much it covers and its red the view depth, from near to far.
+// how much it covers and its red the view depth, from near to far. The haze of the far ground goes over it as well.
 import dwe.bindless;
+import map_haze;
 
 struct Push {
     uint cover;
@@ -19,6 +20,10 @@ struct Push {
     // The depth buffer's near and far clip.
     float nearClip;
     float farClip;
+    // The noise the haze is made from, the map's ground, and its colour and how much there is.
+    uint hazeNoise;
+    uint hazeGround;
+    float haze[4];
 };
 
 [[vk::push_constant]]
@@ -27,13 +32,19 @@ Push push;
 struct VertexIn {
     [[vk::location(0)]] float4 position;
     [[vk::location(1)]] float2 uv;
+    // The shade.
     [[vk::location(6)]] float2 tint;
+    // Where the banks of the haze are in the noise, and how far the ground is.
+    [[vk::location(8)]] float4 banks;
+    [[vk::location(10)]] float far;
 };
 
 struct VertexOut {
     float4 position : SV_Position;
     float2 uv : TEXCOORD0;
-    float shade : TEXCOORD1;
+    nointerpolation float shade : TEXCOORD1;
+    float4 banks : TEXCOORD2;
+    float far : TEXCOORD3;
 };
 
 [shader("vertex")]
@@ -42,6 +53,8 @@ VertexOut vertexMain(VertexIn input) {
     output.position = input.position;
     output.uv = input.uv;
     output.shade = input.tint.x;
+    output.banks = input.banks;
+    output.far = input.far;
     return output;
 }
 
@@ -83,8 +96,13 @@ FragmentOut fragmentMain(VertexOut input) {
     pixel.y -= pixel.y >= height ? height : 0;
     const float3 ground = gTextures[push.screen].Load(int3(int2(pixel), 0)).rgb;
     const float viewDepth = lerp(push.near, push.far, depth);
+    float3 colour = ground * input.shade;
+    if (push.haze[3] > 0.0 && input.far > 0.0) {
+        const float covered = push.haze[3] * hazeCovers(push.hazeNoise, push.hazeGround, input.banks, input.uv, input.far);
+        colour = lerp(colour, float3(push.haze[0], push.haze[1], push.haze[2]), covered);
+    }
     FragmentOut output;
-    output.colour = float4(ground * input.shade, covers * push.opacity);
+    output.colour = float4(colour, covers * push.opacity);
     output.depth = push.farClip * (viewDepth - push.nearClip) / (viewDepth * (push.farClip - push.nearClip));
     return output;
 }
