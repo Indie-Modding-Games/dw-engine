@@ -16,6 +16,10 @@
 #include "present/MenuFigures.hpp"
 #include "run/RunTools.hpp"
 
+namespace dwe::assets {
+class PakFileSystem;
+}
+
 namespace dwe::core {
 class LogRing;
 }
@@ -49,6 +53,8 @@ struct AppCore {
   UserConfig config;
   // Whether a launcher started the run (it goes back to it on quit).
   bool launcherRun = false;
+  // The clips smooth motion draws the base pack's species with, if it has them (drawn_clips/).
+  std::shared_ptr<const assets::PakFileSystem> drawnClips;
   PlatformShell shell;
   std::optional<GraphicsStart> graphicsStart;
   MenuFigures figures;

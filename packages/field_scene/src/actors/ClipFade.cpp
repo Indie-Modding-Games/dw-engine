@@ -12,6 +12,7 @@
 #include <optional>
 #include <span>
 
+#include "actors/SmoothClips.hpp"
 #include "battle/BattleGlide.hpp"
 #include "scene/FieldCore.hpp"
 
@@ -65,22 +66,28 @@ void ClipFade::follow(const assets::ModelData& model, const animation::Animation
   ahead_ = step.ahead;
   place_ = step.place;
   frame_ = step.frame;
-  if (!fade_.running() || clip_ == nullptr) {
+  replaces_ = drawn.clip != nullptr;
+  if (clip_ == nullptr || (!fade_.running() && !replaces_)) {
     std::ranges::copy(drawn.nodes, body_->nodes().begin());
     return;
   }
-  fade_.sample(model, *clip_, drawn.time, body_->nodes());
+  fade_.sample(model, replaces_ ? *drawn.clip : *clip_, drawn.time, body_->nodes());
   body_->updateJoints(model);
 }
 
 void fadeActorClip(const FieldCore& core, FieldActor& actor, double seconds) {
   // A scene's clip over a fighter (the victory pose) moves the player alone.
   const bool tweened = actor.fighter && actor.clipTween.follows(*actor.player);
+  DrawnClip drawn = tweened
+                        ? DrawnClip{.time = actor.clipTween.timeAt(core.frame.drawAlpha),
+                                    .nodes = actor.clipTween.nodes()}
+                        : DrawnClip{.time = actor.player->time(), .nodes = actor.player->pose()};
+  if (actor.smoothClips != nullptr && actor.player->clip() != nullptr) {
+    drawn.clip =
+        actor.smoothClips->of(*actor.player->clip(), tweened || carriedByClip(core, actor));
+  }
   actor.clipFade.follow(
-      *actor.model, *actor.player,
-      tweened ? DrawnClip{.time = actor.clipTween.timeAt(core.frame.drawAlpha),
-                          .nodes = actor.clipTween.nodes()}
-              : DrawnClip{.time = actor.player->time(), .nodes = actor.player->pose()},
+      *actor.model, *actor.player, drawn,
       {.seconds = tweened ? core.frame.fighterSeconds : seconds,
        .ahead = tweened ? core.frame.drawAhead.value_or(0.0) : 0.0,
        .place = core.world.registry().get<scene::Transform>(actor.entity).position,

@@ -22,6 +22,8 @@
 
 namespace dwe::app {
 
+class SmoothClips;
+
 // A character drawn from the game pack's models/<name>.yaml.
 struct FieldActor {
   assets::CharacterModel character;
@@ -49,6 +51,8 @@ struct FieldActor {
   ClipTween clipTween{};
   // Smooth motion's blend into a clip that starts, over either.
   ClipFade clipFade{};
+  // The clips smooth motion draws instead of the model's; none draws the model's own.
+  std::shared_ptr<const SmoothClips> smoothClips{};
   // Whether it showed on screen when the battle took it: a battle does not run the field's
   // ticks that work out isOnScreen, so its fighters keep that value (playClipSounds).
   bool shownWhenHeld = false;

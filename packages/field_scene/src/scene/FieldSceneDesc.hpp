@@ -1,5 +1,6 @@
 #pragma once
 
+#include <AssetsPak.hpp>
 #include <Field.hpp>
 #include <FieldScriptWarps.hpp>
 #include <FigureStore.hpp>
@@ -48,6 +49,9 @@ struct FieldSceneDesc {
   game::field::FigureStore* figures = nullptr;
   // Where HD scenery's upscaler keeps what it made (render::UpscaleCache); nothing keeps nothing.
   std::shared_ptr<const render::UpscaleCache> upscaleCache = nullptr;
+  // The archive of the clips smooth motion draws the base pack's species with; without it they are
+  // drawn with their own.
+  std::shared_ptr<const assets::PakFileSystem> drawnClips = nullptr;
 };
 // One co-op guest's field intent for a tick on the host (its commands, by its player id).
 struct GuestFieldIntent {

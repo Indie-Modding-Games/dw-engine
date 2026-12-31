@@ -1,5 +1,6 @@
 #pragma once
 
+#include <AssetsPak.hpp>
 #include <Audio.hpp>
 #include <Renderer.hpp>
 #include <Ui.hpp>
@@ -33,6 +34,7 @@ struct VersusScreenDesc {
   ui::Ui* ui = nullptr;
   render::Renderer* renderer = nullptr;
   audio::Audio* audio = nullptr;
+  std::shared_ptr<const assets::PakFileSystem> drawnClips = nullptr;
 };
 
 // What VersusScreen keeps (VersusScreen.cpp).

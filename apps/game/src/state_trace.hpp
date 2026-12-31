@@ -77,6 +77,8 @@ struct TraceBattle {
   // Where the battle's rolls are (Battle::rollState): with the original's rolls, the original's
   // rand() state, so the oracle can count the draws of each frame on both sides.
   std::uint64_t rolls = 0;
+  // Battle::checksum: two runs of a battle that went the same way have the same.
+  std::uint64_t checksum = 0;
   // The partner first, then the enemies in their order.
   std::vector<TraceFighter> fighters;
 };

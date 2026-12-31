@@ -45,6 +45,7 @@ PlayFlow::Starter starterOf(AppCore& core, const game::modes::ModeCatalog& modes
                                 .modes = &modes,
                                 .composition = composition,
                                 .upscaleCache = core.graphicsStart->upscaleCache(),
+                                .drawnClips = core.drawnClips,
                                 .returnsToLauncher = core.launcherRun},
                                start);
   };
@@ -58,7 +59,8 @@ void buildLinks(AppGame& game, AppCore& core) {
                                        .keepsSaves = !core.tools.autotest,
                                        .ui = ui,
                                        .renderer = &core.shell.renderer(),
-                                       .audio = &*core.sound});
+                                       .audio = &*core.sound,
+                                       .drawnClips = core.drawnClips});
   game.coop = CoopLink::create({
       .platform = *core.platform,
       .files = files,

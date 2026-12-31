@@ -279,6 +279,7 @@ core::Result<std::unique_ptr<VersusArena>> VersusArena::create(VersusArenaDesc d
   // tournament's arena is drawn the same way over its cup's map).
   FieldSceneDesc field;
   field.clock = clock.get();
+  field.drawnClips = desc.drawnClips;
   auto scene = FieldFeature::create(*desc.renderer, *desc.files, field);
   if (!scene) {
     return std::unexpected{scene.error()};

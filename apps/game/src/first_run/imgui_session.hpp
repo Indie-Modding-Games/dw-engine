@@ -1,6 +1,7 @@
 #pragma once
 
 #include <CoreError.hpp>
+#include <Platform.hpp>
 #include <PlatformWindow.hpp>
 #include <RhiDevice.hpp>
 
@@ -27,5 +28,9 @@ private:
 
   rhi::Device* device_;
 };
+
+// A frame of the session: what is drawn between the two shows on the game's window.
+void beginFrame();
+void present(platform::Platform& platform, rhi::Device& device);
 
 } // namespace dwe::app::first_run

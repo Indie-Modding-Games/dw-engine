@@ -1,5 +1,6 @@
 #pragma once
 
+#include <AssetsPak.hpp>
 #include <CommandRouter.hpp>
 #include <CoreError.hpp>
 #include <Ui.hpp>
@@ -30,6 +31,8 @@ struct VersusDeps {
   ui::Ui& ui;
   render::Renderer* renderer = nullptr;
   audio::Audio* audio = nullptr;
+  // The clips the arena draws the species with (FieldSceneDesc::drawnClips).
+  std::shared_ptr<const assets::PakFileSystem> drawnClips = nullptr;
 };
 
 // The online versus from the title's menu (plan D1): its menu, rooms and arena. The UI's versus

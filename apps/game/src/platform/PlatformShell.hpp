@@ -20,6 +20,10 @@ namespace dwe::platform {
 class Platform;
 }
 
+namespace dwe::assets {
+class PakFileSystem;
+}
+
 namespace dwe::app {
 
 struct Options;
@@ -33,9 +37,10 @@ using StartStep = std::expected<void, int>;
 class PlatformShell {
 public:
   // Opens everything up to the UI's renderer; the first start asks for the disc (first_run/) and a
-  // launcher's run (`launcherRun`) takes its hand-off before the content mounts.
+  // launcher's run (`launcherRun`) takes its hand-off before the content mounts. Gives the clips
+  // smooth motion draws the base pack's species with (drawn_clips/), if it has them.
   StartStep open(platform::Platform& platform, Options& options, UserConfig& config,
-                 bool launcherRun);
+                 bool launcherRun, std::shared_ptr<const assets::PakFileSystem>& drawnClips);
 
   [[nodiscard]] platform::Window& window() { return *window_; }
   [[nodiscard]] rhi::Device& device() { return *device_; }

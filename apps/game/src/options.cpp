@@ -155,6 +155,10 @@ std::optional<bool> readSourceOption(Options& options, std::string_view argument
     options.trace = value;
     return true;
   }
+  if (argument == "--drawn-clips") {
+    options.drawnClips = value;
+    return !value.empty();
+  }
   if (argument == "--control") {
     options.control = std::string{value};
     return !value.empty();

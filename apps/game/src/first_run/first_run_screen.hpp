@@ -29,7 +29,6 @@ public:
 private:
   [[nodiscard]] bool takeEvents();
   [[nodiscard]] DiscStepInput drawFrame(bool working);
-  void present();
 
   platform::Platform* platform_;
   platform::Window* window_;

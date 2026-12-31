@@ -22,6 +22,7 @@ inline constexpr std::string_view Install = "install";
 inline constexpr std::string_view Quit = "quit";
 inline constexpr std::string_view Cancel = "cancel";
 inline constexpr std::string_view Keys = "keys";
+inline constexpr std::string_view DrawnClips = "drawn_clips";
 inline constexpr std::string_view IdentifyStep = "step.identify";
 inline constexpr std::string_view ExtractStepTemplate = "step.{}";
 inline constexpr std::string_view RegionTemplate = "region.{}";

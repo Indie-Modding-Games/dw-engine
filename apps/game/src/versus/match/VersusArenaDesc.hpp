@@ -1,5 +1,6 @@
 #pragma once
 
+#include <AssetsPak.hpp>
 #include <Audio.hpp>
 #include <DigimonTable.hpp>
 #include <GameClock.hpp>
@@ -9,6 +10,7 @@
 #include <VirtualFileSystem.hpp>
 
 #include <cstdint>
+#include <memory>
 #include <vector>
 
 namespace dwe::app {
@@ -21,6 +23,8 @@ struct VersusArenaDesc {
   const assets::DigimonTable* species = nullptr;
   // The sound the techniques and the fighters' clips play through; it may be null (silent).
   audio::Audio* audio = nullptr;
+  // The clips its fighters are drawn with (FieldSceneDesc::drawnClips).
+  std::shared_ptr<const assets::PakFileSystem> drawnClips = nullptr;
   // The versus' arenas (vs_scene.c: VS_loadArenaAssets(VS_BATTLE_SETUP.stage)), by the series'
   // arena number; the first shows until the series picks one.
   std::vector<session::TournamentAdapter::ArenaStage> arenas;

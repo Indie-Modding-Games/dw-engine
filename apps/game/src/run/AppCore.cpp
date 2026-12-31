@@ -35,7 +35,7 @@ std::expected<void, int> AppCore::open() {
     config = UserConfig::read(options, tools.autotest == nullptr && !options.control);
   }
   launcherRun = launcherApplies(options, LauncherPlatform);
-  if (auto opened = shell.open(*platform, options, config, launcherRun); !opened) {
+  if (auto opened = shell.open(*platform, options, config, launcherRun, drawnClips); !opened) {
     return opened;
   }
   return openScreens();

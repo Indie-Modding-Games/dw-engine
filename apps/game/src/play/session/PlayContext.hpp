@@ -1,5 +1,6 @@
 #pragma once
 
+#include <AssetsPak.hpp>
 #include <Audio.hpp>
 #include <DebugUi.hpp>
 #include <ModeCatalog.hpp>
@@ -50,6 +51,8 @@ struct PlayContext {
   Composition* composition = nullptr;
   // Where HD scenery's upscaler keeps what it made; nothing keeps nothing.
   std::shared_ptr<const render::UpscaleCache> upscaleCache = nullptr;
+  // The clips smooth motion draws the species with (FieldSceneDesc::drawnClips).
+  std::shared_ptr<const assets::PakFileSystem> drawnClips = nullptr;
   // The run began at the Android launcher: the pause menu's quit asks to save and go back to it
   // (game.cpp starts the app again there) instead of closing the app.
   bool returnsToLauncher = false;

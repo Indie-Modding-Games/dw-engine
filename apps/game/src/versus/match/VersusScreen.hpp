@@ -1,5 +1,6 @@
 #pragma once
 
+#include <AssetsPak.hpp>
 #include <Audio.hpp>
 #include <FieldFeature.hpp>
 #include <GraphicsOptions.hpp>
@@ -7,6 +8,7 @@
 #include <Ui.hpp>
 #include <VirtualFileSystem.hpp>
 
+#include <memory>
 #include <optional>
 #include <string_view>
 #include <utility>
@@ -28,7 +30,8 @@ public:
   // The renderer and the audio, which must outlive it, may be null: then the battles show only on
   // the document (and they are not timed by the fighters' models: see VersusArena::prepare).
   VersusScreen(const assets::VirtualFileSystem& files, const Options& options, bool keepsSaves,
-               ui::Ui& ui, render::Renderer* renderer, audio::Audio* audio);
+               ui::Ui& ui, render::Renderer* renderer, audio::Audio* audio,
+               std::shared_ptr<const assets::PakFileSystem> drawnClips = nullptr);
   ~VersusScreen();
   VersusScreen(const VersusScreen&) = delete;
   VersusScreen& operator=(const VersusScreen&) = delete;

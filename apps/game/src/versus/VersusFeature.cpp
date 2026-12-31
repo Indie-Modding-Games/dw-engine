@@ -12,7 +12,7 @@ std::unique_ptr<VersusFeature> VersusFeature::create(VersusDeps deps) {
 
 VersusFeature::VersusFeature(const VersusDeps& deps)
     : screen_{std::make_unique<VersusScreen>(deps.files, deps.options, deps.keepsSaves, deps.ui,
-                                             deps.renderer, deps.audio)} {}
+                                             deps.renderer, deps.audio, deps.drawnClips)} {}
 
 VersusFeature::~VersusFeature() = default;
 

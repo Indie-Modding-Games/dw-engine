@@ -29,6 +29,8 @@ graph LR
   Composition --> SessionFeatures
   SessionFeatures --> Session[packages/session]
   App --> Shell[platform/ PlatformShell, android]
+  Shell -->|first start| Clips[drawn_clips/ DrawnClipsStart]
+  Clips --> Polish[dw-extractor: polish]
 ```
 
 Build and test only this package: `packages/tooling/dev.sh build --filter game` and

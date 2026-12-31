@@ -3,7 +3,6 @@
 #include <SDL3/SDL.h>
 #include <imgui.h>
 #include <imgui_impl_sdl3.h>
-#include <imgui_impl_vulkan.h>
 
 #include <algorithm>
 #include <ranges>
@@ -41,7 +40,7 @@ core::Result<std::optional<std::filesystem::path>> FirstRunScreen::run() {
     if (input.leave || (!working && ImGui::IsKeyPressed(ImGuiKey_Escape, false))) {
       return std::optional<std::filesystem::path>{};
     }
-    present();
+    present(*platform_, *device_);
   }
 }
 
@@ -60,9 +59,7 @@ bool FirstRunScreen::takeEvents() {
 }
 
 DiscStepInput FirstRunScreen::drawFrame(bool working) {
-  ImGui_ImplVulkan_NewFrame();
-  ImGui_ImplSDL3_NewFrame();
-  ImGui::NewFrame();
+  beginFrame();
   beginPanel();
   DiscStepInput input;
   if (language_.choosing()) {
@@ -74,20 +71,7 @@ DiscStepInput FirstRunScreen::drawFrame(bool working) {
     language_.drawCombo();
   }
   ImGui::End();
-  ImGui::Render();
   return input;
-}
-
-void FirstRunScreen::present() {
-  const auto frame = device_->beginFrame();
-  if (!frame) {
-    platform_->waitForEvents(NoFrameWait);
-    return;
-  }
-  device_->beginRendering(*frame, BackgroundColor);
-  ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), frame->commands);
-  device_->endRendering(*frame);
-  device_->endFrame(*frame);
 }
 
 } // namespace dwe::app::first_run
