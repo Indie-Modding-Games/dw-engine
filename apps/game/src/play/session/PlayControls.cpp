@@ -295,6 +295,7 @@ TraceFrame PlayControls::traceFrame(std::uint64_t tick, const input::InputState&
     TraceBattle traced;
     traced.frame = battle->state().frame;
     traced.rolls = battle->rollState();
+    traced.checksum = battle->checksum();
     const ui::UiValue phase = parts_.core.ui.setting(BattlePhaseSetting);
     if (const auto* text = std::get_if<std::string>(&phase)) {
       traced.phase = *text;

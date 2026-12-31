@@ -338,11 +338,11 @@ core::Result<std::unique_ptr<PlaySession>> PlaySession::create(const PlayContext
        .facts = session::fieldGuardFacts(*game->session, game->systems.raising.inventory,
                                          game->systems.raising.tools, *game->systems.world.story),
        .writeTrigger = session::fieldTriggerWriter(*game->systems.world.story),
-       .explore = false,
        .mapArt = mapArtOf(context, session),
        .shortOfMemory = context.userSettings != nullptr && context.userSettings->maps.shortOfMemory,
        .figures = &game->systems.world.figures->store(),
-       .upscaleCache = context.upscaleCache});
+       .upscaleCache = context.upscaleCache,
+       .drawnClips = context.drawnClips});
   if (!scene) {
     return std::unexpected{scene.error()};
   }

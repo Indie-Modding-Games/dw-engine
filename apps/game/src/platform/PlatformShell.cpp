@@ -9,12 +9,15 @@
 #include <cstdlib>
 #include <filesystem>
 #include <string>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 #include "card_duel/CardEffectTexts.hpp"
 #include "common.hpp"
 #include "content_mount.hpp"
 #include "core/settings/UserConfig.hpp"
+#include "drawn_clips/DrawnClipsStart.hpp"
 #include "first_run/first_run.hpp"
 #include "language.hpp"
 #include "launcher_choices/launcher_choices.hpp"
@@ -49,21 +52,25 @@ DisplayState startDisplayState(platform::Window& window, const UserConfig& confi
   return display;
 }
 
+// A file the game can make again, kept under the user's data; empty for a run without one.
+std::filesystem::path cacheFile(const UserConfig& config, std::string_view name) {
+  if (!config.file) {
+    return {};
+  }
+  const auto data =
+      platform::userDataFolder(content::UserDataOrganization, content::UserDataApplication);
+  return data ? *data / "cache" / name : std::filesystem::path{};
+}
+
 std::expected<std::unique_ptr<rhi::Device>, int>
 openDevice(platform::Window& window, const Options& options, const UserConfig& config) {
   // Kept under the user's data like the settings, so the second start skips most shader builds.
-  std::filesystem::path pipelineCacheFile;
-  if (config.file) {
-    if (const auto data =
-            platform::userDataFolder(content::UserDataOrganization, content::UserDataApplication)) {
-      pipelineCacheFile = *data / "cache" / "pipelines.bin";
-    }
-  }
-  auto device = rhi::Device::create(window, {.validation = Validation,
-                                             .vsync = config.display.vsync,
-                                             .compatibleMode = options.compatibleMode,
-                                             .forceVulkan13 = options.forceVulkan13,
-                                             .pipelineCacheFile = pipelineCacheFile});
+  auto device =
+      rhi::Device::create(window, {.validation = Validation,
+                                   .vsync = config.display.vsync,
+                                   .compatibleMode = options.compatibleMode,
+                                   .forceVulkan13 = options.forceVulkan13,
+                                   .pipelineCacheFile = cacheFile(config, "pipelines.bin")});
   if (!device) {
     core::logError("{}", device.error().message);
     logDiagnosis(device.error().start);
@@ -123,7 +130,7 @@ std::expected<localization::Catalog, int> loadTexts(const assets::VirtualFileSys
 } // namespace
 
 StartStep PlatformShell::open(platform::Platform& platform, Options& options, UserConfig& config,
-                              bool launcherRun) {
+                              bool launcherRun, DrawnClips& drawnClips) {
   auto window = openWindow(options);
   if (!window) {
     return std::unexpected{window.error()};
@@ -137,6 +144,16 @@ StartStep PlatformShell::open(platform::Platform& platform, Options& options, Us
   device_ = std::move(*device);
   if (auto handed = handOff(platform, *window_, *device_, options, config, launcherRun); !handed) {
     return handed;
+  }
+  if (const auto archive = options.drawnClips.value_or(cacheFile(config, "drawn_clips.pak"));
+      !archive.empty()) {
+    auto opened = openDrawnClips(
+        {.platform = platform, .window = *window_, .device = *device_, .options = options},
+        archive);
+    if (!opened) {
+      return std::unexpected{opened.error()};
+    }
+    drawnClips = std::move(*opened);
   }
   auto debugUi = debug::DebugUi::create(*window_, *device_);
   if (!debugUi) {

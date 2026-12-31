@@ -265,6 +265,7 @@ core::Result<std::unique_ptr<FieldActor>> SpeciesModels::loadActor(
   actor->chibi = chibiRigOf(actor->character.model, *actor->model, actorPosesState_.chibiStyle,
                             actor->originalModel);
   actor->effectJoints = std::move(effectJoints);
+  actor->smoothClips = smoothClipsOf(core_, *actor);
   return actor;
 }
 

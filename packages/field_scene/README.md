@@ -1,9 +1,10 @@
 # field_scene
 
 The field as the player sees it: the map, the characters, the camera, the battle and evolution visuals, the weather
-and the light, drawn with `render` and `rhi`. `FieldFeature` runs the field of `packages/game/field` and implements the
-ports of `packages/features/field` (`FieldQueries`, `FieldActorsPort`, `FieldWarpsPort`), so the features reach the
-field without the GPU. It sits in the `apps` layer; the settings that change it from the menus stay in `apps/game`.
+and the light, drawn with `render` and `rhi`. `FieldFeature` implements the ports of `packages/features/field`
+(`FieldQueries`, `FieldActorsPort`, `FieldWarpsPort`), so the features reach the field without the GPU. With smooth
+motion the disc's species are drawn with the clips of `polish`, while every decision keeps reading their own. It sits in
+the `apps` layer; the settings that change it from the menus stay in `apps/game`.
 
 ## Public files
 
@@ -41,6 +42,7 @@ graph LR
   FieldFeature -.implements.-> Ports[packages/features/field ports]
   Features[story, screens, co-op] --> Ports
   FieldFeature --> Render[render, rhi]
+  FieldFeature -->|clips to draw| Polish[dw-extractor: polish]
 ```
 
 Build and test only this package: `packages/tooling/dev.sh test --filter field_scene`.

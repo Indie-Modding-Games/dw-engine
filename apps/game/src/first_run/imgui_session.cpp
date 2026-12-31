@@ -93,4 +93,23 @@ ImGuiSession::~ImGuiSession() {
   ImGui::DestroyContext();
 }
 
+void beginFrame() {
+  ImGui_ImplVulkan_NewFrame();
+  ImGui_ImplSDL3_NewFrame();
+  ImGui::NewFrame();
+}
+
+void present(platform::Platform& platform, rhi::Device& device) {
+  ImGui::Render();
+  const auto frame = device.beginFrame();
+  if (!frame) {
+    platform.waitForEvents(NoFrameWait);
+    return;
+  }
+  device.beginRendering(*frame, BackgroundColor);
+  ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), frame->commands);
+  device.endRendering(*frame);
+  device.endFrame(*frame);
+}
+
 } // namespace dwe::app::first_run

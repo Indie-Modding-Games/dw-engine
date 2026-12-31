@@ -16,6 +16,7 @@
 #include "scene/FieldFrame.hpp"
 
 namespace dwe::assets {
+class PakFileSystem;
 class VirtualFileSystem;
 } // namespace dwe::assets
 
@@ -32,6 +33,8 @@ struct FieldCore {
   explicit FieldCore(const assets::VirtualFileSystem& vfs) : files(&vfs) {}
 
   const assets::VirtualFileSystem* files;
+  // The base pack's species as smooth motion draws them (dw-extractor: polish/PolishPack.hpp).
+  std::shared_ptr<const assets::PakFileSystem> drawnClips;
   render::Renderer* renderer = nullptr;
   std::unique_ptr<render::MapRenderer> mapRenderer;
   std::unique_ptr<render::ModelRenderer> models;

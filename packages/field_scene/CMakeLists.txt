@@ -36,6 +36,7 @@ dwe_add_module(field_scene
         src/actors/PartnerFollowLook.cpp
         src/actors/PartnerSceneClip.cpp
         src/actors/PlayerSceneClip.cpp
+        src/actors/SmoothClips.cpp
         src/actors/SpeciesModels.cpp
         src/actors/TamerLooks.cpp
         src/actors/SpriteStandIns.cpp
@@ -102,7 +103,7 @@ dwe_add_module(field_scene
         src/weather/WeatherNoise.cpp
         src/weather/WeatherShelter.cpp
     DEPS core platform rhi render animation assets species localization scene signs ui ruleset ui_contract field partner
-         battle weather story session screens field_feature
+         polish battle weather story session screens field_feature
     TEST_LIBS lodepng
     NESTED_TESTS)
 

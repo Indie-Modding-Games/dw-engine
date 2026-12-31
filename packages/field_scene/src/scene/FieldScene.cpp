@@ -212,6 +212,7 @@ core::Result<std::unique_ptr<FieldScene>> FieldScene::create(render::Renderer& r
     return core::fail(std::string{messages::NoGameClock});
   }
   std::unique_ptr<FieldScene> scene{new FieldScene{files}};
+  scene->core_.drawnClips = desc.drawnClips;
   FieldParts& parts = *scene->parts_;
   if (auto made = makeRenderers(scene->core_, parts, renderer, desc); !made) {
     return std::unexpected{made.error()};

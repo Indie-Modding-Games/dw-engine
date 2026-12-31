@@ -28,6 +28,8 @@ inline constexpr float HitClipFadeSeconds = 0.0F;
 struct DrawnClip {
   double time = 0.0;
   std::span<const assets::NodeTransform> nodes;
+  // The clip to draw at that time instead of `nodes` (SmoothClips); none draws them.
+  const assets::AnimationClip* clip = nullptr;
 };
 
 // One drawn frame of a character, for ClipFade::follow.
@@ -61,11 +63,11 @@ public:
   // After the drawn frame moved `player` on.
   void follow(const assets::ModelData& model, const animation::AnimationPlayer& player,
               const DrawnClip& drawn, const FadeStep& step);
-  // Whether it has a blend to draw of the clip `player` plays.
+  // Whether it has a pose of its own to draw of the clip `player` plays: a blend, or another clip.
   [[nodiscard]] bool draws(const animation::AnimationPlayer& player) const {
-    return fade_.running() && player.clip() == clip_;
+    return (fade_.running() || replaces_) && player.clip() == clip_;
   }
-  // The pose on screen, and its joint matrices while there is a blend.
+  // The pose on screen, and its joint matrices while it draws.
   [[nodiscard]] const animation::SkinPose& body() const { return body_.value(); }
 
 private:
@@ -77,6 +79,7 @@ private:
   double ahead_ = 0.0;
   glm::vec3 place_{0.0F};
   std::uint64_t frame_ = 0;
+  bool replaces_ = false;
   std::optional<animation::SkinPose> body_;
 };
 

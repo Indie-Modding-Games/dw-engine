@@ -1,5 +1,6 @@
 #include <AnimationPlayer.hpp>
 #include <BattleItems.hpp>
+#include <DrawnClips.hpp>
 #include <ModelData.hpp>
 
 #include <doctest/doctest.h>
@@ -18,6 +19,7 @@
 #include <vector>
 
 #include "actors/ClipFade.hpp"
+#include "actors/SmoothClips.hpp"
 #include "battle/BattleGlide.hpp"
 #include "packages/game/battle/tests/fixture.hpp"
 
@@ -30,6 +32,7 @@ using dwe::app::ClipTween;
 using dwe::app::cloudBehind;
 using dwe::app::PoseGlide;
 using dwe::app::SceneEffect;
+using dwe::app::SmoothClips;
 using dwe::app::sparkBehind;
 namespace battle = dwe::game::battle;
 
@@ -330,19 +333,25 @@ void holdFigure(GlideFigure& figure, const battle::Fighter& fighter,
   }
 }
 
-// The figure drawn between the ticks; true when its pose differs from the tick's.
-bool drawBetween(GlideFigure& figure, const dwe::assets::ModelData& model, double seconds,
-                 float alpha) {
+// The figure drawn between the ticks, with other clips when there are; true when its pose differs
+// from the tick's.
+bool drawBetween(GlideFigure& figure, const dwe::assets::ModelData& model,
+                 const SmoothClips* smooth, double seconds, float alpha) {
   figure.tween.pose(model, alpha);
   static_cast<void>(figure.glide.drawn(static_cast<double>(alpha) * Tick));
   figure.fade.follow(model, *figure.player,
-                     {.time = figure.tween.timeAt(alpha), .nodes = figure.tween.nodes()},
+                     {.time = figure.tween.timeAt(alpha),
+                      .nodes = figure.tween.nodes(),
+                      .clip = smooth != nullptr && figure.player->clip() != nullptr
+                                  ? smooth->of(*figure.player->clip(), true)
+                                  : nullptr},
                      {.seconds = seconds,
                       .ahead = static_cast<double>(alpha) * Tick,
                       .frame = ++figure.drawn,
                       .fighter = true});
-  return figure.tween.posed() &&
-         std::abs(jointZ(figure.tween.nodes()) - jointZ(figure.player->pose())) > 0.01F;
+  const auto drawn =
+      figure.fade.draws(*figure.player) ? figure.fade.body().nodes() : figure.tween.nodes();
+  return figure.tween.posed() && std::abs(jointZ(drawn) - jointZ(figure.player->pose())) > 0.01F;
 }
 
 void drawSparks(const battle::HitParticles& now, const std::optional<battle::HitParticles>& last,
@@ -362,7 +371,8 @@ void drawSparks(const battle::HitParticles& now, const std::optional<battle::Hit
 // blendEffects' and the status visuals' helpers). Each tick hashes what the battle's logic reads:
 // the battle's own checksum and, from the drawing, the fighters' clip time and pose
 // (fighterPlayedThrough, fighterPose).
-std::vector<std::uint64_t> battleTicks(bool smooth, int* drawnBetween) {
+std::vector<std::uint64_t> battleTicks(bool smooth, int* drawnBetween,
+                                       const SmoothClips* smoothClips = nullptr) {
   using namespace battle_test;
   const dwe::assets::ModelData model = twoClipModel();
   Battle fight = startBattle(
@@ -405,7 +415,7 @@ std::vector<std::uint64_t> battleTicks(bool smooth, int* drawnBetween) {
       if (!smooth) {
         continue;
       }
-      if (drawBetween(figure, model, due, alpha)) {
+      if (drawBetween(figure, model, smoothClips, due, alpha)) {
         ++*drawnBetween;
       }
       drawSparks(fight.hitParticles(), lastSparks, alpha);
@@ -425,4 +435,24 @@ TEST_CASE("smooth motion changes only the drawing: the battle's ticks hash alike
   REQUIRE(on.size() == off.size());
   CHECK(on.size() > 600);
   CHECK(on == off);
+}
+
+TEST_CASE("other clips to draw change only the drawing: the battle's ticks hash alike") {
+  // Both clips far off to one side, where the model's never go.
+  SmoothClips aside;
+  const dwe::assets::ModelData model = twoClipModel();
+  for (const std::uint32_t id : {0U, 1U}) {
+    aside.add(model, {.id = id,
+                      .tracks = {{.node = 0,
+                                  .path = dwe::assets::ChannelPath::Translation,
+                                  .frames = {0},
+                                  .values = {0.0F, 0.0F, 900.0F}}}});
+  }
+  int drawnOwn = 0;
+  int drawnAside = 0;
+  const std::vector<std::uint64_t> own = battleTicks(true, &drawnOwn);
+  const std::vector<std::uint64_t> drawn = battleTicks(true, &drawnAside, &aside);
+  CHECK(drawnAside > drawnOwn);
+  CHECK(own.size() > 600);
+  CHECK(drawn == own);
 }

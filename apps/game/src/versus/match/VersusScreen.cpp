@@ -117,20 +117,20 @@ arenasFor(const assets::VirtualFileSystem& files, const ruleset::Ruleset& rules,
 }
 
 // The arena of the versus' battles; none, logged, when the renderer or the arenas give none.
-std::unique_ptr<VersusArena> arenaFor(const assets::VirtualFileSystem& files,
-                                      std::vector<session::TournamentAdapter::ArenaStage> stages,
+std::unique_ptr<VersusArena> arenaFor(std::vector<session::TournamentAdapter::ArenaStage> stages,
                                       const session::BattleAdapter& battles,
-                                      render::Renderer* renderer, audio::Audio* audio, ui::Ui& ui) {
-  if (renderer == nullptr || stages.empty()) {
+                                      const VersusScreenDesc& desc) {
+  if (desc.renderer == nullptr || stages.empty()) {
     return nullptr;
   }
-  auto arena = VersusArena::create(VersusArenaDesc{.renderer = renderer,
-                                                   .files = &files,
+  auto arena = VersusArena::create(VersusArenaDesc{.renderer = desc.renderer,
+                                                   .files = desc.files,
                                                    .species = battles.tables().species().table(),
-                                                   .audio = audio,
+                                                   .audio = desc.audio,
+                                                   .drawnClips = desc.drawnClips,
                                                    .arenas = std::move(stages),
                                                    .clock = {},
-                                                   .ui = &ui});
+                                                   .ui = desc.ui});
   if (!arena) {
     core::logWarning("versus: no arena: {}", arena.error().message);
     return nullptr;
@@ -273,8 +273,7 @@ void buildArena(VersusScreenState& s) {
   std::vector<session::TournamentAdapter::ArenaStage> stages =
       arenasFor(*s.desc.files, *s.rules, *s.battles);
   s.placements = placementsOf(stages);
-  s.arena = arenaFor(*s.desc.files, std::move(stages), *s.battles, s.desc.renderer, s.desc.audio,
-                     *s.desc.ui);
+  s.arena = arenaFor(std::move(stages), *s.battles, s.desc);
   if (!s.arena) {
     return;
   }
@@ -309,13 +308,15 @@ void readyArena(VersusScreenState& s) {
 
 VersusScreen::VersusScreen(const assets::VirtualFileSystem& files, const Options& options,
                            bool keepsSaves, ui::Ui& ui, render::Renderer* renderer,
-                           audio::Audio* audio) {
+                           audio::Audio* audio,
+                           std::shared_ptr<const assets::PakFileSystem> drawnClips) {
   state_.desc = VersusScreenDesc{.files = &files,
                                  .options = &options,
                                  .keepsSaves = keepsSaves,
                                  .ui = &ui,
                                  .renderer = renderer,
-                                 .audio = audio};
+                                 .audio = audio,
+                                 .drawnClips = std::move(drawnClips)};
 }
 
 VersusScreen::~VersusScreen() = default;
