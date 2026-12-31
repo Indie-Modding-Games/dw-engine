@@ -55,9 +55,12 @@ ruleset::ClockAdvance SessionGuestClock::skipHours(SessionParts& parts, SessionP
   const auto framesPerHour =
       static_cast<std::int64_t>(clock.rules().framesPerMinute) * ruleset::MinutesPerHour;
   if (step.skippedHours > 0 && lead.leadFrames() > 0) {
-    // A partner ahead of the world plays the skip as frames: what it lived already is not paid
-    // twice (an all-busy jump of the world, or the host's sleep while the partner leads).
-    return clock.advanceFrames((step.skippedHours * framesPerHour) + step.frames);
+    // A partner ahead of the world plays its lead as frames: what it lived already is not paid
+    // twice (an all-busy jump of the world, or the host's sleep while the partner leads). The
+    // whole hours past the lead are skipped, as they are for a partner without one.
+    const std::int64_t frames = (step.skippedHours * framesPerHour) + step.frames;
+    lead.skipPast(frames);
+    return clock.advanceFrames(frames);
   }
   if (step.skippedHours > 0) {
     // The host slept or a story skipped time: the guest's partner skips those hours as a script's

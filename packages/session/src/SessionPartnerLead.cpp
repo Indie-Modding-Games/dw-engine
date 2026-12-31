@@ -6,12 +6,31 @@
 
 namespace dwe::session {
 
-SessionPartnerLead::SessionPartnerLead(SessionParts& parts) : parts_(&parts) {}
+namespace {
 
-std::int64_t SessionPartnerLead::framesPerHour() const {
-  return static_cast<std::int64_t>(parts_->state->clock.rules().framesPerMinute) *
-         ruleset::MinutesPerHour;
+std::int64_t framesPerHour(const SessionState& state) {
+  return static_cast<std::int64_t>(state.clock.rules().framesPerMinute) * ruleset::MinutesPerHour;
 }
+
+// Starts the partner's day at each of the world's midnights after `from`, up to `to`.
+void startDays(SessionState& state, std::int64_t from, std::int64_t to) {
+  const std::int64_t perDay = framesPerHour(state) * ruleset::HoursPerDay;
+  if (perDay <= 0 || to <= from || !state.playing) {
+    return;
+  }
+  for (std::int64_t midnight = ((from / perDay) + 1) * perDay; midnight <= to; midnight += perDay) {
+    ruleset::GameClock then = state.clock;
+    then.restore(midnight, 0.0);
+    core::logInfo("[coop] the world's midnight at frame {} starts the partner's day while it leads "
+                  "the world",
+                  midnight);
+    state.partner.activities().startWorldDay(then);
+  }
+}
+
+} // namespace
+
+SessionPartnerLead::SessionPartnerLead(SessionParts& parts) : parts_(&parts) {}
 
 void SessionPartnerLead::reset(bool shared) {
   shared_ = shared;
@@ -33,7 +52,7 @@ void SessionPartnerLead::holdForCourse(bool held) {
   if (held) {
     courseFrom_ = livedUntil_;
     courseAwarded_ = false;
-    livedUntil_ = std::max(livedUntil_, now) + framesPerHour();
+    livedUntil_ = std::max(livedUntil_, now) + framesPerHour(*parts_->state);
     return;
   }
   if (courseFrom_ && !courseAwarded_) {
@@ -70,23 +89,25 @@ ruleset::ClockAdvance SessionPartnerLead::unlived(const ruleset::ClockAdvance& a
 
 void SessionPartnerLead::startSkippedDays(const ruleset::ClockAdvance& advance,
                                           const ruleset::ClockAdvance& care) {
-  SessionState& state = *parts_->state;
-  const std::int64_t now = state.clock.elapsedFrames();
-  const std::int64_t perDay = framesPerHour() * ruleset::HoursPerDay;
+  const std::int64_t now = parts_->state->clock.elapsedFrames();
   const std::int64_t from = std::max(now - advance.frames, daysUntil_);
-  const std::int64_t to = now - care.frames;
-  daysUntil_ = std::max(daysUntil_, now);
-  if (perDay <= 0 || to <= from || !state.playing) {
+  daysTo(now);
+  startDays(*parts_->state, from, now - care.frames);
+}
+
+void SessionPartnerLead::skipPast(std::int64_t frames) {
+  SessionState& state = *parts_->state;
+  const std::int64_t hours =
+      std::max<std::int64_t>(frames - leadFrames(), 0) / framesPerHour(*parts_->state);
+  if (hours == 0 || !state.playing) {
     return;
   }
-  for (std::int64_t midnight = ((from / perDay) + 1) * perDay; midnight <= to; midnight += perDay) {
-    ruleset::GameClock then = state.clock;
-    then.restore(midnight, 0.0);
-    core::logInfo("[coop] the world's midnight at frame {} starts the partner's day while it leads "
-                  "the world",
-                  midnight);
-    state.partner.activities().startWorldDay(then);
-  }
+  ruleset::GameClock then = state.clock;
+  const std::int64_t from = std::max(livedUntil_, then.elapsedFrames());
+  startDays(state, std::max(then.elapsedFrames(), daysUntil_), from);
+  then.restore(from, 0.0);
+  state.partner.activities().skipHours(static_cast<std::int32_t>(hours), then);
+  livedTo(from + (hours * framesPerHour(*parts_->state)));
 }
 
 void SessionPartnerLead::livedTo(std::int64_t frame) {
@@ -100,7 +121,7 @@ void SessionPartnerLead::daysTo(std::int64_t frame) {
 
 std::int64_t SessionPartnerLead::trainingStart() const {
   if (courseHeld_) {
-    return livedUntil_ - framesPerHour();
+    return livedUntil_ - framesPerHour(*parts_->state);
   }
   return std::max(livedUntil_, parts_->state->clock.elapsedFrames());
 }
@@ -109,7 +130,7 @@ void SessionPartnerLead::trained(std::int64_t start) {
   if (courseHeld_) {
     courseAwarded_ = true;
   } else {
-    livedUntil_ = start + framesPerHour();
+    livedUntil_ = start + framesPerHour(*parts_->state);
   }
 }
 

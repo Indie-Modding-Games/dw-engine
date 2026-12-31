@@ -498,6 +498,7 @@ dwe_add_app_core(game_core
         src/story_stage.cpp
         src/story_map_edits.cpp
         src/care/feeding/EggBoxScreen.cpp
+        src/care/feeding/EggBoxSounds.cpp
         src/shop/shops/ShopHaggleScreen.cpp
         src/story_gym.cpp
         src/story_naming.cpp

@@ -103,3 +103,13 @@ TEST_CASE("deal_damage leaves at least 1 HP and shows the damage it did") {
   CHECK(game.session->partner().state().stats.currentHp == 1);
   CHECK(game.orders->takePartnerDamage() == std::vector<std::int32_t>{99});
 }
+
+TEST_CASE("set_stat reads its number as the 16-bit one of the script, so 65535 is below zero") {
+  const TestPacks packs;
+  const OrdersSession game = ordersSession(packs);
+  const auto lifetime = [&] { return game.session->partner().state().life.remainingLifetime; };
+  runGameOrders(*game.story, "story.set_stat(13, 65535)");
+  CHECK(lifetime() == -1);
+  runGameOrders(*game.story, "story.set_stat(13, 2000)");
+  CHECK(lifetime() == 999);
+}

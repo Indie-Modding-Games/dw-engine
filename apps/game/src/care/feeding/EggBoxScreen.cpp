@@ -41,10 +41,8 @@ bool EggBoxScreen::take(const session::StoryScreenRequest& request,
   if (request.screen != session::StoryScreen::EggBox) {
     return false;
   }
-  sounds_.reset();
-  if (const auto& death = scenes.rules().death; death.has_value()) {
-    sounds_ = death->eggBox;
-  }
+  sounds_.use(scenes.rules().death.transform(
+      [](const session::StoryDeathRules& death) { return death.eggBox; }));
   const std::span<const game::partner::RebirthEgg> eggs = session_->partner().lineage().eggs();
   eggs_ = eggs.size();
   chosen_.reset();
@@ -58,7 +56,7 @@ bool EggBoxScreen::take(const session::StoryScreenRequest& request,
   ui_->setSetting(EggsSetting, static_cast<double>(eggs_));
   ui_->show(EggBoxDocument, true);
   open_ = true;
-  playSound(sounds_.transform([](const session::StoryEggBoxRules& box) { return box.open; }));
+  sounds_.open(session_->audio().sound());
   return true;
 }
 
@@ -94,7 +92,7 @@ void EggBoxScreen::closed() {
 }
 
 void EggBoxScreen::move() {
-  playSound(sounds_.transform([](const session::StoryEggBoxRules& box) { return box.move; }));
+  sounds_.move(session_->audio().sound());
 }
 
 void EggBoxScreen::choose(const ui::UiValue& egg) {
@@ -109,7 +107,7 @@ void EggBoxScreen::choose(const ui::UiValue& egg) {
   // DOO2_tickEggInput: the egg is taken with its sound and the box shrinks (removeAnimatedUIBox);
   // the story goes on once the document says the box is gone.
   chosen_ = static_cast<std::size_t>(*number);
-  playSound(sounds_.transform([](const session::StoryEggBoxRules& box) { return box.choose; }));
+  sounds_.choose(session_->audio().sound());
 }
 
 void EggBoxScreen::update(session::StoryScenes& scenes) {
@@ -117,18 +115,12 @@ void EggBoxScreen::update(session::StoryScenes& scenes) {
     return;
   }
   over_ = false;
+  sounds_.stop(session_->audio().sound());
   if (chosen_.has_value()) {
     scenes.requests().chooseEgg(*chosen_);
   }
   chosen_.reset();
   scenes.screenClosed();
-}
-
-void EggBoxScreen::playSound(const std::optional<session::StorySceneSound>& sound) const {
-  game::story::SoundPort* port = session_->audio().sound();
-  if (port != nullptr && sound.has_value()) {
-    port->playSound(sound->slot, sound->sound);
-  }
 }
 
 } // namespace dwe::app
