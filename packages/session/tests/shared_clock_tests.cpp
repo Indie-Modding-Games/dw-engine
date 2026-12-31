@@ -441,3 +441,30 @@ TEST_CASE("coop clock: a guest's clock taking the world's time in one step is to
   guest->tick(Tick);
   CHECK(guest->world().takeWorldJump());
 }
+
+TEST_CASE(
+    "coop clock: the host's night is skipped by a guest that leads, as by one that does not") {
+  TestPacks packs;
+  constexpr std::int64_t Night = 9;
+  const auto afterTheNight = [&packs](bool trained) {
+    MemorySaveStorage storage;
+    const auto guest = guestGame(packs, storage);
+    const std::int64_t world = guest->clock().elapsedFrames();
+    hearWorld(*guest, world);
+    guest->tick(Tick);
+    const std::int32_t before = guest->partner().state().evolution.hours;
+    if (trained) {
+      REQUIRE(guest->activities().train(hpCourse()).has_value());
+      CHECK(guest->world().lead().leadMinutes() > 0);
+    }
+    hearWorld(*guest, world + (Night * FramesPerHour));
+    guest->tick(Tick);
+    const auto& toilet = guest->partner().state().toilet;
+    CHECK(guest->clock().elapsedFrames() == world + (Night * FramesPerHour));
+    CHECK(guest->partner().state().evolution.hours == before + Night);
+    CHECK(guest->partner().state().hunger.energy > 0);
+    return toilet.wildPoopDue || toilet.virusBar > 0;
+  };
+  CHECK_FALSE(afterTheNight(false));
+  CHECK_FALSE(afterTheNight(true));
+}

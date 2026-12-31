@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0x8B6BDA20;
+export type ContractHash = 0xA0BD0DD8;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -3437,6 +3437,8 @@ export interface Commands {
   "coop_trade_take": string;
   /** Says ready (true) or takes it back (false). */
   "coop_trade_confirm": boolean;
+  /** Asks the nearest player in reach for a trade, as the trade control does. */
+  "coop_trade_ask": null;
   /** Calls the trade (or this player's ask) off. */
   "coop_trade_cancel": null;
   /** Challenges the player of the menu to a duel. */
@@ -7192,6 +7194,7 @@ export interface EntryIds {
   "notebook/Command/notebook_action": 2348;
   "notebook/Setting/notebook.tab.<n>.icon": 2349;
   "notebook/Setting/notebook.goal.finished": 2350;
+  "coop_trade/Command/coop_trade_ask": 2351;
 }
 
 /** The index of every screen (contract.ids), by which a backend is told what to show. */

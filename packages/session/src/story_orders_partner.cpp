@@ -152,6 +152,14 @@ void writeStat(const StoryGameContext& context, ScriptStat stat, std::int64_t va
   session.partner().growth().takeStoryChange(std::move(partner));
 }
 
+// A script writes its number as 16 bits and the original reads it with a sign: 65535 is -1
+// (script_value.c:356). The rite of return ends the partner's life that way.
+std::int64_t signedScriptNumber(std::int64_t number) {
+  constexpr std::int64_t Highest = std::numeric_limits<std::int16_t>::max();
+  constexpr std::int64_t Unsigned = std::numeric_limits<std::uint16_t>::max();
+  return number > Highest && number <= Unsigned ? number - Unsigned - 1 : number;
+}
+
 core::Result<ApiValue> changeStat(const StoryGameContext& context, std::int64_t number,
                                   std::int64_t amount, StatChange change) {
   const auto stat = statOf(number);
@@ -162,7 +170,7 @@ core::Result<ApiValue> changeStat(const StoryGameContext& context, std::int64_t 
   std::int64_t value = 0;
   switch (change) {
   case StatChange::Set:
-    value = std::min(amount, contextLimitOf(context, *stat));
+    value = std::min(signedScriptNumber(amount), contextLimitOf(context, *stat));
     break;
   case StatChange::Add:
     value = std::min(current + amount, contextLimitOf(context, *stat));

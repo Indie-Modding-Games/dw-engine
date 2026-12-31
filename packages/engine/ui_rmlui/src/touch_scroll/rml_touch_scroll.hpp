@@ -25,9 +25,13 @@ public:
   void cancel();
 
 private:
+  template <typename Use>
+  void withTarget(Rml::Element& element, Use&& use);
+
   const HostTime* time_;
   TouchFling scroller_;
   Rml::ObserverPtr<Rml::Element> target_;
+  float wheelOffset_ = 0.0F;
 };
 
 } // namespace dwe::ui

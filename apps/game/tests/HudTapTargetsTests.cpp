@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "GamePackUi.hpp"
+#include "coop/hud/CoopHud.hpp"
 #include "minimap_setting.hpp"
 #include "packages/engine/ui_rmlui/tests/game_pack_fixture.hpp"
 #include "touch/HudTapTargets.hpp"
@@ -78,10 +79,27 @@ struct Phone : test::GamePackUi {
     frame();
   }
 
-  void tap(std::string_view element) {
+  // Another player in reach, whose tag offers a trade.
+  void showTrade() {
+    state.handle(platform::GamepadConnected{
+        .id = 1, .family = platform::GamepadFamily::Touch, .name = "touch"});
+    load(CoopHudDocument, "ui/coop_hud/document");
+    ui->setSetting("coop_hud.tag.visible", true);
+    ui->setSetting("coop_hud.tag.name", std::string{"Ana"});
+    ui->setSetting("coop_hud.tag.x", 50.0);
+    ui->setSetting("coop_hud.tag.y", 50.0);
+    ui->setSetting("coop_hud.tag.trade", true);
+    ui->setSetting("coop_hud.tag.revision", 1.0);
+    ui->show(CoopHudDocument);
+    frame();
+    frame();
+    static_cast<void>(ui->takeCommands());
+  }
+
+  void tap(std::string_view element, std::string_view document = HudDocument) {
     CAPTURE(element);
-    REQUIRE(ui->elementShown(HudDocument, element));
-    const auto point = ui->elementCenter(HudDocument, element);
+    REQUIRE(ui->elementShown(document, element));
+    const auto point = ui->elementCenter(document, element);
     REQUIRE(point.has_value());
     touch(FingerPhase::Down, *point);
     CHECK_FALSE(controls.stick().active);
@@ -115,6 +133,26 @@ TEST_CASE("on a phone a finger on the care badge opens the care menu, in every s
     Phone phone{skin};
     phone.tap("care-badge");
     CHECK(phone.ui->elementShown(CareMenuDocument, "row-0"));
+  }
+}
+
+TEST_CASE("on a phone a finger on another player's trade button asks once, in every skin") {
+  for (const std::string_view skin : Looks) {
+    CAPTURE(skin);
+    Phone phone{skin};
+    phone.showTrade();
+    CHECK(phone.ui->elementText(CoopHudDocument, "tag-trade") == "Trade");
+    const auto rect = phone.ui->elementDrawnRect(CoopHudDocument, "tag-trade");
+    REQUIRE(rect.has_value());
+    CHECK(rect->bottom - rect->top >= 72.0F);
+    phone.tap("tag-trade", CoopHudDocument);
+    CHECK(std::ranges::count(phone.ui->takeCommands(),
+                             contract::commandName(contract::CommandId::CoopTradeAsk),
+                             &ui::UiCommand::name) == 1);
+    phone.ui->setSetting("coop_hud.tag.trade", false);
+    phone.ui->setSetting("coop_hud.tag.revision", 2.0);
+    phone.frame();
+    CHECK_FALSE(phone.ui->elementShown(CoopHudDocument, "tag-trade"));
   }
 }
 

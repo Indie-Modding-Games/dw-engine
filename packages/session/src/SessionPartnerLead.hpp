@@ -34,6 +34,8 @@ public:
   // Starts the partner's day at each of the world's midnights the advance crossed while the
   // partner led the world (the care it lived ahead skipped them).
   void startSkippedDays(const ruleset::ClockAdvance& advance, const ruleset::ClockAdvance& care);
+  // The world skips this many frames: the partner skips the whole hours past its lead.
+  void skipPast(std::int64_t frames);
   // The partner has lived up to this frame of the world's clock (a guest that went back to it or
   // skipped hours).
   void livedTo(std::int64_t frame);
@@ -44,8 +46,6 @@ public:
   void trained(std::int64_t start);
 
 private:
-  [[nodiscard]] std::int64_t framesPerHour() const;
-
   SessionParts* parts_;
   bool shared_ = false;
   bool courseHeld_ = false;

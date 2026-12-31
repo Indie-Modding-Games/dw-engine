@@ -121,8 +121,10 @@ bool PartnerHealth::inProtectedHour(std::int32_t hour) const {
 
 void PartnerHealth::tickDeath(const FrameTime& time, const CareContext& context) {
   // partner_impl.c: tickDeathCondition.
-  if (inProtectedHour(time.hour) || core_->state.life.remainingLifetime > 0 || !context.tamerIdle ||
-      !context.scriptIdle) {
+  // Only a story order leaves the lifetime below zero, to end it now: no hour protects from that.
+  const std::int32_t lifetime = core_->state.life.remainingLifetime;
+  const bool spared = lifetime == 0 && inProtectedHour(time.hour);
+  if (spared || lifetime > 0 || !context.tamerIdle || !context.scriptIdle) {
     return;
   }
   core_->state.life.remainingLifetime = 0;

@@ -2,6 +2,10 @@
 
 #include <RmlUi/Core/ComputedValues.h>
 #include <RmlUi/Core/Context.h>
+#include <RmlUi/Core/ID.h>
+
+#include <cmath>
+#include <utility>
 
 namespace dwe::ui {
 namespace {
@@ -20,6 +24,37 @@ private:
   Rml::Element* element_;
 };
 
+// The list the game moves by itself: the finger turns its wheel once every so many dp.
+constexpr const char* DragWheelAttribute = "drag-wheel";
+constexpr float WheelDragRange = 100000.0F;
+
+class WheelDragTarget final : public TouchScrollTarget {
+public:
+  WheelDragTarget(Rml::Element& element, float& offset) : element_(&element), offset_(&offset) {}
+
+  [[nodiscard]] float offset() const override { return *offset_; }
+  [[nodiscard]] float maxOffset() const override { return WheelDragRange; }
+  void scrollTo(float offset) override {
+    const float step = element_->GetAttribute<float>(DragWheelAttribute, 0.0F) *
+                       element_->GetContext()->GetDensityIndependentPixelRatio();
+    const float moved = offset - WheelDragRange / 2.0F;
+    const float before = std::exchange(*offset_, offset) - WheelDragRange / 2.0F;
+    const long turns = std::lround(moved / step) - std::lround(before / step);
+    const Rml::Dictionary down{{"wheel_delta_y", Rml::Variant(turns > 0 ? 1.0F : -1.0F)}};
+    for (long turn = 0; turn < std::abs(turns); ++turn) {
+      element_->DispatchEvent(Rml::EventId::Mousescroll, down);
+    }
+  }
+
+private:
+  Rml::Element* element_;
+  float* offset_;
+};
+
+bool dragsWheel(const Rml::Element& element) {
+  return element.GetAttribute<float>(DragWheelAttribute, 0.0F) > 0.0F;
+}
+
 bool scrollsVertically(Rml::Element& element) {
   const auto overflow = element.GetComputedValues().overflow_y();
   return (overflow == Rml::Style::Overflow::Auto || overflow == Rml::Style::Overflow::Scroll) &&
@@ -32,7 +67,7 @@ Rml::Element* scrollableAt(Rml::Context& context, float x, float y) {
     if (dragsItself(element->GetTagName())) {
       return nullptr;
     }
-    if (scrollsVertically(*element)) {
+    if (dragsWheel(*element) || scrollsVertically(*element)) {
       return element;
     }
   }
@@ -40,6 +75,17 @@ Rml::Element* scrollableAt(Rml::Context& context, float x, float y) {
 }
 
 } // namespace
+
+template <typename Use>
+void RmlTouchScroll::withTarget(Rml::Element& element, Use&& use) {
+  if (dragsWheel(element)) {
+    WheelDragTarget target{element, wheelOffset_};
+    std::forward<Use>(use)(target);
+  } else {
+    RmlScrollTarget target{element};
+    std::forward<Use>(use)(target);
+  }
+}
 
 void RmlTouchScroll::press(Rml::Context& context, float x, float y) {
   scroller_.stop();
@@ -49,8 +95,10 @@ void RmlTouchScroll::press(Rml::Context& context, float x, float y) {
     return;
   }
   target_ = element->GetObserverPtr();
-  RmlScrollTarget target{*element};
-  scroller_.press(target, x, y, context.GetDensityIndependentPixelRatio(), time_->seconds());
+  wheelOffset_ = WheelDragRange / 2.0F;
+  withTarget(*element, [&](TouchScrollTarget& target) {
+    scroller_.press(target, x, y, context.GetDensityIndependentPixelRatio(), time_->seconds());
+  });
 }
 
 TouchDrag RmlTouchScroll::move(float x, float y) {
@@ -62,8 +110,11 @@ TouchDrag RmlTouchScroll::move(float x, float y) {
     scroller_.stop();
     return TouchDrag::None;
   }
-  RmlScrollTarget target{*element};
-  return scroller_.move(target, x, y, time_->seconds());
+  TouchDrag drag = TouchDrag::None;
+  withTarget(*element, [&](TouchScrollTarget& target) {
+    drag = scroller_.move(target, x, y, time_->seconds());
+  });
+  return drag;
 }
 
 void RmlTouchScroll::release() {
@@ -80,8 +131,9 @@ void RmlTouchScroll::tick(double seconds) {
     scroller_.stop();
     return;
   }
-  RmlScrollTarget target{*element};
-  scroller_.coast(target, static_cast<float>(seconds));
+  withTarget(*element, [&](TouchScrollTarget& target) {
+    scroller_.coast(target, static_cast<float>(seconds));
+  });
 }
 
 void RmlTouchScroll::stopFling() {

@@ -2186,6 +2186,7 @@
 2348	notebook	Command	notebook_action
 2349	notebook	Setting	notebook.tab.<n>.icon
 2350	notebook	Setting	notebook.goal.finished
+2351	coop_trade	Command	coop_trade_ask
 screen	0	hud
 screen	1	pause_menu
 screen	2	ui_notice

@@ -110,6 +110,18 @@ TEST_CASE(
   CHECK(has(raising.playUntil(9, 0), EventKind::Died));
 }
 
+TEST_CASE("a lifetime below zero ends the partner even in the hour after waking up") {
+  OriginalRuleset original;
+  Raising raising(original.rules());
+  raising.quiet();
+  raising.edit([](PartnerState& state) {
+    state.life.protectedHour = 8;
+    state.life.remainingLifetime = -1;
+  });
+  CHECK(has(raising.playMinutes(5), EventKind::Died));
+  CHECK(raising.state().life.phase == LifePhase::DiedNaturally);
+}
+
 TEST_CASE("care.md death: a lost battle costs a life; the last one kills the partner") {
   OriginalRuleset original;
   Raising raising(original.rules());

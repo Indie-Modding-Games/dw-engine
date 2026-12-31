@@ -12,6 +12,8 @@
 #include <span>
 #include <string_view>
 
+#include "care/feeding/EggBoxSounds.hpp"
+
 namespace dwe::app {
 
 inline constexpr std::string_view EggBoxDocument = "egg_box";
@@ -47,14 +49,13 @@ public:
   [[nodiscard]] bool open() const { return open_; }
 
 private:
-  void playSound(const std::optional<session::StorySceneSound>& sound) const;
   // The generated icons of the eggs with a skin, published as each egg's icon.
   void publishLooks(std::span<const game::partner::RebirthEgg> eggs);
 
   session::GameSession* session_;
   ui::Ui* ui_;
   const assets::VirtualFileSystem* files_;
-  std::optional<session::StoryEggBoxRules> sounds_;
+  EggBoxSounds sounds_;
   std::size_t eggs_ = 0;
   bool open_ = false;
   bool over_ = false;

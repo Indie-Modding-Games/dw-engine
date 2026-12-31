@@ -65,14 +65,16 @@ public:
             game::coop::PlayerId self, std::span<const game::coop::TradePlace> world,
             const LabelOf& labelOf);
   // The document's commands while this player has a side in the trades (each is taken, and does
-  // nothing, before it has one): the answer to an ask (true accepts), one more of a bag's item on
-  // the table and one less (its id), the confirmation (true) or taking it back, and calling it off.
+  // nothing, before it has one): asking the nearest player in reach, the answer to an ask (true
+  // accepts), one more of a bag's item on the table and one less (its id), the confirmation (true)
+  // or taking it back, and calling it off.
   static constexpr auto routes() {
     using contract::CommandId;
     using routing::as;
     using routing::when;
     constexpr auto Trading = when<&CoopTrades::trading>;
     return routing::commands(
+        routing::on<CommandId::CoopTradeAsk>(&CoopTrades::ask, Trading),
         routing::on<CommandId::CoopTradeAnswer>(&CoopTrades::answer, Trading, as<FlagValue>),
         routing::on<CommandId::CoopTradeAdd>(&CoopTrades::add, Trading, as<TextValue>),
         routing::on<CommandId::CoopTradeTake>(&CoopTrades::takeBack, Trading, as<TextValue>),
@@ -80,13 +82,14 @@ public:
         routing::on<CommandId::CoopTradeCancel>(&CoopTrades::cancel, Trading));
   }
   [[nodiscard]] bool trading() const;
+  // The nearest player in reach is asked on the frame's askNearest.
+  void ask();
   void answer(bool yes);
   void add(const std::string& item);
   void takeBack(const std::string& item);
   void confirm(bool yes);
   void cancel();
-  // The trade action in the field: the nearest player in reach is asked on the frame's
-  // askNearest.
+  // The trade action in the field asks.
   void press(const input::InputState& input, const PlaySession& play);
   // Once per frame where the players are drawn: asks the nearest player in reach if the action
   // was pressed, and says whether `tagged` can be asked now (the hint under its tag).

@@ -52,6 +52,7 @@ commands = {
   CoopStart = "coop_start",
   CoopTradeAdd = "coop_trade_add",
   CoopTradeAnswer = "coop_trade_answer",
+  CoopTradeAsk = "coop_trade_ask",
   CoopTradeCancel = "coop_trade_cancel",
   CoopTradeConfirm = "coop_trade_confirm",
   CoopTradeTake = "coop_trade_take",
