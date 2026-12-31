@@ -10,7 +10,8 @@ package_release.sh and release_manifest.py add the new computers to them. upload
 (again when a re-run sends it again), then latest.json when it changed, then game-manifest.json: a launcher only
 takes a computer once the manifest names it, and by then its files are there. A manifest is replaced by uploading it
 under a temporary name, deleting the old one and renaming the new one, so a failed upload leaves the old one, and a
-launcher that asks in between finds no manifest and keeps to an older release (dw-launcher's releases.rs).
+launcher that asks in between finds no manifest and keeps to an older release (dw-launcher's releases.rs). GitHub may
+answer a call it did carry out with an error, so each step looks at the release again before it gives up.
 Reads GitHub through `gh` (GH_TOKEN, GITHUB_REPOSITORY).
 """
 
@@ -23,6 +24,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from collections.abc import Callable
 from pathlib import Path
 
@@ -31,6 +33,8 @@ LAUNCHER_MANIFEST = "latest.json"
 MANIFESTS = (LAUNCHER_MANIFEST, GAME_MANIFEST)
 FETCHED = ".fetched"
 NEXT = ".next"
+TRIES = 5
+WAIT_SECONDS = 10
 
 Gh = Callable[[list[str]], str]
 
@@ -60,19 +64,32 @@ def fetch(run: Gh, repo: str, tag: str, folder: Path, released: Path) -> list[st
     return names
 
 
+def change(run: Gh, repo: str, tag: str, name: str, call: list[str]) -> None:
+    """Runs a call that takes the name away from the release's files, until the release says so."""
+    for left in reversed(range(TRIES)):
+        url = assets(run, repo, tag).get(name)
+        if url is None:
+            return
+        try:
+            run(["api", "-X", call[0], url, *call[1:]])
+            return
+        except subprocess.CalledProcessError as error:
+            print(f"release_join: {call[0]} {name}: {(error.stderr or '').strip()}", file=sys.stderr)
+            if not left:
+                raise
+            time.sleep(WAIT_SECONDS)
+
+
 def replace(run: Gh, repo: str, tag: str, path: Path) -> None:
     """Uploads path as the release's file of that name with no moment where the release has a half-written one."""
     name = path.name
     temporary = name + NEXT
-    if temporary in assets(run, repo, tag):
-        run(["api", "-X", "DELETE", assets(run, repo, tag)[temporary]])
+    change(run, repo, tag, temporary, ["DELETE"])
     with tempfile.TemporaryDirectory() as work:
         shutil.copy2(path, Path(work) / temporary)
         run(["release", "upload", tag, "-R", repo, str(Path(work) / temporary)])
-    found = assets(run, repo, tag)
-    if name in found:
-        run(["api", "-X", "DELETE", found[name]])
-    run(["api", "-X", "PATCH", found[temporary], "-f", f"name={name}"])
+    change(run, repo, tag, name, ["DELETE"])
+    change(run, repo, tag, temporary, ["PATCH", "-f", f"name={name}"])
 
 
 def upload(run: Gh, repo: str, tag: str, folder: Path) -> list[str]:

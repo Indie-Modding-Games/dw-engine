@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import release_join  # noqa: E402
@@ -22,6 +24,7 @@ class FakeRelease:
         self.assets = {name: f"https://api/assets/{i}" for i, name in enumerate(names)}
         self.next_id = len(names)
         self.calls: list[list[str]] = []
+        self.answers: list[str] = []
         self.contents = {"game-manifest.json": '{"packages": {"linux-x86_64": {}}}', "latest.json": '{"v": 1}'}
 
     def __call__(self, args):
@@ -31,10 +34,15 @@ class FakeRelease:
         if args[:2] == ["api", "-X"]:
             url = args[3]
             name = next(n for n, u in self.assets.items() if u == url)
+            answer = self.answers.pop(0) if self.answers else ""
+            if answer == "refused":
+                raise subprocess.CalledProcessError(1, args, stderr="HTTP 502")
             if args[2] == "DELETE":
                 del self.assets[name]
             else:
                 self.assets[args[5].removeprefix("name=")] = self.assets.pop(name)
+            if answer == "lost":
+                raise subprocess.CalledProcessError(1, args, stderr="HTTP 502")
             return ""
         if args[:2] == ["release", "download"]:
             folder = Path(args[args.index("-D") + 1])
@@ -103,6 +111,29 @@ class Join(unittest.TestCase):
         release_join.replace(self.gh, REPO, TAG, self.folder / "game-manifest.json")
         self.assertIn(["api", "-X", "DELETE", "https://api/assets/99"], self.gh.calls)
         self.assertEqual(list(self.gh.assets).count("game-manifest.json"), 1)
+
+    def replace_with(self, answers):
+        release_join.fetch(self.gh, REPO, TAG, self.folder, self.released)
+        (self.folder / "game-manifest.json").write_text('{"new": true}')
+        self.gh.answers = answers
+        with mock.patch.object(release_join.time, "sleep"):
+            release_join.replace(self.gh, REPO, TAG, self.folder / "game-manifest.json")
+
+    def test_an_error_after_the_change_was_made_does_not_leave_it_half_done(self):
+        old = self.gh.assets["game-manifest.json"]
+        self.replace_with(["lost", "lost"])
+        self.assertNotEqual(self.gh.assets["game-manifest.json"], old)
+        self.assertNotIn("game-manifest.json.next", self.gh.assets)
+
+    def test_a_refused_change_is_tried_again(self):
+        self.replace_with(["refused", "", "refused", "refused", ""])
+        self.assertIn("game-manifest.json", self.gh.assets)
+        self.assertNotIn("game-manifest.json.next", self.gh.assets)
+
+    def test_a_change_that_is_always_refused_fails(self):
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.replace_with(["refused"] * release_join.TRIES)
+        self.assertIn("game-manifest.json", self.gh.assets)
 
     def test_a_release_without_its_manifests_is_refused(self):
         gh = FakeRelease(["dwe-game-linux.tar.xz"])
