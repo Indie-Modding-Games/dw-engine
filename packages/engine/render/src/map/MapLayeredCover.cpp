@@ -64,7 +64,8 @@ void MapLayeredCover::load(const assets::MapCover& cover, const assets::Image& i
 
 void MapLayeredCover::draw(DrawContext& context, const MapCamera& camera,
                            const MapHdSampling& ground, const MapLayeredPipelines& pipelines,
-                           float shade) {
+                           float shade, const LayeredPush& hours,
+                           const std::optional<HazeShown>& haze) {
   const glm::vec2 seenFrom = camera.scroll();
   const glm::vec2 seenTo = seenFrom + camera.visibleSize();
   quads_.clear();
@@ -77,8 +78,11 @@ void MapLayeredCover::draw(DrawContext& context, const MapCamera& camera,
     // The shader gives each pixel its own depth.
     const auto corners = backgroundCorners(camera, rect.origin, end, MapNearClip);
     const auto vertex = [&](std::size_t corner, glm::vec2 pixel) {
-      return LayeredVertex{
-          .position = corners[corner], .uv = pixel / mapSize_, .tint = {shade, 1.0F}};
+      return LayeredVertex{.position = corners[corner],
+                           .uv = pixel / mapSize_,
+                           .tint = {shade, 1.0F},
+                           .banks = haze ? haze->banks(pixel) : glm::vec4{0.0F},
+                           .far = haze ? haze->far(pixel.y) : 0.0F};
     };
     quads_.add({vertex(0, rect.origin), vertex(1, {end.x, rect.origin.y}),
                 vertex(2, {rect.origin.x, end.y}), vertex(3, end)});
@@ -94,7 +98,12 @@ void MapLayeredCover::draw(DrawContext& context, const MapCamera& camera,
            .screenShiftX = ground.screenShift.x,
            .screenShiftY = ground.screenShift.y,
            .from = LeastCover,
-           .to = WholeCover};
+           .to = WholeCover,
+           .hazeNoise = hours.hazeNoise,
+           .hazeGround = hours.hazeGround};
+  if (haze) {
+    push_.haze = {haze->colour.r, haze->colour.g, haze->colour.b, haze->colour.a};
+  }
   rhi::CommandList& commands = context.commands();
   commands.bindVertexBuffer(*drawn_);
   commands.bindPipeline(pipelines.cover);
@@ -108,6 +117,7 @@ void MapLayeredCover::hide(DrawContext& context, const MapLayeredPipelines& pipe
   }
   push_.from = HidingCover;
   push_.opacity = 0.0F;
+  push_.haze = {};
   rhi::CommandList& commands = context.commands();
   commands.bindVertexBuffer(*drawn_);
   commands.bindPipeline(pipelines.coverDepth);

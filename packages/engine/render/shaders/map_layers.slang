@@ -4,6 +4,7 @@
 // the lamps add at another level than the pictures' goes on in linear light. Pictures come multiplied by their alpha,
 // so filtering brings no rim in.
 import dwe.bindless;
+import map_haze;
 import map_picture;
 import water_noise;
 
@@ -21,6 +22,10 @@ struct VertexIn {
     [[vk::location(6)]] float2 tint;
     // How wide the row is of the nearest one, and how far across the picture it has gone.
     [[vk::location(7)]] float2 row;
+    // The haze: where its banks are in the noise, its colour and how much there is, and how far this place is.
+    [[vk::location(8)]] float4 banks;
+    [[vk::location(9)]] float4 haze;
+    [[vk::location(10)]] float far;
 };
 
 struct VertexOut {
@@ -31,6 +36,9 @@ struct VertexOut {
     nointerpolation float4 part : TEXCOORD3;
     float2 tint : TEXCOORD4;
     float2 row : TEXCOORD5;
+    float4 banks : TEXCOORD6;
+    nointerpolation float4 haze : TEXCOORD7;
+    float far : TEXCOORD8;
 };
 
 // The picture goes on sideways.
@@ -54,11 +62,8 @@ static const uint LayerForeign = 128;
 // A part of an insect: `row.x` says which, `part` is its colour and how dark the rim of a wing is. A wing goes from its
 // hinge, 0, to its tip, 1, across, and from the front of the insect, -1, to its back, 1.
 static const uint LayerInsect = 256;
-// The haze over the far ground: the pictures and `row` as a cloud's shadow has them, and `tint.x` how far it is.
+// Only the haze over the far ground.
 static const uint LayerHaze = 512;
-// Its colour by day; the light of the hour changes it.
-static const float3 HazeColour = float3(0.68, 0.74, 0.66);
-static const int HazeSteps = 8;
 // render::InsectShape.
 static const float InsectScaledWing = 1.0;
 static const float InsectClearWing = 2.0;
@@ -67,17 +72,6 @@ static const float InsectLeatherWing = 3.0;
 static const float ClearLeast = 0.2;
 static const float ClearFrom = 0.45;
 
-// The haze in the light of the hour, one for the whole map: the light picture has the leaves and the shadows in it, and
-// place by place they would show through.
-float4 hazeLight(uint ground) {
-    float4 sum = float4(0.0);
-    for (int step = 0; step < HazeSteps * HazeSteps; ++step) {
-        const float2 place = (float2(step % HazeSteps, step / HazeSteps) + 0.5) / HazeSteps;
-        sum += float4(hoursLight(HazeColour, place), 1.0) * (sampleLargest(ground, SamplerLinearClamp, place).a + 0.001);
-    }
-    return sum / sum.w;
-}
-
 [shader("vertex")]
 VertexOut vertexMain(VertexIn input) {
     VertexOut output;
@@ -85,9 +79,12 @@ VertexOut vertexMain(VertexIn input) {
     output.uv = input.uv;
     output.place = input.place;
     output.pictures = uint4(input.dayAndDusk, input.nightAndFlags);
-    output.part = (input.nightAndFlags.y & LayerHaze) != 0 ? hazeLight(input.dayAndDusk.y) : input.part;
+    output.part = input.part;
     output.tint = input.tint;
     output.row = input.row;
+    output.banks = input.banks;
+    output.haze = input.haze;
+    output.far = input.far;
     return output;
 }
 
@@ -158,15 +155,11 @@ float4 cloudShadow(VertexOut input) {
     return float4(float3(0.0, 0.08, 0.2) * shade, shade);
 }
 
-// Banks of two sizes that go at their own pace. The sky takes none.
-float4 hazeColour(VertexOut input) {
-    const float2 wide = input.uv + input.row;
-    const float2 narrow = input.uv * 2.1 + input.row * 1.6 + 70.0;
-    const float bank = noisesAt(input.pictures.x, wide.x, wide.y).x + 0.5 * noisesAt(input.pictures.x, narrow.x, narrow.y).y;
-    const float2 place = saturate(input.place);
-    const float covers = lerp(0.45, 1.0, smoothstep(-1.2, 1.2, bank)) * smoothstep(0.0, 1.0, input.tint.x) * input.tint.y *
-                         sampleLargest(input.pictures.y, SamplerLinearClamp, place).a;
-    return float4(input.part.rgb * covers, covers);
+// How much of the haze is over this place.
+float hazeHere(VertexOut input) {
+    return input.haze.a > 0.0 && input.far > 0.0
+               ? input.haze.a * hazeCovers(push.hazeNoise, push.hazeGround, input.banks, input.place, input.far)
+               : 0.0;
 }
 
 [shader("fragment")]
@@ -182,7 +175,7 @@ float4 fragmentMain(VertexOut input) : SV_Target {
         return cloudShadow(input);
     }
     if ((flags & LayerHaze) != 0) {
-        return hazeColour(input);
+        return float4(input.haze.rgb, 1.0) * hazeHere(input);
     }
     const bool repeats = (flags & LayerRepeats) != 0;
     const float2 uv = float2(input.uv.x / input.row.x + input.row.y, input.uv.y);
@@ -199,6 +192,7 @@ float4 fragmentMain(VertexOut input) : SV_Target {
         const float away = length((input.place - push.clearAt) * push.clearScale);
         colour *= lerp(ClearLeast, 1.0, smoothstep(ClearFrom, 1.0, away));
     }
-    colour = float4(colour.rgb * input.tint.x, colour.a) * input.tint.y;
+    colour.rgb = lerp(colour.rgb * input.tint.x, input.haze.rgb * colour.a, hazeHere(input));
+    colour *= input.tint.y;
     return (flags & LayerSolid) != 0 ? float4(colour.rgb, 1.0) : colour;
 }

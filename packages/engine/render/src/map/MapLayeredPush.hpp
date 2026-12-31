@@ -27,6 +27,9 @@ struct LayeredPush {
   // How far the evening has gone, and the picture of the moment of it each lamp is lit at.
   float evening = 0.0F;
   std::uint32_t moments = 0;
+  // The noise the haze is made from, and the map's ground.
+  std::uint32_t hazeNoise = 0;
+  std::uint32_t hazeGround = 0;
 
   bool operator==(const LayeredPush&) const = default;
 };

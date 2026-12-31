@@ -11,6 +11,7 @@
 #include <MapSwitches.hpp>
 #include <RenderDrawer.hpp>
 
+#include <map/MapHaze.hpp>
 #include <map/MapLayeredInsects.hpp>
 #include <map/MapLayeredMotion.hpp>
 #include <map/MapLayeredPipelines.hpp>
@@ -47,9 +48,10 @@ public:
   }
   // Tells which of them face where the story says.
   void nameFacings(MapFacings& facings) const;
-  // At rest, or where the last update left them.
+  // At rest, or where the last update left them, in the haze there is.
   void draw(DrawContext& context, const MapCamera& camera, const MapLayeredPipelines& pipelines,
-            const LayeredPush& push, MapFacings& facings, float shade, bool living);
+            const LayeredPush& push, MapFacings& facings, float shade, bool living,
+            const std::optional<HazeShown>& haze);
 
 private:
   struct Piece {
@@ -94,6 +96,7 @@ private:
   bool moved_ = false;
   glm::vec2 mapSize_{1.0F};
   MapLayeredQuads quads_;
+  std::optional<HazeShown> haze_;
   std::vector<LayeredPoint> water_;
 };
 

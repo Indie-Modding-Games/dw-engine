@@ -36,6 +36,11 @@ struct LayeredVertex {
   glm::vec2 tint{1.0F};
   // How wide a row is of the nearest one, and how far across the picture it has gone.
   glm::vec2 row{1.0F, 0.0F};
+  // The haze (HazeShown): where its banks are, its colour and how much there is, and how far this
+  // is.
+  glm::vec4 banks{0.0F};
+  glm::vec4 haze{0.0F};
+  float far = 0.0F;
 };
 
 // The flags of map_layers.slang.

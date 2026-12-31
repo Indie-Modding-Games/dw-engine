@@ -7,10 +7,13 @@
 #include <MapLayers.hpp>
 #include <RenderDrawer.hpp>
 
+#include <map/MapHaze.hpp>
 #include <map/MapHdSampling.hpp>
 #include <map/MapLayeredPipelines.hpp>
+#include <map/MapLayeredPush.hpp>
 #include <map/MapLayeredQuads.hpp>
 
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <vector>
@@ -30,7 +33,12 @@ struct CoverPush {
   float opacity = 1.0F;
   float nearClip = MapNearClip;
   float farClip = MapFarClip;
+  // The haze's pictures, as LayeredPush has them, its colour and how much there is.
+  std::uint32_t hazeNoise = 0;
+  std::uint32_t hazeGround = 0;
+  std::array<float, 4> haze{};
 };
+static_assert(sizeof(CoverPush) <= 128);
 
 // The side of the squares a cover is drawn in, in background pixels: those with nothing are not.
 inline constexpr float CoverCell = 32.0F;
@@ -39,7 +47,7 @@ inline constexpr float CoverCell = 32.0F;
 [[nodiscard]] std::vector<PixelRect> coverRects(const assets::Image& cover, glm::vec2 mapSize);
 
 // What a character walks behind on a map in layers: the ground's own pixels drawn again over
-// whatever is farther than the cover's depth.
+// whatever is farther than the cover's depth, with the haze that is over them.
 class MapLayeredCover {
 public:
   void load(const assets::MapCover& cover, const assets::Image& image, LayeredTexture texture,
@@ -49,7 +57,8 @@ public:
   // and then hide() leaves its depth. Needs the ground in the target this frame
   // (MapHdSampling::screen).
   void draw(DrawContext& context, const MapCamera& camera, const MapHdSampling& ground,
-            const MapLayeredPipelines& pipelines, float shade);
+            const MapLayeredPipelines& pipelines, float shade, const LayeredPush& hours,
+            const std::optional<HazeShown>& haze);
   // What is drawn from here on goes behind what covers whole.
   void hide(DrawContext& context, const MapLayeredPipelines& pipelines);
 

@@ -58,6 +58,7 @@ dwe_add_module(render
         src/map/CloudShadows.cpp
         src/map/MapHaze.cpp
         src/map/LampMoments.cpp
+        src/map/LightPictures.cpp
         src/map/MapLayeredMotion.cpp
         src/map/MapLayeredPicture.cpp
         src/map/MapLayeredPieces.cpp
