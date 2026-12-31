@@ -3,7 +3,7 @@
 // A name keeps its placeholders: <n> is a whole number, <id> an identifier.
 
 /** The hash of the contract the ids belong to; a UI built for another hash must not start. */
-export type ContractHash = 0xA0BD0DD8;
+export type ContractHash = 0x697349EA;
 
 /** The values the game publishes, read by name. */
 export interface Settings {
@@ -3009,6 +3009,16 @@ export interface Settings {
   "card_duel.lesson.steps": number;
   /** The teacher's portrait; empty when the pack has none. */
   "card_duel.lesson.portrait": string;
+  /** The live picture of the creature on a side of the table (0 the player's), drawn from figures_ready on; empty when the painted one stays. */
+  "card_duel.side.<n>.figure": string;
+  /** Where that picture starts, from the left, on a table of 1920 x 1080. */
+  "card_duel.side.<n>.figure.left": number;
+  /** Where that picture starts, from the top, on a table of 1920 x 1080. */
+  "card_duel.side.<n>.figure.top": number;
+  /** How wide that picture is, on a table of 1920 x 1080. */
+  "card_duel.side.<n>.figure.width": number;
+  /** How tall that picture is, on a table of 1920 x 1080. */
+  "card_duel.side.<n>.figure.height": number;
   /** Goes up each time what is below changes. */
   "card_market.revision": number;
   /** What is on screen: closed, buy (the rack), pack (what a pack holds), odds (its odds in full), opening, opened (one pack's cards), haul (several packs' cards), sell, album, card (one card up close) or complete (the whole collection). */
@@ -3713,7 +3723,7 @@ export interface Commands {
   "dev_menu_filter": string;
   /** A button of the hub: duel (a quick duel against the computer), lesson (the duel that teaches how to play), help (How to play), deck (the deck builder, or the starter deck card by card) or quit. */
   "card_duel_hub_action": string;
-  /** What the player asks for: up, down, left, right, confirm, cancel, menu, view, next, charge, redraw, deck, yes, no, card:<slot>, attack:<slot>, entry:<n> or look:<zone>:<side>; the game moves the duel. A UI that draws How to play sends guide_ready as a duel shows: the menu then has its entry, and it opens over a first duel. */
+  /** What the player asks for: up, down, left, right, confirm, cancel, menu, view, next, charge, redraw, deck, yes, no, card:<slot>, attack:<slot>, entry:<n> or look:<zone>:<side>; the game moves the duel. A UI that draws How to play sends guide_ready as a duel shows: the menu then has its entry, and it opens over a first duel. A UI that draws the live figures sends figures_ready once they are on the table, and then figure:<event>:<you or rival>:<milliseconds> ahead of what it shows happen to a side: turn, place, draw, hit, evolve, knockout, point, win or touch. */
   "card_duel_action": string;
   /** A card moves: the game plays the sound of that name (duel/sounds), quieter than the table's music. An empty name only gets them ready, for a screen of cards that has just opened. */
   "card_sound": string;
@@ -3919,6 +3929,8 @@ export interface Options {
   "save_notice": boolean;
   /** Card animations: with the card pack, how the cards move on the duel's table (normal, fast or off). */
   "card_motion": string;
+  /** Table creatures: with a card pack that has them, whether the two creatures on the duel's table are live or still. */
+  "card_figures": string;
   /** Sprint. */
   "sprint": boolean;
   /** The battle bag's filter. */
@@ -4556,7 +4568,7 @@ export interface PlayerCity {
 
 /** A row of what options.list gives. */
 export interface OptionsList {
-  name: "angemon_event_zone" | "animated_icons" | "antialiasing" | "auto_pause" | "auto_quality" | "autosave" | "battle_bag_filter" | "battle_bits" | "battle_speed" | "battle_start_stance" | "battle_system" | "boosted_techniques" | "bulk_trades" | "camera_depth" | "canonical_stages" | "card_motion" | "card_shop" | "care_bubbles" | "care_menu" | "chibi_style" | "choose_egg_after_lives_lost" | "continuous_music" | "coop_difficulty" | "coop_open_to_join" | "coop_roam" | "damage_arrows" | "danger_alert" | "dev_tools" | "difficulty" | "digital_time" | "effects_volume" | "enemy_hp_bars" | "enhanced_lighting" | "evolution_requirements" | "evolution_timer_info" | "extra_toilets" | "fair_trades" | "farm_bubble" | "fast_tallies" | "favorite_food" | "frame_limit" | "frame_tall_partner" | "free_exploration" | "fullscreen" | "game_speed" | "generous_talk" | "graphics_preset" | "gym_sessions" | "hd_scenery" | "hold_to_cancel_evolution" | "island_nature" | "item_art" | "language" | "living_maps" | "long_names" | "map_art" | "menu_vitals" | "minimap" | "minimap_enemies" | "minimap_items" | "minimap_size" | "minimap_visible" | "model_characters" | "music_volume" | "name_spacing" | "nature_volume" | "need_bubble_stack" | "need_bubble_style" | "need_meters" | "notebook_hints" | "notebook_style" | "optional_partner_name" | "poop_cleanup" | "quick_battle_start" | "random_eligible_evolution" | "rare_items" | "reduce_flashes" | "reduced_motion" | "refresh_rate" | "remember_chart_place" | "render_scale" | "reverb" | "roaming_rare_chance" | "save_notice" | "scenery_quality" | "seasons" | "shadows" | "shop_extras" | "shop_job_bar" | "shop_job_mode" | "skip_evolution" | "smooth_motion" | "sprint" | "status_extras" | "stream_effects" | "text_font" | "texture_filter" | "touch_opacity" | "touch_scale" | "translated_signs" | "ui_addon" | "ui_plugins" | "ui_scale" | "ui_skin" | "vivid_colors" | "vsync" | "walk_as_rookie" | "walk_control" | "weather" | "weather_effects" | "whamon_in_water" | "widescreen_pictures" | "wild_evolution" | "world_map";
+  name: "angemon_event_zone" | "animated_icons" | "antialiasing" | "auto_pause" | "auto_quality" | "autosave" | "battle_bag_filter" | "battle_bits" | "battle_speed" | "battle_start_stance" | "battle_system" | "boosted_techniques" | "bulk_trades" | "camera_depth" | "canonical_stages" | "card_figures" | "card_motion" | "card_shop" | "care_bubbles" | "care_menu" | "chibi_style" | "choose_egg_after_lives_lost" | "continuous_music" | "coop_difficulty" | "coop_open_to_join" | "coop_roam" | "damage_arrows" | "danger_alert" | "dev_tools" | "difficulty" | "digital_time" | "effects_volume" | "enemy_hp_bars" | "enhanced_lighting" | "evolution_requirements" | "evolution_timer_info" | "extra_toilets" | "fair_trades" | "farm_bubble" | "fast_tallies" | "favorite_food" | "frame_limit" | "frame_tall_partner" | "free_exploration" | "fullscreen" | "game_speed" | "generous_talk" | "graphics_preset" | "gym_sessions" | "hd_scenery" | "hold_to_cancel_evolution" | "island_nature" | "item_art" | "language" | "living_maps" | "long_names" | "map_art" | "menu_vitals" | "minimap" | "minimap_enemies" | "minimap_items" | "minimap_size" | "minimap_visible" | "model_characters" | "music_volume" | "name_spacing" | "nature_volume" | "need_bubble_stack" | "need_bubble_style" | "need_meters" | "notebook_hints" | "notebook_style" | "optional_partner_name" | "poop_cleanup" | "quick_battle_start" | "random_eligible_evolution" | "rare_items" | "reduce_flashes" | "reduced_motion" | "refresh_rate" | "remember_chart_place" | "render_scale" | "reverb" | "roaming_rare_chance" | "save_notice" | "scenery_quality" | "seasons" | "shadows" | "shop_extras" | "shop_job_bar" | "shop_job_mode" | "skip_evolution" | "smooth_motion" | "sprint" | "status_extras" | "stream_effects" | "text_font" | "texture_filter" | "touch_opacity" | "touch_scale" | "translated_signs" | "ui_addon" | "ui_plugins" | "ui_scale" | "ui_skin" | "vivid_colors" | "vsync" | "walk_as_rookie" | "walk_control" | "weather" | "weather_effects" | "whamon_in_water" | "widescreen_pictures" | "wild_evolution" | "world_map";
   kind: string;
   label_key: string;
   help_key: string;
@@ -7195,6 +7207,12 @@ export interface EntryIds {
   "notebook/Setting/notebook.tab.<n>.icon": 2349;
   "notebook/Setting/notebook.goal.finished": 2350;
   "coop_trade/Command/coop_trade_ask": 2351;
+  "pause_menu/Option/card_figures": 2352;
+  "card_duel/Setting/card_duel.side.<n>.figure": 2353;
+  "card_duel/Setting/card_duel.side.<n>.figure.left": 2354;
+  "card_duel/Setting/card_duel.side.<n>.figure.top": 2355;
+  "card_duel/Setting/card_duel.side.<n>.figure.width": 2356;
+  "card_duel/Setting/card_duel.side.<n>.figure.height": 2357;
 }
 
 /** The index of every screen (contract.ids), by which a backend is told what to show. */

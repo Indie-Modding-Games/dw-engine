@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "card_duel/figures/DuelFigures.hpp"
 #include "medal_figure.hpp"
 #include "partner_portrait.hpp"
 #include "save_figure.hpp"
@@ -47,6 +48,13 @@ struct FigureFrame {
   double seconds = 0.0;
 };
 
+// What the partner's portrait is drawn from, and the species it shows.
+struct PortraitData {
+  core::Result<assets::RaiseTable> raise = core::fail("not loaded");
+  std::string species;
+  core::Result<assets::CharacterModel> clips = core::fail("not loaded");
+};
+
 // The menus' 3D figures (the partner's and the player's portraits, the save indicator's figure,
 // the medal) and the map change's fade over the scene, each drawn to a texture the UI shows.
 class MenuFigures {
@@ -62,6 +70,8 @@ public:
   [[nodiscard]] bool saveFigureLoaded() const {
     return saveFigure_ && saveFigure_->figure().model().has_value();
   }
+  // The card duel's two creatures; null when they could not be made.
+  [[nodiscard]] CardDuelActors* duelActors() { return duelFigures_.get(); }
   // The models of the figures that exist, for the texture filter.
   [[nodiscard]] std::vector<render::ModelRenderer*> models();
   // The portrait follows the partner's form ahead of the status page.
@@ -82,12 +92,11 @@ private:
 
   std::function<void(render::ModelRenderer&)> prepare_;
   std::unique_ptr<PartnerPortrait> portrait_;
-  core::Result<assets::RaiseTable> portraitRaise_ = core::fail("not loaded");
-  std::string portraitSpecies_;
-  core::Result<assets::CharacterModel> portraitClips_ = core::fail("not loaded");
+  PortraitData portraitData_;
   std::unique_ptr<PartnerPortrait> playerPortrait_;
   std::unique_ptr<SaveFigure> saveFigure_;
   std::unique_ptr<MedalFigure> medalFigure_;
+  std::unique_ptr<DuelFigures> duelFigures_;
   std::optional<render::ScreenFade> screenFade_;
 };
 

@@ -5,9 +5,12 @@
 #include <CardDuelMusic.hpp>
 
 #include <array>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
+
+#include "CardDuelActors.hpp"
 
 namespace dwe::assets {
 class VirtualFileSystem;
@@ -40,6 +43,10 @@ struct CardDuelLook {
   // The cards How to play shows (CardDuelRules::guide).
   std::vector<game::card_duel::CardId> guide;
   CardTableScore music;
+  // Who stands on the table, for a table that has figures, and once they are live, their pictures
+  // (the player's, the rival's).
+  std::optional<CardDuelCast> cast;
+  std::optional<std::array<CardDuelFigureView, 2>> figures;
 
   // A card's picture, the illustration before the small one; empty for none.
   [[nodiscard]] std::string pictureOf(game::card_duel::CardId card) const;

@@ -50,6 +50,8 @@ public:
   // contexts.
   core::Result<rhi::TextureId> createScreen(rhi::Extent shape);
 
+  // Gives a target another size under the same id; nothing when it has that size already.
+  void resize(rhi::TextureId texture, rhi::Extent extent);
   // Remakes the screen targets whose size is not the window's.
   void fit(rhi::Extent window);
   void prepare(rhi::UploadRing& upload, const TextureScene& scene) const;

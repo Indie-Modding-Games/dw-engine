@@ -59,6 +59,16 @@ core::Result<rhi::TextureId> SceneTextures::add(rhi::Extent extent,
   return *texture;
 }
 
+void SceneTextures::resize(rhi::TextureId texture, rhi::Extent extent) {
+  const auto target = std::ranges::find(targets_, texture, &Target::color);
+  const rhi::Image* image = store_->find(texture);
+  if (target == targets_.end() || image == nullptr || image->extent() == extent) {
+    return;
+  }
+  bool idle = false;
+  remake(*target, extent, idle);
+}
+
 void SceneTextures::fit(rhi::Extent window) {
   bool idle = false;
   for (Target& target : targets_) {

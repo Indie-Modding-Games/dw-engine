@@ -1,0 +1,394 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Card duel figure acts",
+  "description": "duel/figure_acts.yaml: how the two creatures that stand on a duel table act out the duel. What a creature can do by itself, and the tables they stand on, are in duel/figures.yaml.",
+  "type": "object",
+  "required": [
+    "events",
+    "moments",
+    "aims",
+    "rest"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "events": {
+      "description": "What each side does on a turn, a card placed or drawn, a hit, an evolution, a knockout, a point, the end of the duel (win) and a touch.",
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "turn",
+          "place",
+          "draw",
+          "hit",
+          "evolve",
+          "knockout",
+          "point",
+          "win",
+          "touch"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "own": {
+            "$ref": "#/$defs/cues"
+          },
+          "other": {
+            "$ref": "#/$defs/cues"
+          }
+        }
+      }
+    },
+    "moments": {
+      "description": "For a creature without a moment of that name.",
+      "$ref": "#/$defs/moments"
+    },
+    "aims": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "point": {
+            "description": "In the table's space, for the figure on the rival's side; x is mirrored for the other.",
+            "$ref": "#/$defs/vector"
+          },
+          "from_head": {
+            "$ref": "#/$defs/vector"
+          },
+          "nod": {
+            "description": "Degrees, instead of what the point gives.",
+            "type": "number"
+          },
+          "nod_at_least": {
+            "type": "number"
+          },
+          "turn_times": {
+            "type": "number"
+          },
+          "turn": {
+            "type": "number"
+          },
+          "tilt": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "rest": {
+      "type": "object",
+      "required": [
+        "between",
+        "same_side_after",
+        "clear_before"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "between": {
+          "description": "Seconds from a gesture of rest to the next.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "same_side_after": {
+          "type": "number",
+          "minimum": 0
+        },
+        "clear_before": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "$defs": {
+    "cues": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/note"
+          },
+          {
+            "type": "object",
+            "required": [
+              "play"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "play": {
+                "description": "The name of a moment.",
+                "type": "string"
+              },
+              "at": {
+                "$ref": "#/$defs/at"
+              },
+              "until": {
+                "description": "The moment ends here, however long it is.",
+                "type": "number"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "vector": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "at": {
+      "description": "Seconds from the start of its moment, or from the event.",
+      "type": "number"
+    },
+    "for": {
+      "description": "Seconds, or `end`: until something else takes its place.",
+      "oneOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "const": "end"
+        }
+      ]
+    },
+    "note": {
+      "description": "One thing a figure does for a while; many overlap.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "do",
+            "clip"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "do": {
+              "const": "clip"
+            },
+            "at": {
+              "$ref": "#/$defs/at"
+            },
+            "for": {
+              "$ref": "#/$defs/for"
+            },
+            "clip": {
+              "description": "The clip's number in the model.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "from": {
+              "type": "number",
+              "minimum": 0
+            },
+            "to": {
+              "type": "number",
+              "minimum": 0
+            },
+            "speed": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "weight": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "fade_in": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "fade_out": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "travel": {
+              "description": "How much of the clip's own travel is kept, per axis.",
+              "$ref": "#/$defs/vector"
+            },
+            "joints": {
+              "description": "Only these joints and what hangs from them.",
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "do",
+            "to"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "do": {
+              "enum": [
+                "look"
+              ]
+            },
+            "at": {
+              "$ref": "#/$defs/at"
+            },
+            "for": {
+              "$ref": "#/$defs/for"
+            },
+            "to": {
+              "description": "The name of an aim of duel/figure_acts.yaml.",
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "do",
+            "by"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "do": {
+              "enum": [
+                "lean",
+                "shift"
+              ]
+            },
+            "at": {
+              "$ref": "#/$defs/at"
+            },
+            "for": {
+              "$ref": "#/$defs/for"
+            },
+            "by": {
+              "description": "A lean's nod, turn and tilt in degrees; a shift's x, y and z in parts of the body's height.",
+              "$ref": "#/$defs/vector"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "do",
+            "height"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "do": {
+              "enum": [
+                "sink",
+                "hop"
+              ]
+            },
+            "at": {
+              "$ref": "#/$defs/at"
+            },
+            "for": {
+              "$ref": "#/$defs/for"
+            },
+            "height": {
+              "description": "In parts of the body's height.",
+              "type": "number"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "do"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "do": {
+              "enum": [
+                "lie"
+              ]
+            },
+            "at": {
+              "$ref": "#/$defs/at"
+            },
+            "for": {
+              "$ref": "#/$defs/for"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "do"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "do": {
+              "enum": [
+                "eyes"
+              ]
+            },
+            "at": {
+              "$ref": "#/$defs/at"
+            },
+            "for": {
+              "$ref": "#/$defs/for"
+            },
+            "closed": {
+              "description": "Closed, not only heavy.",
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "notes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/note"
+      }
+    },
+    "moments": {
+      "description": "By name: a list of notes, a list with several ways to play it (one after another), or one that starts `lead` seconds before its event.",
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/notes"
+          },
+          {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/notes"
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "lead",
+              "notes"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "lead": {
+                "type": "number",
+                "minimum": 0
+              },
+              "notes": {
+                "$ref": "#/$defs/notes"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

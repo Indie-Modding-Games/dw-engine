@@ -17,6 +17,13 @@ dwe_add_module(animation
         src/chibi/ChibiSkeleton.cpp
         src/chibi/ChibiYaml.cpp
         src/AnimationClipSynthesis.cpp
+        src/FigureActing.cpp
+        src/acting/Breath.cpp
+        src/acting/Feet.cpp
+        src/acting/Skeleton.cpp
+        src/acting/SoftClips.cpp
+        src/acting/Springs.cpp
+        src/acting/Wishes.cpp
         src/player/ClipClock.cpp
         src/player/PoseFade.cpp
         src/player/SkinPose.cpp

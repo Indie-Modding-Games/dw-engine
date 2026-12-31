@@ -694,6 +694,10 @@ entries:
     value: Text
     summary: "Card animations: with the card pack, how the cards move on the duel's table (normal, fast or off)."
   - kind: Option
+    name: "card_figures"
+    value: Text
+    summary: "Table creatures: with a card pack that has them, whether the two creatures on the duel's table are live or still."
+  - kind: Option
     name: "need_meters"
     value: Boolean
     summary: "The need meters."

@@ -1,5 +1,5 @@
 {
-  "version": "0.76.0",
+  "version": "0.77.0",
   "screens": {
     "ui": [
       {"name": "ui.setting", "kind": "function", "value": "any", "summary": "The value of a setting the game publishes; nil if it does not publish it.", "signature": "(name: string): any"},
@@ -325,6 +325,7 @@
       {"name": "need_bubble_stack", "kind": "option", "value": "boolean", "summary": "All the active needs over the partner."},
       {"name": "need_bubble_style", "kind": "option", "value": "text", "summary": "The need bubble's style."},
       {"name": "card_motion", "kind": "option", "value": "text", "summary": "Card animations: with the card pack, how the cards move on the duel's table (normal, fast or off)."},
+      {"name": "card_figures", "kind": "option", "value": "text", "summary": "Table creatures: with a card pack that has them, whether the two creatures on the duel's table are live or still."},
       {"name": "need_meters", "kind": "option", "value": "boolean", "summary": "The need meters."},
       {"name": "care_menu", "kind": "option", "value": "boolean", "summary": "The care menu."},
       {"name": "care_bubbles", "kind": "option", "value": "boolean", "summary": "The care bubbles."},
@@ -2201,10 +2202,15 @@
       {"name": "card_duel.lesson.step", "kind": "setting", "value": "number", "summary": "The step of the lesson's line, 1 for the first; 0 without a line."},
       {"name": "card_duel.lesson.steps", "kind": "setting", "value": "number", "summary": "How many steps the lesson has; 0 in a duel that does not teach."},
       {"name": "card_duel.lesson.portrait", "kind": "setting", "value": "text", "summary": "The teacher's portrait; empty when the pack has none."},
+      {"name": "card_duel.side.<n>.figure", "kind": "setting", "value": "text", "summary": "The live picture of the creature on a side of the table (0 the player's), drawn from figures_ready on; empty when the painted one stays."},
+      {"name": "card_duel.side.<n>.figure.left", "kind": "setting", "value": "number", "summary": "Where that picture starts, from the left, on a table of 1920 x 1080."},
+      {"name": "card_duel.side.<n>.figure.top", "kind": "setting", "value": "number", "summary": "Where that picture starts, from the top, on a table of 1920 x 1080."},
+      {"name": "card_duel.side.<n>.figure.width", "kind": "setting", "value": "number", "summary": "How wide that picture is, on a table of 1920 x 1080."},
+      {"name": "card_duel.side.<n>.figure.height", "kind": "setting", "value": "number", "summary": "How tall that picture is, on a table of 1920 x 1080."},
       {"name": "card_motion", "kind": "option", "value": "text", "summary": "How the cards move on the table: normal, fast (half the time) or off (each change at once)."},
       {"name": "reduced_motion", "kind": "option", "value": "boolean", "summary": "The cards change at once, whatever card_motion says."},
       {"name": "card_duel.fingers", "kind": "report", "value": "text", "summary": "`own` when the table has every button a finger needs, the way back too: the touch controls hide over it."},
-      {"name": "card_duel_action", "kind": "command", "value": "text", "summary": "What the player asks for: up, down, left, right, confirm, cancel, menu, view, next, charge, redraw, deck, yes, no, card:<slot>, attack:<slot>, entry:<n> or look:<zone>:<side>; the game moves the duel. A UI that draws How to play sends guide_ready as a duel shows: the menu then has its entry, and it opens over a first duel."},
+      {"name": "card_duel_action", "kind": "command", "value": "text", "summary": "What the player asks for: up, down, left, right, confirm, cancel, menu, view, next, charge, redraw, deck, yes, no, card:<slot>, attack:<slot>, entry:<n> or look:<zone>:<side>; the game moves the duel. A UI that draws How to play sends guide_ready as a duel shows: the menu then has its entry, and it opens over a first duel. A UI that draws the live figures sends figures_ready once they are on the table, and then figure:<event>:<you or rival>:<milliseconds> ahead of what it shows happen to a side: turn, place, draw, hit, evolve, knockout, point, win or touch."},
       {"name": "card_sound", "kind": "command", "value": "text", "summary": "A card moves: the game plays the sound of that name (duel/sounds), quieter than the table's music. An empty name only gets them ready, for a screen of cards that has just opened."}
     ],
     "card_market": [

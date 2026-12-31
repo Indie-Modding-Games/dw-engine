@@ -109,6 +109,18 @@ void addLesson(ScreenSettings& out, const CardDuelTable& table, const CardDuelLo
   addTextSetting(out, "card_duel.lesson.portrait", lesson == nullptr ? "" : look.seats[1].portrait);
 }
 
+void addFigures(ScreenSettings& out, const CardDuelLook& look) {
+  for (std::size_t side = 0; side < look.seats.size(); ++side) {
+    const CardDuelFigureView view = look.figures ? look.figures->at(side) : CardDuelFigureView{};
+    const std::string prefix = std::format("card_duel.side.{}.figure", side);
+    addTextSetting(out, prefix, view.texture);
+    addSetting(out, prefix + ".left", view.place.x);
+    addSetting(out, prefix + ".top", view.place.y);
+    addSetting(out, prefix + ".width", view.place.z - view.place.x);
+    addSetting(out, prefix + ".height", view.place.w - view.place.y);
+  }
+}
+
 void addDuel(ScreenSettings& out, const CardDuelTable& table, const CardDuelLook& look) {
   const CardDuelPlay& play = table.play();
   const duel::DuelState& board = *play.board();
@@ -127,6 +139,7 @@ void addDuel(ScreenSettings& out, const CardDuelTable& table, const CardDuelLook
   addSetting(out, "card_duel.menu",
              table.over().menu.open ? static_cast<double>(table.over().menu.cursor) : -1);
   addTextSetting(out, "card_duel.table", look.table);
+  addFigures(out, look);
   addBoardSettings(out, table, look);
   addHand(out, table, look);
   addChoices(out, play);

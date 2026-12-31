@@ -1,0 +1,136 @@
+# How the two creatures of a duel table act out the duel (packages/content/schemas/duel_figure_acts.schema.json).
+# `own` is the side an event is about, `other` the one across. A line is a note, or a moment of the creature's own
+# (duel/figures.yaml of the card pack). `at` counts in seconds from the event, which may be known ahead.
+events:
+  turn:
+    own:
+      - {do: lean, by: [-6, 0, 0], at: 0, for: 0.8}
+      - {do: look, to: rival, at: 0, for: 0.5}
+      - {do: look, to: cards, at: 0.5, for: 1.5}
+      - {do: lean, by: [5, 0, 0], at: 0.85, for: 1}
+    other:
+      - {do: look, to: rival, at: 0.25, for: 1}
+  place:
+    own:
+      - {do: look, to: cards, at: -0.35, for: 2}
+      - {do: lean, by: [13, 0, 0], at: 0.05, for: 1.35}
+      - {do: shift, by: [0, 0, 0.06], at: 0.05, for: 1.3}
+    other:
+      - {do: look, to: cards, at: -0.23, for: 2}
+      - {do: lean, by: [9, 0, 0], at: 0.17, for: 1.35}
+      - {do: shift, by: [0, 0, 0.06], at: 0.17, for: 1.3}
+  draw:
+    own:
+      - {do: look, to: cards, at: 0.1, for: 0.9}
+    other:
+      - {do: look, to: rival, at: 0.1, for: 0.9}
+  hit:
+    own:
+      - {play: hit, at: 0.03}
+    other:
+      - {play: attack}
+  evolve:
+    own:
+      - {play: evolve_start, at: 0.05}
+      - {play: evolve, at: 0.05}
+    other:
+      - {play: evolve_start, at: 0.05}
+      - {do: look, to: rival, at: 0.2, for: 1.3}
+      - {do: lean, by: [-7, 0, 0], at: 0.15, for: 0.8}
+  knockout:
+    own:
+      - {play: knockout, at: 0.15}
+    other:
+      - {do: look, to: cards, at: 0.1, for: 0.9}
+      - {do: lean, by: [-4, 0, 0], at: 0.1, for: 0.8}
+  # A point that does not end the duel yet.
+  point:
+    own:
+      - {play: win, at: 0.05, until: 2.4}
+    other:
+      - {play: knockout, at: 0.2, until: 2.2}
+  win:
+    own:
+      - {play: win, at: 0.05}
+    other:
+      - {play: lose, at: 0.2}
+  # A finger or the pointer on a figure.
+  touch:
+    own:
+      - {play: touch}
+
+# For a creature that has no moment of that name: no clips, so that any body can do them. `lead` is how long before the
+# event it starts.
+moments:
+  attack:
+    lead: 0.5
+    notes:
+      - {do: look, to: rival, at: 0, for: 1.1}
+      - {do: lean, by: [-12, 0, 0], at: 0, for: 0.38}
+      - {do: sink, height: -0.05, at: 0.08, for: 0.3}
+      - {do: lean, by: [20, 0, 0], at: 0.4, for: 0.4}
+      - {do: shift, by: [0, 0, 0.12], at: 0.38, for: 0.4}
+  hit:
+    - {do: lean, by: [-16, 10, 6], at: 0, for: 0.3}
+    - {do: shift, by: [0, 0, -0.07], at: 0, for: 0.35}
+    - {do: eyes, closed: true, at: 0, for: 0.35}
+    - {do: lean, by: [9, 0, -3], at: 0.36, for: 0.4}
+    - {do: look, to: down, at: 0.5, for: 0.5}
+  evolve_start:
+    - {do: lean, by: [-10, 0, 0], at: 0, for: 0.35}
+    - {do: hop, height: 0.09, at: 0.12}
+  evolve:
+    - {do: look, to: sky, at: 0.5, for: 1.1}
+    - {do: hop, height: 0.1, at: 1.1}
+    - {do: hop, height: 0.07, at: 1.6}
+  knockout:
+    - {do: look, to: down, at: 0, for: 1.5}
+    - {do: lean, by: [9, 0, 0], at: 0, for: 1.6}
+    - {do: sink, height: -0.04, at: 0.1, for: 1.4}
+    - {do: look, to: cards, at: 1.5, for: 0.7}
+  win:
+    - {do: look, to: player, at: 0, for: 2.6}
+    - {do: hop, height: 0.16, at: 0.2}
+    - {do: hop, height: 0.12, at: 0.75}
+    - {do: hop, height: 0.1, at: 1.9}
+    - {do: lean, by: [-6, 0, 0], at: 0.1, for: 2.4}
+  lose:
+    - {do: look, to: down, at: 0.3, for: end}
+    - {do: lean, by: [8, 0, 0], at: 0.3, for: end}
+    - {do: sink, height: -0.05, at: 0.2, for: end}
+    - {do: eyes, at: 0.7, for: end}
+  touch:
+    -
+      - {do: look, to: finger, at: 0, for: 1.6}
+      - {do: hop, height: 0.12, at: 0.3}
+    -
+      - {do: look, to: finger, at: 0, for: 1.5}
+      - {do: lean, by: [-5, 0, 6], at: 0.15, for: 1}
+  rest:
+    -
+      - {do: look, to: cards, at: 0, for: 1.4}
+      - {do: lean, by: [3, 0, 0], at: 0, for: 1.4}
+    -
+      - {do: look, to: rival, at: 0, for: 1.5}
+      - {do: lean, by: [-3, 5, 0], at: 0, for: 1.5}
+    -
+      - {do: shift, by: [0.05, 0, 0], at: 0, for: 1.8}
+      - {do: lean, by: [0, 0, -4], at: 0, for: 1.8}
+      - {do: look, to: sky, at: 0.4, for: 1.1}
+
+# What a look goes to, as the figure on the rival's side has it: x and the turns are mirrored for the other one. Points
+# are in the table's space, offsets from the head; nod, turn and tilt are degrees over the head's rest.
+aims:
+  cards: {point: [4.3, 0, -0.9], nod_at_least: 14}
+  rival: {point: [-18.7, 3, -1.5], nod: -3}
+  player: {point: [0, 14, 12], turn_times: 0.5, nod: -8}
+  finger: {from_head: [-1.5, 9, 5], turn_times: 0.6, nod: -17, tilt: -8}
+  down: {nod: 27}
+  sky: {nod: -22, turn: 16}
+  away: {nod: 8, turn: 26, tilt: 5}
+
+# The small gestures while nothing happens, one side at a time.
+rest:
+  between: [0.3, 0.8]
+  same_side_after: 0.7
+  clear_before: 0.25

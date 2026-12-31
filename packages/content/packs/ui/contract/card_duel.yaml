@@ -545,6 +545,36 @@ entries:
     value: Text
     text: asset
     summary: "The teacher's portrait; empty when the pack has none."
+  - kind: Setting
+    name: "card_duel.side.<n>.figure"
+    value: Text
+    text: asset
+    index: [1]
+    summary: "The live picture of the creature on a side of the table (0 the player's), drawn from figures_ready on; empty when the painted one stays."
+  - kind: Setting
+    name: "card_duel.side.<n>.figure.left"
+    value: Number
+    number: int
+    index: [1]
+    summary: "Where that picture starts, from the left, on a table of 1920 x 1080."
+  - kind: Setting
+    name: "card_duel.side.<n>.figure.top"
+    value: Number
+    number: int
+    index: [1]
+    summary: "Where that picture starts, from the top, on a table of 1920 x 1080."
+  - kind: Setting
+    name: "card_duel.side.<n>.figure.width"
+    value: Number
+    number: int
+    index: [1]
+    summary: "How wide that picture is, on a table of 1920 x 1080."
+  - kind: Setting
+    name: "card_duel.side.<n>.figure.height"
+    value: Number
+    number: int
+    index: [1]
+    summary: "How tall that picture is, on a table of 1920 x 1080."
   - kind: Option
     name: "card_motion"
     value: Text
@@ -560,7 +590,7 @@ entries:
   - kind: Command
     name: "card_duel_action"
     value: Text
-    summary: "What the player asks for: up, down, left, right, confirm, cancel, menu, view, next, charge, redraw, deck, yes, no, card:<slot>, attack:<slot>, entry:<n> or look:<zone>:<side>; the game moves the duel. A UI that draws How to play sends guide_ready as a duel shows: the menu then has its entry, and it opens over a first duel."
+    summary: "What the player asks for: up, down, left, right, confirm, cancel, menu, view, next, charge, redraw, deck, yes, no, card:<slot>, attack:<slot>, entry:<n> or look:<zone>:<side>; the game moves the duel. A UI that draws How to play sends guide_ready as a duel shows: the menu then has its entry, and it opens over a first duel. A UI that draws the live figures sends figures_ready once they are on the table, and then figure:<event>:<you or rival>:<milliseconds> ahead of what it shows happen to a side: turn, place, draw, hit, evolve, knockout, point, win or touch."
   - kind: Command
     name: "card_sound"
     value: Text

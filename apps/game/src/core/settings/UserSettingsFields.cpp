@@ -44,6 +44,7 @@ constexpr auto Fields = std::to_array<UserSettingField>({
     {"need_bubble_stack", &HudSettings::needBubbleStack},
     {"need_bubble_style", &UiSettings::needBubbleStyle},
     {"card_motion", &UiSettings::cardMotion},
+    {"card_figures", &CardTableSettings::figures},
     {"notebook_style", &UiSettings::notebookStyle},
     {"map_art", &UiSettings::mapArt},
     {"item_art", &UiSettings::itemArt},

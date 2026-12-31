@@ -227,6 +227,12 @@ struct MapSettings {
   bool shortOfMemory = false;
 };
 
+// The card duel's table.
+struct CardTableSettings {
+  // Its two creatures: live, or still as painted (card_figures); live when not chosen yet.
+  std::optional<std::string> figures = std::nullopt;
+};
+
 // The volumes and how the music and the effects play.
 struct SoundSettings {
   // Continuous music (continuous_music: true, false; session::SessionMusic::setContinuousMusic): a
@@ -417,6 +423,7 @@ struct UserSettings {
   QualityOfLifeSettings qol{};
   GraphicsSettings graphics{};
   MapSettings maps{};
+  CardTableSettings cards{};
   SoundSettings sound{};
   RuleSettings rules{};
   TweakSettings tweaks{};
@@ -426,12 +433,12 @@ struct UserSettings {
   template <typename Group>
   [[nodiscard]] Group& group() {
     return std::get<Group&>(
-        std::tie(ui, hud, qol, graphics, maps, sound, rules, tweaks, online, app));
+        std::tie(ui, hud, qol, graphics, maps, cards, sound, rules, tweaks, online, app));
   }
   template <typename Group>
   [[nodiscard]] const Group& group() const {
     return std::get<const Group&>(
-        std::tie(ui, hud, qol, graphics, maps, sound, rules, tweaks, online, app));
+        std::tie(ui, hud, qol, graphics, maps, cards, sound, rules, tweaks, online, app));
   }
 };
 
@@ -440,9 +447,10 @@ template <typename T>
 using SettingMember =
     std::variant<std::optional<T> UiSettings::*, std::optional<T> HudSettings::*,
                  std::optional<T> QualityOfLifeSettings::*, std::optional<T> GraphicsSettings::*,
-                 std::optional<T> MapSettings::*, std::optional<T> SoundSettings::*,
-                 std::optional<T> RuleSettings::*, std::optional<T> TweakSettings::*,
-                 std::optional<T> OnlineSettings::*, std::optional<T> AppSettings::*>;
+                 std::optional<T> MapSettings::*, std::optional<T> CardTableSettings::*,
+                 std::optional<T> SoundSettings::*, std::optional<T> RuleSettings::*,
+                 std::optional<T> TweakSettings::*, std::optional<T> OnlineSettings::*,
+                 std::optional<T> AppSettings::*>;
 
 template <typename T>
 [[nodiscard]] std::optional<T>& settingIn(UserSettings& settings, const SettingMember<T>& member) {
