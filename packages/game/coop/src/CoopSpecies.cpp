@@ -42,26 +42,25 @@ void tellGuests(SpeciesDeskState& s, const Message& message, std::optional<Playe
 
 void addGaps(const SpeciesDeskState& s, std::vector<SpeciesGap>& gaps,
              const SpeciesBrought& brought) {
-  const auto add = [&](PlayerId lacking, bool differs) {
+  const auto add = [&](PlayerId lacking) {
     if (lacking != brought.player && gaps.size() < MaxSpeciesGaps) {
       gaps.push_back({.owner = brought.player,
                       .lacking = lacking,
                       .species = brought.species,
-                      .differs = differs,
                       .wild = brought.wild});
     }
   };
   if (brought.print.empty()) {
     return;
   }
-  if (const auto check = net::checkPrint(s.own, brought.species, brought.print);
-      check != net::PrintCheck::Same) {
-    add(HostPlayerId, check == net::PrintCheck::Differs);
+  // Another version of the species is no gap: the battles run on the host's data alone.
+  if (net::checkPrint(s.own, brought.species, brought.print) == net::PrintCheck::Missing) {
+    add(HostPlayerId);
   }
   for (const auto& [guest, lacked] : s.answers) {
     if (const auto found = lacked.find(SpeciesDeskState::Lacked{brought.species, brought.print});
-        found != lacked.end()) {
-      add(guest, found->second);
+        found != lacked.end() && !found->second) {
+      add(guest);
     }
   }
 }
