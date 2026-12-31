@@ -49,6 +49,11 @@ MenuFigures::create(render::Renderer& renderer, ui::UiRenderer& uiRenderer,
   if (auto made = createSaveAndMedal(renderer, uiRenderer, files); !made) {
     return made;
   }
+  if (auto figures = DuelFigures::create(renderer, uiRenderer, files, prepare_); figures) {
+    duelFigures_ = std::move(*figures);
+  } else {
+    core::logWarning("Duel figures: {}", figures.error().message);
+  }
   // The map change's fade, subtracted from the scene before the UI is drawn (fade.c: renderFade).
   auto fade = render::ScreenFade::create(renderer);
   if (!fade) {
@@ -73,13 +78,14 @@ std::expected<void, int> MenuFigures::createPortraits(render::Renderer& renderer
   } else {
     core::logWarning("Status portrait: {}", portrait.error().message);
   }
-  portraitRaise_ = assets::loadRaiseTable(files, *assets::AssetId::parse("data/raise"));
-  if (!portraitRaise_)
-    core::logWarning("Status portrait: {}", portraitRaise_.error().message);
+  portraitData_.raise = assets::loadRaiseTable(files, *assets::AssetId::parse("data/raise"));
+  if (!portraitData_.raise)
+    core::logWarning("Status portrait: {}", portraitData_.raise.error().message);
   // The partner's animation names (models/partner.yaml): the same clip ids for every species.
-  portraitClips_ = assets::loadCharacterModel(files, *assets::AssetId::parse("models/partner"));
-  if (!portraitClips_)
-    core::logWarning("Status portrait: {}", portraitClips_.error().message);
+  portraitData_.clips =
+      assets::loadCharacterModel(files, *assets::AssetId::parse("models/partner"));
+  if (!portraitData_.clips)
+    core::logWarning("Status portrait: {}", portraitData_.clips.error().message);
   auto player = PartnerPortrait::create(renderer);
   if (!player) {
     core::logWarning("Player portrait: {}", player.error().message);
@@ -93,7 +99,8 @@ std::expected<void, int> MenuFigures::createPortraits(render::Renderer& renderer
     return bound;
   }
   const std::optional<std::string> species = playerSpecies(files);
-  const auto* placement = portraitRaise_ && species ? portraitRaise_->find(*species) : nullptr;
+  const auto* placement =
+      portraitData_.raise && species ? portraitData_.raise->find(*species) : nullptr;
   if (placement != nullptr) {
     if (auto loaded = playerPortrait_->load(files, *species, *placement); !loaded)
       core::logWarning("Player portrait: {}", loaded.error().message);
@@ -150,6 +157,9 @@ std::vector<render::ModelRenderer*> MenuFigures::models() {
       found.push_back(figure);
     }
   }
+  if (duelFigures_) {
+    found.append_range(duelFigures_->models());
+  }
   return found;
 }
 
@@ -158,12 +168,12 @@ std::vector<render::ModelRenderer*> MenuFigures::models() {
 void MenuFigures::followPartner(PlaySession& play, const assets::VirtualFileSystem& files,
                                 const platform::Platform& platform) {
   const std::string species = play.drawnPartnerSpecies();
-  if (!portrait_ || species == portraitSpecies_) {
+  if (!portrait_ || species == portraitData_.species) {
     return;
   }
-  portraitSpecies_ = species;
+  portraitData_.species = species;
   portrait_->clear();
-  const auto* raise = portraitRaise_ ? portraitRaise_->find(species) : nullptr;
+  const auto* raise = portraitData_.raise ? portraitData_.raise->find(species) : nullptr;
   // A form the ruleset's species patches add (the hidden content) is only in its table.
   std::optional<assets::RaiseTable> patched;
   if (raise == nullptr) {
@@ -178,7 +188,7 @@ void MenuFigures::followPartner(PlaySession& play, const assets::VirtualFileSyst
   }
   const double loadStart = platform.nowSeconds();
   if (auto loaded = portrait_->load(files, species, *raise, play.speciesScale(species),
-                                    portraitClips_ ? &*portraitClips_ : nullptr);
+                                    portraitData_.clips ? &*portraitData_.clips : nullptr);
       !loaded)
     core::logWarning("Status portrait {}: {}", species, loaded.error().message);
   else
@@ -191,12 +201,16 @@ void MenuFigures::addScenes(const FigureFrame& frame, ui::Ui& ui,
   if (frame.showingMovie) {
     return;
   }
+  if (duelFigures_) {
+    duelFigures_->addScenes(frame.seconds, scenes);
+  }
   const MenuPortraits menu = MenuPortraits::read(ui, MedalCount);
   if (portrait_ && frame.play != nullptr && ui.isVisible("partner_menu") && menu.partner) {
     // An addition: the model plays its idle, or the gesture of its first need, as on the field.
     const auto animation = game::partner::statusAnimation(frame.play->partnerConditions());
-    const auto clip =
-        portraitClips_ ? portraitClips_->clipOf(game::partner::nameOf(animation)) : std::nullopt;
+    const auto clip = portraitData_.clips
+                          ? portraitData_.clips->clipOf(game::partner::nameOf(animation))
+                          : std::nullopt;
     portrait_->play(clip.value_or(0));
     scenes.push_back(portrait_->scene(frame.seconds));
   }
@@ -222,6 +236,7 @@ void MenuFigures::closeFigures() {
   playerPortrait_.reset();
   saveFigure_.reset();
   medalFigure_.reset();
+  duelFigures_.reset();
 }
 
 } // namespace dwe::app

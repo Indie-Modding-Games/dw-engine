@@ -33,6 +33,7 @@
 #include "commands/ToolCommands.hpp"
 #include "controls/ControlsController.hpp"
 #include "coop/trades/TradeScreen.hpp"
+#include "core/settings/CardFiguresOptions.hpp"
 #include "core/settings/CardMotionOptions.hpp"
 #include "core/settings/DisplayApply.hpp"
 #include "core/settings/MapLayersOptions.hpp"
@@ -86,10 +87,11 @@ using RunOptionTypes =
     std::tuple<std::type_identity<SceneOptions>, std::type_identity<SoundOptions>,
                std::type_identity<GameRuleOptions>, std::type_identity<BattleRewardOptions>,
                std::type_identity<CoopOptions>, std::type_identity<NeedBubbleOptions>,
-               std::type_identity<CardMotionOptions>, std::type_identity<StyleOptions>,
-               std::type_identity<MapLayersOptions>, std::type_identity<NotebookStyleOptions>,
-               std::type_identity<UiToggleOptions>, std::type_identity<DisplayOptions>,
-               std::type_identity<UiAddonChanger>, std::type_identity<TouchOptions>>;
+               std::type_identity<CardMotionOptions>, std::type_identity<CardFiguresOptions>,
+               std::type_identity<StyleOptions>, std::type_identity<MapLayersOptions>,
+               std::type_identity<NotebookStyleOptions>, std::type_identity<UiToggleOptions>,
+               std::type_identity<DisplayOptions>, std::type_identity<UiAddonChanger>,
+               std::type_identity<TouchOptions>>;
 
 class CountedFeature final : public modules::FeatureLifecycle {
 public:

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/settings/CardFiguresOptions.hpp"
 #include "core/settings/CardMotionOptions.hpp"
 #include "core/settings/MapLayersOptions.hpp"
 #include "core/settings/NeedBubbleOptions.hpp"
@@ -14,13 +15,14 @@ namespace dwe::app {
 struct DrawnStyleOptions {
   explicit DrawnStyleOptions(const OptionContext& context)
       : styles{context}, mapLayers{context}, needBubble{context}, cardMotion{context},
-        notebook{context} {}
+        cardFigures{context}, notebook{context} {}
 
   void publish() {
     styles.publish();
     mapLayers.publish();
     needBubble.publish();
     cardMotion.publish();
+    cardFigures.publish();
     notebook.publish();
   }
 
@@ -28,6 +30,7 @@ struct DrawnStyleOptions {
   MapLayersOptions mapLayers;
   NeedBubbleOptions needBubble;
   CardMotionOptions cardMotion;
+  CardFiguresOptions cardFigures;
   NotebookStyleOptions notebook;
 };
 

@@ -9,6 +9,8 @@ from a donor's and reshapes a model to the original's proportions (the chibi sty
 - `AnimationChibi.hpp`: the chibi style: classify a model's body, measure it, build its rig and pose it
 - `AnimationClipSampling.hpp`: sampling a clip into node transforms, joint matrices and root motion
 - `AnimationClipSynthesis.hpp`: `addPartnerClips`, the partner's clips made from a donor's
+- `ActingNotes.hpp`: what a figure is asked to do: clips, looks, leans, hops, and the body that does it
+- `FigureActing.hpp`: `FigureActing`, a model that acts with weight: soft clips, loose parts, feet that stay put
 - `AnimationPlayer.hpp`: `AnimationPlayer`, the clip being played, its fades and the skinned pose
 
 ## Diagram
@@ -17,6 +19,8 @@ from a donor's and reshapes a model to the original's proportions (the chibi sty
 graph LR
   Game -->|play, advance| AnimationPlayer
   AnimationPlayer --> ClipClock
+  Game -->|add, update| FigureActing
+  ActingNotes --> FigureActing
   AnimationPlayer --> PoseFade
   AnimationPlayer --> SkinPose
   AnimationPlayer -->|sampleClip| AnimationClipSampling

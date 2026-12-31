@@ -58,6 +58,28 @@ CardTableScore tableScore(const assets::VirtualFileSystem& files, std::string_vi
           .lost = std::move(music->lost)};
 }
 
+std::optional<CardDuelCast> tableCast(const assets::VirtualFileSystem& files,
+                                      std::string_view theme) {
+  auto acts = duel::loadFigureActs(files);
+  auto figures = duel::loadDuelFigures(files);
+  if (!acts || !figures) {
+    core::logWarning("[card_duel] {}", (acts ? figures.error() : acts.error()).message);
+    return std::nullopt;
+  }
+  const auto table = figures->tables.find(theme);
+  if (table == figures->tables.end()) {
+    return std::nullopt;
+  }
+  CardDuelCast cast{.acts = std::move(*acts), .table = table->second, .creatures = {}};
+  for (std::size_t side = 0; side < cast.creatures.size(); ++side) {
+    const auto creature = figures->creatures.find(cast.table.places.at(side).species);
+    if (creature != figures->creatures.end()) {
+      cast.creatures.at(side) = creature->second;
+    }
+  }
+  return cast;
+}
+
 } // namespace
 
 std::string CardDuelLook::pictureOf(duel::CardId card) const {
@@ -90,6 +112,7 @@ CardDuelLook cardDuelLook(const assets::VirtualFileSystem& files, const duel::Ca
   }
   const duel::DuelSeat rival = seats->rivalWith(setup.duel.sides.at(setup.human ^ 1U).deckId);
   look.table = pathOf(files, TableFolder, rival.theme);
+  look.cast = tableCast(files, rival.theme);
   if (look.table.empty()) {
     look.table = pathOf(files, TableFolder, seats->rival.theme);
   }

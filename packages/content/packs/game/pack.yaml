@@ -82,6 +82,8 @@ schemas:
     - duel/texts
   duel_sounds:
     - duel/sounds
+  duel_figure_acts:
+    - duel/figure_acts
   ruleset_life:
     - rules/*/life
   ruleset_species_extra:

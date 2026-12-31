@@ -21,6 +21,7 @@ core::Result<void> CardDuelScreen::startDuel(const game::card_duel::CardDuelData
   if (lesson != nullptr) {
     guideShown();
   }
+  shown_.acting.open(shown_.look, config_);
   core::logInfo("[card_duel] duel opened: the player is side {}", setup.human);
   open();
   return {};
@@ -40,6 +41,11 @@ void CardDuelScreen::showGuide(const game::card_duel::CardDuelData& data, CardDu
   shown_.look = std::move(look);
   finished_.reset();
   open();
+}
+
+void CardDuelScreen::keepIn(UserConfig* config, CardDuelActors* actors) {
+  config_ = config;
+  shown_.acting = CardDuelActing{actors};
 }
 
 bool CardDuelScreen::guideDue() const {
@@ -70,6 +76,9 @@ void CardDuelScreen::open() {
 }
 
 void CardDuelScreen::act(std::string_view action) {
+  if (shown_.acting.act(action, shown_.look)) {
+    return;
+  }
   const bool duel = table_.view() == CardDuelView::Duel;
   if (action == GuideReadyAction) {
     offerGuide();
@@ -81,6 +90,7 @@ void CardDuelScreen::act(std::string_view action) {
     return;
   }
   ui_.hide(CardDuelDocument);
+  shown_.acting.close(shown_.look);
   if (duel) {
     finished_ = table_.play().result();
     core::logInfo("[card_duel] duel closed: result {}", static_cast<int>(*finished_));

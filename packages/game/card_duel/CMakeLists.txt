@@ -34,15 +34,20 @@ dwe_add_module(card_duel
         src/rules/Turn.cpp
         src/rules/TurnBattle.cpp
         src/rules/Zones.cpp
+        src/figures/Acts.cpp
+        src/figures/Director.cpp
+        src/figures/Figures.cpp
+        src/figures/NoteReader.cpp
         src/words/ActionPhrases.cpp
         src/words/ConditionPhrases.cpp
         src/words/EffectShapes.cpp
         src/words/EffectWords.cpp
         src/words/EvolveWords.cpp
-    DEPS core assets ruleset)
+    DEPS core assets ruleset animation)
 
-# The deck tests read the original rules from the source tree.
+# The deck and figure tests read the game pack from the source tree.
 if(TARGET dwe_card_duel_tests)
     target_compile_definitions(dwe_card_duel_tests PRIVATE
-        DWE_ORIGINAL_RULES="${PROJECT_SOURCE_DIR}/packages/content/packs/game/rules/original")
+        DWE_ORIGINAL_RULES="${PROJECT_SOURCE_DIR}/packages/content/packs/game/rules/original"
+        DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game")
 endif()

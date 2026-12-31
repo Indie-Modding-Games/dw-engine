@@ -203,6 +203,7 @@ dwe_add_app_core(game_core
         src/core/settings/BattleRewardOptions.cpp
         src/core/settings/MapLayersOptions.cpp
         src/core/settings/CardMotionOptions.cpp
+        src/core/settings/CardFiguresOptions.cpp
         src/core/settings/NotebookStyleOptions.cpp
         src/core/settings/NeedBubbleOptions.cpp
         src/core/settings/StyleNotice.cpp
@@ -378,6 +379,7 @@ dwe_add_app_core(game_core
         src/session_start.cpp
         src/sign_dump.cpp
         src/figures/FigureTexture.cpp
+        src/figures/ImageRegion.cpp
         src/figures/LaneGaits.cpp
         src/medal_figure.cpp
         src/save_figure.cpp
@@ -406,7 +408,12 @@ dwe_add_app_core(game_core
         src/card_duel/CardDuelTable.cpp
         src/card_duel/CardDuelPresenter.cpp
         src/card_duel/CardDuelScreen.cpp
+        src/card_duel/CardDuelActing.cpp
         src/card_duel/CardDuelHub.cpp
+        src/card_duel/figures/FigureGeometry.cpp
+        src/card_duel/figures/FigureStage.cpp
+        src/card_duel/figures/LiveFigure.cpp
+        src/card_duel/figures/DuelFigures.cpp
         src/card_duel/CardSoundPlayer.cpp
         src/card_duel/CardTableMusic.cpp
         src/card_duel/StoryCardDuel.cpp

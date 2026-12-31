@@ -10,6 +10,7 @@
 #include <optional>
 #include <string_view>
 
+#include "CardDuelActing.hpp"
 #include "CardDuelLook.hpp"
 #include "CardDuelTable.hpp"
 #include "core/ui/ActionMenuRoutes.hpp"
@@ -26,6 +27,7 @@ struct CardDuelShown {
   CardDuelLook look;
   // The duels started so far.
   std::uint32_t duels = 0;
+  CardDuelActing acting;
 };
 
 // The card duel's screen for the whole run (Composition::cardDuel): the card mode's hub and the
@@ -39,8 +41,8 @@ public:
 
   // The player's settings, where it is kept that How to play was shown: it opens by itself over the
   // first duel, once the UI says that it draws it (GuideReadyAction). Without them, or in a run
-  // that keeps no settings, it never does.
-  void keepIn(UserConfig* config) { config_ = config; }
+  // that keeps no settings, it never does. `actors` draws the creatures of a table live.
+  void keepIn(UserConfig* config, CardDuelActors* actors = nullptr);
   [[nodiscard]] bool guideDue() const;
 
   // The data must outlive the screen's view.

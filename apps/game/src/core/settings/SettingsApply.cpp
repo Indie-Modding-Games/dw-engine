@@ -42,6 +42,9 @@ core::Result<void> SettingsApply::addRoutes(routing::CommandRouter& options,
   if (auto added = options.add(drawn_.cardMotion); !added) {
     return added;
   }
+  if (auto added = options.add(drawn_.cardFigures); !added) {
+    return added;
+  }
   if (auto added = options.add(drawn_.notebook); !added) {
     return added;
   }

@@ -1,0 +1,543 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Card duel figures",
+  "description": "duel/figures.yaml of the card game's pack: the creatures that stand on the duel tables, live, with the camera and the light of each table's picture. A table without an entry keeps the figures of its picture.",
+  "type": "object",
+  "required": [
+    "tables",
+    "creatures"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "tables": {
+      "description": "By the theme of duel/seats.yaml.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "view",
+          "field_of_view",
+          "player",
+          "rival"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "view": {
+            "$ref": "#/$defs/matrix"
+          },
+          "field_of_view": {
+            "description": "From top to bottom, in degrees.",
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 170
+          },
+          "player": {
+            "$ref": "#/$defs/place"
+          },
+          "rival": {
+            "$ref": "#/$defs/place"
+          }
+        }
+      }
+    },
+    "creatures": {
+      "description": "By species. Joints are the numbers of the model's bone_NN nodes.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "idle"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "idle": {
+            "description": "The clip it breathes with.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "idle_speed": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "quickness": {
+            "description": "How fast head and back follow a wish, in turns a second.",
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "head": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "joint",
+                "share"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "joint": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "share": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "spine": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "joint",
+                "share"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "joint": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "share": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "legs": {
+            "description": "Hip, knee and foot of each.",
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "step": {
+            "description": "A foot steps once the body wants it `beyond`, in parts of the height.",
+            "type": "object",
+            "required": [
+              "beyond",
+              "seconds",
+              "lift"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "beyond": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "seconds": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "lift": {
+                "type": "number"
+              }
+            }
+          },
+          "loose": {
+            "description": "Joints on a spring: turns a second, damping, push of the movement, and limit in degrees.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "joint",
+                "hertz",
+                "damping",
+                "push",
+                "limit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "joint": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "hertz": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "damping": {
+                  "type": "number"
+                },
+                "push": {
+                  "type": "number"
+                },
+                "limit": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "bend": {
+                  "description": "Turned this much from what the clips say, in degrees round its own axes.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              }
+            }
+          },
+          "eyelids": {
+            "type": "object",
+            "required": [
+              "half",
+              "closed"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "half": {
+                "$ref": "#/$defs/patch"
+              },
+              "closed": {
+                "$ref": "#/$defs/patch"
+              }
+            }
+          },
+          "moments": {
+            "$ref": "#/$defs/moments"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "matrix": {
+      "description": "Written row by row, for column vectors.",
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 4,
+        "maxItems": 4
+      }
+    },
+    "place": {
+      "type": "object",
+      "required": [
+        "species",
+        "world",
+        "box",
+        "ambient",
+        "lights"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "species": {
+          "type": "string"
+        },
+        "world": {
+          "description": "From the model's space to the table's.",
+          "$ref": "#/$defs/matrix"
+        },
+        "box": {
+          "description": "Left, top, right and bottom of the figure at rest with room to move, on a table of 1920 x 1080.",
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "ambient": {
+          "$ref": "#/$defs/vector"
+        },
+        "lights": {
+          "description": "Each with the way it travels.",
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "required": [
+              "direction",
+              "color"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "direction": {
+                "$ref": "#/$defs/vector"
+              },
+              "color": {
+                "$ref": "#/$defs/vector"
+              }
+            }
+          }
+        }
+      }
+    },
+    "patch": {
+      "description": "A rectangle of the texture page, in texels: x, y, width, height, and where it goes.",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "minItems": 6,
+      "maxItems": 6
+    },
+    "vector": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "at": {
+      "description": "Seconds from the start of its moment, or from the event.",
+      "type": "number"
+    },
+    "for": {
+      "description": "Seconds, or `end`: until something else takes its place.",
+      "oneOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "const": "end"
+        }
+      ]
+    },
+    "note": {
+      "description": "One thing a figure does for a while; many overlap.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "do",
+            "clip"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "do": {
+              "const": "clip"
+            },
+            "at": {
+              "$ref": "#/$defs/at"
+            },
+            "for": {
+              "$ref": "#/$defs/for"
+            },
+            "clip": {
+              "description": "The clip's number in the model.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "from": {
+              "type": "number",
+              "minimum": 0
+            },
+            "to": {
+              "type": "number",
+              "minimum": 0
+            },
+            "speed": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "weight": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "fade_in": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "fade_out": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "travel": {
+              "description": "How much of the clip's own travel is kept, per axis.",
+              "$ref": "#/$defs/vector"
+            },
+            "joints": {
+              "description": "Only these joints and what hangs from them.",
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "do",
+            "to"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "do": {
+              "enum": [
+                "look"
+              ]
+            },
+            "at": {
+              "$ref": "#/$defs/at"
+            },
+            "for": {
+              "$ref": "#/$defs/for"
+            },
+            "to": {
+              "description": "The name of an aim of duel/figure_acts.yaml.",
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "do",
+            "by"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "do": {
+              "enum": [
+                "lean",
+                "shift"
+              ]
+            },
+            "at": {
+              "$ref": "#/$defs/at"
+            },
+            "for": {
+              "$ref": "#/$defs/for"
+            },
+            "by": {
+              "description": "A lean's nod, turn and tilt in degrees; a shift's x, y and z in parts of the body's height.",
+              "$ref": "#/$defs/vector"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "do",
+            "height"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "do": {
+              "enum": [
+                "sink",
+                "hop"
+              ]
+            },
+            "at": {
+              "$ref": "#/$defs/at"
+            },
+            "for": {
+              "$ref": "#/$defs/for"
+            },
+            "height": {
+              "description": "In parts of the body's height.",
+              "type": "number"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "do"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "do": {
+              "enum": [
+                "lie"
+              ]
+            },
+            "at": {
+              "$ref": "#/$defs/at"
+            },
+            "for": {
+              "$ref": "#/$defs/for"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "do"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "do": {
+              "enum": [
+                "eyes"
+              ]
+            },
+            "at": {
+              "$ref": "#/$defs/at"
+            },
+            "for": {
+              "$ref": "#/$defs/for"
+            },
+            "closed": {
+              "description": "Closed, not only heavy.",
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "notes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/note"
+      }
+    },
+    "moments": {
+      "description": "By name: a list of notes, a list with several ways to play it (one after another), or one that starts `lead` seconds before its event.",
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/notes"
+          },
+          {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/notes"
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "lead",
+              "notes"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "lead": {
+                "type": "number",
+                "minimum": 0
+              },
+              "notes": {
+                "$ref": "#/$defs/notes"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

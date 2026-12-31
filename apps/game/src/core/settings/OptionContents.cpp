@@ -1,6 +1,7 @@
 #include "core/settings/OptionContents.hpp"
 
 #include <AssetId.hpp>
+#include <CardDuelFigures.hpp>
 #include <CardDuelLoader.hpp>
 #include <NotebookTable.hpp>
 #include <Ui.hpp>
@@ -10,6 +11,7 @@
 #include <array>
 #include <string>
 
+#include "core/settings/CardFiguresOptions.hpp"
 #include "core/settings/CardMotionOptions.hpp"
 #include "core/settings/NotebookStyleOptions.hpp"
 #include "core/settings/StyleOptions.hpp"
@@ -26,6 +28,7 @@ struct OptionContent {
 constexpr std::array Contents{
     OptionContent{.option = CardShopSetting, .sign = game::card_duel::CardsAssetId},
     OptionContent{.option = CardMotionSetting, .sign = game::card_duel::CardsAssetId},
+    OptionContent{.option = CardFiguresSetting, .sign = game::card_duel::FiguresAssetId},
     OptionContent{.option = NotebookStyleSetting, .sign = session::NotebookId},
     OptionContent{.option = NotebookHintsSetting, .sign = session::NotebookId}};
 

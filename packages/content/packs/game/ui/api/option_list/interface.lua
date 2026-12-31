@@ -210,6 +210,16 @@ option_list.interface = {
     tab = "interface",
     help = "pause_menu.help.card_motion",
   },
+  -- Table creatures: whether the two on the duel's table are live or as painted.
+  {
+    name = "card_figures",
+    label = "pause_menu.card_figures",
+    values = { "live", "still" },
+    texts = "pause_menu.card_figures",
+    default = "live",
+    tab = "interface",
+    help = "pause_menu.help.card_figures",
+  },
   -- Notebook design: which of its three looks the island notebook has (ui/notebook).
   {
     name = "notebook_style",

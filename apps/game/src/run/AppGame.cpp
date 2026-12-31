@@ -252,7 +252,7 @@ std::expected<std::unique_ptr<AppGame>, int> AppGame::create(AppCore& core) {
   });
   game->routes.touchOptions = std::make_unique<TouchOptions>(
       TouchOptions::Deps{.ui = core.ui.ui(), .hud = core.touch->hud, .config = core.config});
-  game->composition->gameplay().cardDuel()->keepIn(&core.config);
+  game->composition->gameplay().cardDuel()->keepIn(&core.config, core.figures.duelActors());
   game->routes.tableSound =
       std::make_unique<CardTableSound>(*core.sound, core.shell.content().files());
   game->routes.cardHub = std::make_unique<CardDuelHub>(CardDuelHubDeps{
