@@ -20,6 +20,14 @@ bool CoopTrades::trading() const {
   return state_.party.has_value();
 }
 
+void CoopTrades::ask() {
+  if (state_.party->state() || state_.party->asking()) {
+    return;
+  }
+  // Who is near is read where the frame draws the players (askNearest), as the tag's hint is.
+  state_.askPressed = true;
+}
+
 void CoopTrades::answer(bool yes) {
   trade_steps::fromParty(state_, state_.party->answer(yes));
 }

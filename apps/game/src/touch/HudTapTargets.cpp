@@ -3,6 +3,7 @@
 #include <array>
 #include <string_view>
 
+#include "../coop/hud/CoopHud.hpp"
 #include "../minimap_setting.hpp"
 
 namespace dwe::app::touch {
@@ -17,15 +18,17 @@ struct TapTarget {
 constexpr std::string_view BattleDocument = "battle";
 
 constexpr std::array Targets{
-    TapTarget{HudDocument, "menu-button"},   TapTarget{HudDocument, "care-badge"},
-    TapTarget{HudDocument, MinimapPanel},    TapTarget{HudDocument, "shop-job-rules"},
-    TapTarget{BattleDocument, "command-0"},  TapTarget{BattleDocument, "command-1"},
-    TapTarget{BattleDocument, "command-2"},  TapTarget{BattleDocument, "command-3"},
-    TapTarget{BattleDocument, "command-4"},  TapTarget{BattleDocument, "command-5"},
-    TapTarget{BattleDocument, "command-6"},  TapTarget{BattleDocument, "command-7"},
-    TapTarget{BattleDocument, "command-8"},  TapTarget{BattleDocument, "command-9"},
-    TapTarget{BattleDocument, "command-10"}, TapTarget{BattleDocument, "command-11"},
-    TapTarget{BattleDocument, "command-12"}, TapTarget{BattleDocument, "open-bag"},
+    TapTarget{HudDocument, "menu-button"},     TapTarget{HudDocument, "care-badge"},
+    TapTarget{HudDocument, MinimapPanel},      TapTarget{HudDocument, "shop-job-rules"},
+    TapTarget{BattleDocument, "command-0"},    TapTarget{BattleDocument, "command-1"},
+    TapTarget{BattleDocument, "command-2"},    TapTarget{BattleDocument, "command-3"},
+    TapTarget{BattleDocument, "command-4"},    TapTarget{BattleDocument, "command-5"},
+    TapTarget{BattleDocument, "command-6"},    TapTarget{BattleDocument, "command-7"},
+    TapTarget{BattleDocument, "command-8"},    TapTarget{BattleDocument, "command-9"},
+    TapTarget{BattleDocument, "command-10"},   TapTarget{BattleDocument, "command-11"},
+    TapTarget{BattleDocument, "command-12"},   TapTarget{BattleDocument, "open-bag"},
+    TapTarget{CoopHudDocument, "tag-trade"},   TapTarget{CoopHudDocument, "tag-2-trade"},
+    TapTarget{CoopHudDocument, "tag-3-trade"},
 };
 
 } // namespace

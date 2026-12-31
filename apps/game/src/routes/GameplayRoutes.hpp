@@ -54,9 +54,9 @@ using OnlineRoomsController =
 using CoopPlayController =
     ForwardingController<CoopPlayRoutes, Cmd::CoopBattleOrder, Cmd::CoopBattleCheer,
                          Cmd::CoopBattleItem, Cmd::CoopBattleTarget, Cmd::CoopBattleClose,
-                         Cmd::CoopTradeAdd, Cmd::CoopTradeAnswer, Cmd::CoopTradeCancel,
-                         Cmd::CoopTradeConfirm, Cmd::CoopTradeTake, Cmd::CoopDuelChallenge,
-                         Cmd::CoopDuelAnswer, Cmd::CoopDuelCancel>;
+                         Cmd::CoopTradeAdd, Cmd::CoopTradeAnswer, Cmd::CoopTradeAsk,
+                         Cmd::CoopTradeCancel, Cmd::CoopTradeConfirm, Cmd::CoopTradeTake,
+                         Cmd::CoopDuelChallenge, Cmd::CoopDuelAnswer, Cmd::CoopDuelCancel>;
 // The online versus, from the title.
 using VersusController = ForwardingController<VersusRoutes, Cmd::Versus, Cmd::VersusAction>;
 // The routes of the co-op, online, versus and battle commands. The composition adds them to the

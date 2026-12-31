@@ -1,5 +1,5 @@
 {
-  "version": "0.75.0",
+  "version": "0.76.0",
   "screens": {
     "ui": [
       {"name": "ui.setting", "kind": "function", "value": "any", "summary": "The value of a setting the game publishes; nil if it does not publish it.", "signature": "(name: string): any"},
@@ -510,6 +510,7 @@
       {"name": "coop_trade_add", "kind": "command", "value": "text", "summary": "Puts one more of a bag item (its id) on the table."},
       {"name": "coop_trade_take", "kind": "command", "value": "text", "summary": "Takes one of an offered item (its id) back."},
       {"name": "coop_trade_confirm", "kind": "command", "value": "boolean", "summary": "Says ready (true) or takes it back (false)."},
+      {"name": "coop_trade_ask", "kind": "command", "value": "none", "summary": "Asks the nearest player in reach for a trade, as the trade control does."},
       {"name": "coop_trade_cancel", "kind": "command", "value": "none", "summary": "Calls the trade (or this player's ask) off."}
     ],
     "coop_duel": [

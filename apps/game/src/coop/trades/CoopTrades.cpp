@@ -124,16 +124,9 @@ void CoopTrades::tick(PlaySession& play, std::span<const CoopBridgePeer> links, 
 }
 
 void CoopTrades::press(const input::InputState& input, const PlaySession& play) {
-  const CoopTradeState& s = state_;
-  if (!s.party || s.role == Role::None || !input.wasPressed(CoopTradeAction) ||
-      !play.fieldRunning()) {
-    return;
+  if (trading() && input.wasPressed(CoopTradeAction) && play.fieldRunning()) {
+    ask();
   }
-  if (s.party->state() || s.party->asking()) {
-    return;
-  }
-  // Who is near is read where the frame draws the players (askNearest), as the tag's hint is.
-  state_.askPressed = true;
 }
 
 bool CoopTrades::askNearest(const PlaySession& play, coop::PlayerId tagged) {
