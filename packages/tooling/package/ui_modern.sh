@@ -6,7 +6,8 @@
 #
 # ui_modern.sha256 pins the release: it is the SHA256SUMS file of that release, as it is.
 #
-# Usage: packages/tooling/package/ui_modern.sh <x86_64-unknown-linux-gnu | x86_64-pc-windows-msvc>
+# Usage: packages/tooling/package/ui_modern.sh <system>, one of the archives in ui_modern.sha256:
+#   x86_64-unknown-linux-gnu, x86_64-pc-windows-msvc, aarch64-linux-android, x86_64-linux-android
 #
 # DWE_UI_MODERN_URL takes the archives from elsewhere, such as file:///folder.
 set -euo pipefail

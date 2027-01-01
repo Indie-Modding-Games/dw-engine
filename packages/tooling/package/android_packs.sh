@@ -16,9 +16,7 @@ trap 'rm -rf "$work"' EXIT
 source "$here/tarball.sh"
 top="$(tarball_top "$source_tarball")"
 mkdir -p "$work/in" "$work/dwe-android-packs"
-# The phone's game links only the classic interface and could not open another one.
-tar -C "$work/in" -xJf "$source_tarball" --exclude="$top/packs/ui_modern.pak" \
-  --wildcards "$top/packs/*.pak"
+tar -C "$work/in" -xJf "$source_tarball" --wildcards "$top/packs/*.pak"
 shopt -s nullglob
 paks=("$work/in/$top"/packs/*.pak)
 [[ -f "$work/in/$top/packs/game.pak" ]] || {
