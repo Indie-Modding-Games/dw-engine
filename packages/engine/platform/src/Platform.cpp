@@ -261,6 +261,22 @@ void connectGamepad(OpenGamepads& gamepads, SDL_JoystickID which, std::vector<Ev
       .id = which, .family = familyOf(gamepad), .name = name != nullptr ? name : "Gamepad"});
 }
 
+// A pad that SDL has no button layout for never becomes a gamepad event: say so, or it looks
+// ignored.
+void logJoystick(SDL_JoystickID which) {
+  const char* name = SDL_GetJoystickNameForID(which);
+  const auto describe =
+      std::format("{} ({:04x}:{:04x})", name != nullptr ? name : "unnamed",
+                  SDL_GetJoystickVendorForID(which), SDL_GetJoystickProductForID(which));
+  if (SDL_IsGamepad(which)) {
+    core::logInfo("gamepad connected: {}", describe);
+    return;
+  }
+  std::array<char, 33> guid{};
+  SDL_GUIDToString(SDL_GetJoystickGUIDForID(which), guid.data(), static_cast<int>(guid.size()));
+  core::logWarning("controller ignored, its buttons are unknown: {} {}", describe, guid.data());
+}
+
 void disconnectGamepad(OpenGamepads& gamepads, SDL_JoystickID which, std::vector<Event>& events) {
   if (auto found = gamepads.find(which); found != gamepads.end()) {
     SDL_CloseGamepad(found->second);
@@ -324,7 +340,9 @@ void Platform::pollEvents(std::vector<Event>& events, const RawEventObserver& ob
     if (observer) {
       observer(event);
     }
-    if (event.type == SDL_EVENT_GAMEPAD_ADDED) {
+    if (event.type == SDL_EVENT_JOYSTICK_ADDED) {
+      logJoystick(event.jdevice.which);
+    } else if (event.type == SDL_EVENT_GAMEPAD_ADDED) {
       connectGamepad(gamepads_, event.gdevice.which, events);
     } else if (event.type == SDL_EVENT_GAMEPAD_REMOVED) {
       disconnectGamepad(gamepads_, event.gdevice.which, events);
