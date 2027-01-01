@@ -116,7 +116,21 @@ Notebook::Notebook(NotebookDesc desc) : desc_(desc) {
     core::logWarning("notebook: {}; there is none", table.error().message);
     return;
   }
-  table_ = std::move(*table);
+  tables_.all = std::move(*table);
+  tables_.open = tables_.all;
+}
+
+void Notebook::setOptions(const NotebookOptions& options) {
+  options_ = options;
+  tables_.open = tables_.all;
+  if (!tables_.open || options_.additions) {
+    return;
+  }
+  const auto closed = [](const auto& one) { return one.additions; };
+  std::erase_if(tables_.open->goals, closed);
+  for (NotebookGoal& goal : tables_.open->goals) {
+    std::erase_if(goal.entries, closed);
+  }
 }
 
 core::Result<void> Notebook::addSaveSections(game::save::SaveSections& sections) {
@@ -128,11 +142,11 @@ core::Result<void> Notebook::startNewGame(GameSession& /*session*/) {
 }
 
 void Notebook::tick(GameSession& session, const ruleset::ClockAdvance& /*advance*/) {
-  if (!table_) {
+  if (!tables_.open) {
     return;
   }
   partner_ = session.partner().state().species;
-  for (const NotebookGoal& goal : table_->goals) {
+  for (const NotebookGoal& goal : tables_.open->goals) {
     for (const NotebookEntry& entry : goal.entries) {
       const bool done = log_.mark(goal, entry).level == NotebookDone;
       if (done && !entry.lost) {
@@ -148,10 +162,10 @@ void Notebook::tick(GameSession& session, const ruleset::ClockAdvance& /*advance
 }
 
 NotebookState Notebook::state() const {
-  if (!options_.additions || goals().empty()) {
+  if (goals().empty()) {
     return NotebookState::Off;
   }
-  return desc_.story->state().trigger(table_->ownedTrigger).value_or(false)
+  return desc_.story->state().trigger(tables_.open->ownedTrigger).value_or(false)
              ? NotebookState::Owned
              : NotebookState::Waiting;
 }
@@ -160,13 +174,13 @@ core::Result<void> Notebook::give() {
   if (state() == NotebookState::Off) {
     return core::fail("there is no notebook to give");
   }
-  return desc_.story->state().setTrigger(table_->ownedTrigger, true);
+  return desc_.story->state().setTrigger(tables_.open->ownedTrigger, true);
 }
 
 std::vector<const NotebookGoal*> Notebook::goals() const {
   std::vector<const NotebookGoal*> shown;
-  if (table_) {
-    for (const NotebookGoal& goal : table_->goals) {
+  if (tables_.open) {
+    for (const NotebookGoal& goal : tables_.open->goals) {
       if (!goal.renewedMaps || options_.renewedMaps) {
         shown.push_back(&goal);
       }

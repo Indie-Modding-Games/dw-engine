@@ -27,6 +27,7 @@
           "packs": { "$ref": "#/$defs/packs" },
           "without_packs": { "description": "Hidden while any of these packs is mounted.", "type": "array", "items": { "type": "string" } },
           "renewed_maps": { "description": "Only while the option map_art shows the renewed drawings (default false).", "type": "boolean" },
+          "additions": { "description": "Left out while a game keeps the original's content, as its place stays closed there (default false).", "type": "boolean" },
           "picture": { "description": "A picture of the goal itself.", "type": "string" },
           "icon": { "description": "Its small light drawing, for the tab that opens it.", "type": "string" },
           "done": { "$ref": "#/$defs/signs" },
@@ -77,6 +78,7 @@
                 "drawing": { "description": "The common name of its drawings: <drawing>_pen, _ink, _col, _sil, _head, _pola, _foto and _acu.", "type": "string" },
                 "done": { "$ref": "#/$defs/signs" },
                 "lost": { "description": "The story can take it back: then it is open again at its last hint (default false).", "type": "boolean" },
+                "additions": { "description": "Left out while a game keeps the original's content, as its place stays closed there (default false).", "type": "boolean" },
                 "packs": { "$ref": "#/$defs/packs" }
               }
             }

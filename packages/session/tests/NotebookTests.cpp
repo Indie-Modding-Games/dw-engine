@@ -46,6 +46,17 @@ goals:
       - {id: gate, place: gate, at: [0, 0], drawing: art/gate, done: [{trigger: 14}]}
 )";
 
+constexpr std::string_view Additions = R"(notebook: {owned_trigger: 90, texts: notes, map: art/map}
+goals:
+  - id: woods
+    additions: true
+    entries: [{id: glade, place: glade, at: [0, 0], drawing: art/glade, done: [{trigger: 12}]}]
+  - id: tower
+    entries:
+      - {id: cellar, additions: true, place: one, at: [0, 0], drawing: art/cellar, done: [{trigger: 11}]}
+      - {id: guard, place: one, at: [0, 0], drawing: art/guard, done: [{trigger: 10}]}
+)";
+
 struct Rig {
   dwe::session::testing::PackStoryRig game;
   dwe::session::MapVisits* visits = nullptr;
@@ -126,8 +137,18 @@ TEST_CASE("the goals and entries of packs that are not mounted are hidden") {
   CHECK(rig.goal(0).entries.size() == 2);
   rig.notebook->setOptions({.renewedMaps = false});
   CHECK(rig.notebook->goals().size() == 1);
+}
+
+TEST_CASE("a game that keeps the original's content gets it without the places closed there") {
+  const TestPacks packs = packsWith(Additions);
+  const Rig rig = rigOf(packs);
+  CHECK(rig.notebook->goals().size() == 2);
   rig.notebook->setOptions({.additions = false});
-  CHECK(rig.notebook->state() == NotebookState::Off);
+  CHECK(rig.notebook->state() == NotebookState::Waiting);
+  REQUIRE(rig.notebook->goals().size() == 1);
+  CHECK(rig.goal(0).entries.size() == 1);
+  rig.notebook->setOptions({});
+  CHECK(rig.notebook->goals().size() == 2);
 }
 
 TEST_CASE("the story hands it over and each talk tells the next hint once") {

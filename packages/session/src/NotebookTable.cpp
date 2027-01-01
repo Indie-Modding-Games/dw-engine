@@ -56,10 +56,15 @@ NotebookSign readSign(YamlReader& reader, const YamlNode& node) {
   return sign;
 }
 
+bool flag(YamlReader& reader, const YamlNode& node, std::string_view name) {
+  const YamlNode* value = node.find(name);
+  return value != nullptr && reader.boolean(*value);
+}
+
 NotebookEntry readEntry(YamlReader& reader, const YamlNode& node) {
   NotebookEntry entry;
   if (!reader.expectKeys(node, "an entry", {"id", "place", "at", "drawing", "done"},
-                         {"packs", "lost"})) {
+                         {"packs", "lost", "additions"})) {
     return entry;
   }
   entry.id = reader.text(reader.field(node, "id"));
@@ -75,9 +80,9 @@ NotebookEntry readEntry(YamlReader& reader, const YamlNode& node) {
   for (const YamlNode& sign : reader.sequence(reader.field(node, "done"), "done")) {
     entry.done.push_back(readSign(reader, sign));
   }
-  const YamlNode* lost = node.find("lost");
-  entry.lost = lost != nullptr && reader.boolean(*lost);
+  entry.lost = flag(reader, node, "lost");
   entry.packs = texts(reader, node, "packs");
+  entry.additions = flag(reader, node, "additions");
   return entry;
 }
 
@@ -104,16 +109,16 @@ NotebookTally readTally(YamlReader& reader, const YamlNode& node) {
 
 NotebookGoal readGoal(YamlReader& reader, const YamlNode& node) {
   NotebookGoal goal;
-  if (!reader.expectKeys(
-          node, "a goal", {"id", "entries"},
-          {"packs", "without_packs", "renewed_maps", "picture", "icon", "tallies", "done"})) {
+  if (!reader.expectKeys(node, "a goal", {"id", "entries"},
+                         {"packs", "without_packs", "renewed_maps", "additions", "picture", "icon",
+                          "tallies", "done"})) {
     return goal;
   }
   goal.id = reader.text(reader.field(node, "id"));
   goal.packs = texts(reader, node, "packs");
   goal.withoutPacks = texts(reader, node, "without_packs");
-  const YamlNode* renewed = node.find("renewed_maps");
-  goal.renewedMaps = renewed != nullptr && reader.boolean(*renewed);
+  goal.renewedMaps = flag(reader, node, "renewed_maps");
+  goal.additions = flag(reader, node, "additions");
   if (const YamlNode* picture = node.find("picture"); picture != nullptr) {
     goal.picture = reader.text(*picture);
   }
