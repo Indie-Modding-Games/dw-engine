@@ -42,6 +42,8 @@ struct NotebookEntry {
   bool lost = false;
   // It is there only with these packs.
   std::vector<std::string> packs;
+  // It is about a place that stays closed while a game keeps the original's content.
+  bool additions = false;
 };
 
 struct NotebookPoints {
@@ -67,6 +69,7 @@ struct NotebookGoal {
   // It gives way to another pack's own version of it.
   std::vector<std::string> withoutPacks;
   bool renewedMaps = false;
+  bool additions = false;
   std::string picture;
   // Its small drawing on the tab that opens it.
   std::string icon;

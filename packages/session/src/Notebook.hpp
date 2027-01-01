@@ -33,7 +33,7 @@ enum class NotebookState { Off, Waiting, Owned };
 // The game options that change it.
 struct NotebookOptions {
   bool hints = true;
-  // What the packs add to the original's maps, and the renewed drawings of the maps.
+  // The goals about what the packs add to the original's maps, and about the renewed drawings.
   bool additions = true;
   bool renewedMaps = true;
 };
@@ -89,6 +89,12 @@ struct NotebookDesc {
   const MapVisits* visits = nullptr;
 };
 
+struct NotebookTables {
+  std::optional<NotebookTable> all;
+  // Without what the options leave out.
+  std::optional<NotebookTable> open;
+};
+
 class Notebook final : public SessionSystem {
 public:
   explicit Notebook(NotebookDesc desc);
@@ -98,12 +104,14 @@ public:
   // Marks the entries finished, handed over or not.
   void tick(GameSession& session, const ruleset::ClockAdvance& advance) override;
 
-  void setOptions(const NotebookOptions& options) { options_ = options; }
+  void setOptions(const NotebookOptions& options);
   [[nodiscard]] NotebookState state() const;
   // Both players of a co-op game get it: the trigger belongs to the world.
   core::Result<void> give();
 
-  [[nodiscard]] const NotebookTable* table() const { return table_ ? &*table_ : nullptr; }
+  [[nodiscard]] const NotebookTable* table() const {
+    return tables_.open ? &*tables_.open : nullptr;
+  }
   [[nodiscard]] std::vector<const NotebookGoal*> goals() const;
   // The goal the notebook is open at; null without any.
   [[nodiscard]] const NotebookGoal* goal() const;
@@ -119,7 +127,7 @@ public:
 
 private:
   NotebookDesc desc_;
-  std::optional<NotebookTable> table_;
+  NotebookTables tables_;
   NotebookOptions options_;
   NotebookLog log_;
   std::string partner_;
