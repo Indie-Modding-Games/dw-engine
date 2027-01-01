@@ -1,9 +1,14 @@
+#include <CoreLog.hpp>
 #include <Platform.hpp>
 
 #include <SDL3/SDL_hints.h>
+#include <SDL3/SDL_joystick.h>
 #include <doctest/doctest.h>
 
 #include <algorithm>
+#include <memory>
+#include <string>
+#include <string_view>
 #include <variant>
 #include <vector>
 
@@ -62,6 +67,32 @@ TEST_CASE("a virtual gamepad reports its family, buttons and axes like a real on
   CHECK(pollFor<GamepadDisconnected>(*platform, [&](const GamepadDisconnected& disconnected) {
     return disconnected.id == *gamepad;
   }));
+}
+
+TEST_CASE("a controller without a known button layout is named in the log") {
+  SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
+  const auto warnings = std::make_shared<std::string>();
+  core::addLogSink([warnings](LogLevel level, std::string_view message) {
+    if (level == LogLevel::Warning) {
+      warnings->append(message);
+    }
+  });
+  auto platform = Platform::create();
+  REQUIRE(platform.has_value());
+  SDL_VirtualJoystickDesc desc;
+  SDL_INIT_INTERFACE(&desc);
+  desc.type = SDL_JOYSTICK_TYPE_UNKNOWN;
+  desc.naxes = 2;
+  desc.nbuttons = 4;
+  desc.name = "plain stick";
+  const SDL_JoystickID id = SDL_AttachVirtualJoystick(&desc);
+  REQUIRE(id != 0);
+
+  CHECK_FALSE(pollFor<GamepadConnected>(*platform, [](const GamepadConnected&) { return true; }));
+  CHECK(warnings->contains("controller ignored"));
+  CHECK(warnings->contains("plain stick"));
+
+  SDL_DetachVirtualJoystick(id);
 }
 
 } // namespace dwe::platform
