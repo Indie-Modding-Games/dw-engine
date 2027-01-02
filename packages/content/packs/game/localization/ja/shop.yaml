@@ -19,3 +19,7 @@ max: "最大"
 buy_row_owned: "{name}  {price}  x{owned}"
 owned: "持っている数 {owned}"
 money_after: "残り {bits}ビット"
+# Why an item cannot be bought or sold. {bits} is how many are missing.
+short: "あと{bits}ビット足りません"
+full: "これ以上は持てません"
+kept: "これは売り物ではありません"

@@ -28,3 +28,7 @@ buy_row_owned: "{name}  {price}  x{owned}"
 # Shop extras: in the amount box, how many the player has and the money left after the trade.
 owned: "Sende: {owned}"
 money_after: "Sonra kalan: {bits} bit"
+# Why an item cannot be bought or sold. {bits} is how many are missing.
+short: "{bits} bit daha gerekiyor"
+full: "Daha fazlasını taşıyamazsın"
+kept: "Bu satılık değil"

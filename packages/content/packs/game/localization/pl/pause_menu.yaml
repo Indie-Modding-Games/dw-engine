@@ -494,6 +494,21 @@ help.to_title: "Powrót do ekranu tytułowego. Najpierw pyta, czy zapisać."
 help.quit: "Zamyka grę. Najpierw pyta, czy zapisać."
 # The same options over the title screen, with no game to save.
 help.quit_title: "Zamyka grę."
+# The line under the menu's entries; `_off` says why one cannot be chosen now.
+help.items: "Używaj, układaj lub wyrzucaj to, co nosisz"
+help.partner: "Jak się czuje i jakich technik używa"
+help.player: "Twoje postępy, medale, karty i miasto"
+help.carer: "Co udało ci się osiągnąć w opiece nad partnerem"
+help.calendar: "Dni i puchary w każdym z nich"
+help.notebook: "To, co już odkryto"
+help.praise: "Jest szczęśliwszy, ale traci karność"
+help.scold: "Zyskuje karność, ale jest mniej szczęśliwy"
+help.sleep: "Odpocznij i, jeśli chcesz, zapisz grę"
+help.fish: "Zarzuć tu wędkę"
+help.sleep_off: "Jeszcze nie jest śpiący"
+help.fish_off: "Musisz stać przy wodzie"
+help.praise_off: "Teraz nie przyjmie pochwały"
+help.scold_off: "Teraz nie przyjmie nagany"
 # The player page's Perks tab (player level perks, only when the ruleset has them): {level} is a
 # player level; in the sentences {value} is the perk's number and {signed} the same with its sign.
 player_tab_perks: "Atuty"

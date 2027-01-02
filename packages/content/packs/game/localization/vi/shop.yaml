@@ -19,3 +19,7 @@ max: "Tối đa"
 buy_row_owned: "{name}  {price}  x{owned}"
 owned: "Bạn có {owned}"
 money_after: "Sau đó còn {bits} bits"
+# Why an item cannot be bought or sold. {bits} is how many are missing.
+short: "Bạn còn thiếu {bits} Bits"
+full: "Bạn không thể mang thêm nữa"
+kept: "Thứ này không bán"

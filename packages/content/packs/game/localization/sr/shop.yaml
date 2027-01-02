@@ -19,3 +19,7 @@ max: "Maks."
 buy_row_owned: "{name}  {price}  x{owned}"
 owned: "Imaš {owned}"
 money_after: "Posle ostaje {bits} Bits"
+# Why an item cannot be bought or sold. {bits} is how many are missing.
+short: "Nedostaje ti {bits} bitova"
+full: "Ne možeš više da nosiš"
+kept: "Ovo nije na prodaju"

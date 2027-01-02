@@ -28,3 +28,7 @@ buy_row_owned: "{name}  {price}  x{owned}"
 # Shop extras: in the amount box, how many the player has and the money left after the trade.
 owned: "Je hebt {owned}"
 money_after: "Daarna nog {bits} bits"
+# Why an item cannot be bought or sold. {bits} is how many are missing.
+short: "Je komt {bits} bits tekort"
+full: "Je kunt niets meer dragen"
+kept: "Dit is niet te koop"

@@ -494,6 +494,21 @@ help.to_title: "Başlık ekranına döner. Önce kaydetmek isteyip istemediğini
 help.quit: "Oyunu kapatır. Önce kaydetmek isteyip istemediğini sorar."
 # The same options over the title screen, with no game to save.
 help.quit_title: "Oyunu kapatır."
+# The line under the menu's entries; `_off` says why one cannot be chosen now.
+help.items: "Taşıdıklarını kullan, sırala ya da at"
+help.partner: "Nasıl olduğu ve kullandığı teknikler"
+help.player: "İlerlemen, madalyaların, kartların ve şehrin"
+help.carer: "Partnerine bakarken başardıkların"
+help.calendar: "Günler ve her birinin kupaları"
+help.notebook: "Şimdiye kadar keşfettiklerin"
+help.praise: "Daha mutlu olur ama disiplini azalır"
+help.scold: "Disiplini artar ama daha az mutlu olur"
+help.sleep: "Dinlen ve istersen oyunu kaydet"
+help.fish: "Oltanı burada at"
+help.sleep_off: "Henüz uykusu yok"
+help.fish_off: "Su kenarında olmalısın"
+help.praise_off: "Şu an övgü kabul etmiyor"
+help.scold_off: "Şu an azar kabul etmiyor"
 # The player page's Perks tab (player level perks, only when the ruleset has them): {level} is a
 # player level; in the sentences {value} is the perk's number and {signed} the same with its sign.
 player_tab_perks: "Avantajlar"

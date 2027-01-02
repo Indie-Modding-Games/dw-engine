@@ -28,3 +28,7 @@ buy_row_owned: "{name}  {price}  x{owned}"
 # Shop extras: in the amount box, how many the player has and the money left after the trade.
 owned: "Masz: {owned}"
 money_after: "Zostanie bitów: {bits}"
+# Why an item cannot be bought or sold. {bits} is how many are missing.
+short: "Brakuje ci {bits} bitów"
+full: "Nie uniesiesz już więcej"
+kept: "To nie jest na sprzedaż"

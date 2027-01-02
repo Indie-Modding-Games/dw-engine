@@ -19,3 +19,7 @@ max: "Μέγ."
 buy_row_owned: "{name}  {price}  x{owned}"
 owned: "Έχεις {owned}"
 money_after: "Μένουν {bits} Bits μετά"
+# Why an item cannot be bought or sold. {bits} is how many are missing.
+short: "Σου λείπουν {bits} bits"
+full: "Δεν μπορείς να κουβαλήσεις άλλα"
+kept: "Αυτό δεν πωλείται"

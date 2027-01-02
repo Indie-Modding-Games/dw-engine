@@ -28,3 +28,7 @@ buy_row_owned: "{name}  {price}  x{owned}"
 # Shop extras: in the amount box, how many you have and the money you have left after the deal.
 owned: "Tienes {owned}"
 money_after: "Te quedarán {bits} bits"
+# Why an item cannot be bought or sold. {bits} is how many are missing.
+short: "Te faltan {bits} bits"
+full: "No puedes llevar más"
+kept: "Esto no se vende"

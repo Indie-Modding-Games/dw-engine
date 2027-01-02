@@ -494,6 +494,21 @@ help.to_title: "Terug naar het titelscherm. Vraagt eerst of je wilt opslaan."
 help.quit: "Sluit het spel af. Vraagt eerst of je wilt opslaan."
 # The same options over the title screen, with no game to save.
 help.quit_title: "Sluit het spel af."
+# The line under the menu's entries; `_off` says why one cannot be chosen now.
+help.items: "Gebruik, sorteer of dump wat je draagt"
+help.partner: "Hoe het met hem gaat en zijn technieken"
+help.player: "Je voortgang, medailles, kaarten en stad"
+help.carer: "Wat je hebt bereikt met de zorg voor je partner"
+help.calendar: "De dagen en de bekers van elke dag"
+help.notebook: "Wat je hebt ontdekt"
+help.praise: "Hij wordt gelukkiger, maar verliest discipline"
+help.scold: "Hij krijgt discipline, maar wordt minder gelukkig"
+help.sleep: "Rust uit en sla het spel op als je wilt"
+help.fish: "Gooi hier je hengel uit"
+help.sleep_off: "Hij heeft nog geen slaap"
+help.fish_off: "Je moet bij het water staan"
+help.praise_off: "Hij wil nu geen complimenten"
+help.scold_off: "Hij wil nu niet berispt worden"
 # The player page's Perks tab (player level perks, only when the ruleset has them): {level} is a
 # player level; in the sentences {value} is the perk's number and {signed} the same with its sign.
 player_tab_perks: "Voordelen"

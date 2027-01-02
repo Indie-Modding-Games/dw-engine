@@ -19,3 +19,7 @@ max: "Máx"
 buy_row_owned: "{name}  {price}  x{owned}"
 owned: "Você tem {owned}"
 money_after: "Sobram {bits} bits"
+# Why an item cannot be bought or sold. {bits} is how many are missing.
+short: "Faltam {bits} bits"
+full: "Você não pode carregar mais"
+kept: "Isto não está à venda"
