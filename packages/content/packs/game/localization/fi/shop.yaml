@@ -19,3 +19,7 @@ max: "Maks."
 buy_row_owned: "{name}  {price}  x{owned}"
 owned: "Sinulla on {owned}"
 money_after: "Jäljelle jää {bits} Bits"
+# Why an item cannot be bought or sold. {bits} is how many are missing.
+short: "Sinulta puuttuu {bits} bittiä"
+full: "Et voi kantaa enempää"
+kept: "Tämä ei ole myytävänä"

@@ -19,3 +19,7 @@ max: "Макс."
 buy_row_owned: "{name}  {price}  x{owned}"
 owned: "У тебя: {owned}"
 money_after: "Останется: {bits} Bits"
+# Why an item cannot be bought or sold. {bits} is how many are missing.
+short: "Не хватает {bits} бит"
+full: "Больше не унести"
+kept: "Это не продаётся"

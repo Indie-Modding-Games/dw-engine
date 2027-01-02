@@ -19,3 +19,7 @@ max: "Maks"
 buy_row_owned: "{name}  {price}  x{owned}"
 owned: "Kamu ada {owned}"
 money_after: "Baki {bits} Bits selepas itu"
+# Why an item cannot be bought or sold. {bits} is how many are missing.
+short: "Kamu kurang {bits} Bits"
+full: "Kamu tidak boleh bawa lagi"
+kept: "Yang ini tidak dijual"

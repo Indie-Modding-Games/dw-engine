@@ -19,3 +19,7 @@ max: "Max"
 buy_row_owned: "{name}  {price}  x{owned}"
 owned: "Mayroon kang {owned}"
 money_after: "{bits} bits ang matitira"
+# Why an item cannot be bought or sold. {bits} is how many are missing.
+short: "Kulang ka ng {bits} bits"
+full: "Wala ka nang madadala pa"
+kept: "Hindi ito ipinagbibili"

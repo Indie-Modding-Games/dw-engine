@@ -494,6 +494,21 @@ help.to_title: "Back to the title screen. Asks first whether to save."
 help.quit: "Closes the game. Asks first whether to save."
 # The same options over the title screen, with no game to save.
 help.quit_title: "Closes the game."
+# The line under the menu's entries; `_off` says why one cannot be chosen now.
+help.items: "Use, sort or drop what you carry"
+help.partner: "How it is, and its techniques"
+help.player: "Your progress, medals, cards and city"
+help.carer: "What you achieved looking after your partner"
+help.calendar: "The days, and the cups of each one"
+help.notebook: "What you have found out"
+help.praise: "It gets happier, but loses discipline"
+help.scold: "It gains discipline, but gets less happy"
+help.sleep: "Rest, and save the game if you like"
+help.fish: "Cast the rod here"
+help.sleep_off: "It is not sleepy yet"
+help.fish_off: "You need to be by the water"
+help.praise_off: "It takes no praise now"
+help.scold_off: "It takes no scolding now"
 # The player page's Perks tab (player level perks, only when the ruleset has them): {level} is a
 # player level; in the sentences {value} is the perk's number and {signed} the same with its sign.
 player_tab_perks: "Perks"

@@ -19,3 +19,7 @@ max: "Maks"
 buy_row_owned: "{name}  {price}  x{owned}"
 owned: "Du har {owned}"
 money_after: "{bits} Bits tilbage bagefter"
+# Why an item cannot be bought or sold. {bits} is how many are missing.
+short: "Du mangler {bits} bits"
+full: "Du kan ikke bære mere"
+kept: "Denne er ikke til salg"

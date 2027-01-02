@@ -28,3 +28,7 @@ buy_row_owned: "{name}  {price}  x{owned}"
 # Shop extras: in the amount box, how many the player has and the money left after the trade.
 owned: "持有{owned}個"
 money_after: "購買後剩下{bits} Bits"
+# Why an item cannot be bought or sold. {bits} is how many are missing.
+short: "還差{bits} Bits"
+full: "你無法再攜帶更多了"
+kept: "這個不販售"

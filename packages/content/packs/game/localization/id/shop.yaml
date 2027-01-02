@@ -28,3 +28,7 @@ buy_row_owned: "{name}  {price}  x{owned}"
 # Shop extras: in the amount box, how many the player has and the money left after the trade.
 owned: "Kamu punya {owned}"
 money_after: "Sisa {bits} bit setelahnya"
+# Why an item cannot be bought or sold. {bits} is how many are missing.
+short: "Kamu kurang {bits} bit"
+full: "Kamu tak bisa membawa lagi"
+kept: "Yang ini tidak dijual"
